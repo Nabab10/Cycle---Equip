@@ -13,31 +13,31 @@ class LoginController extends Controller
     }
 
     public function authenticate(Request $request)
-{
-    $credentials = $request->validate([
-        'email' => 'required|email',
-        'password' => 'required'
-    ]);
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required'
+        ]);
 
-    if (Auth::attempt($credentials)) {
-        $request->session()->regenerate();
+        if (Auth::attempt($credentials)) {
+            $request->session()->regenerate();
 
-        return redirect()
-            ->route('home')
-            ->with('success', 'Connexion réussie !');
+            return redirect()
+                ->route('home')
+                ->with('success', 'Connexion réussie !');
+        }
+
+        return back()->withErrors([
+            'email' => 'Identifiants incorrects'
+        ])->withInput();
     }
 
-    return back()->withErrors([
-        'email' => 'Identifiants incorrects'
-    ])->withInput();
-}
-
     public function logout(Request $request)
-{
-    Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-    return redirect()->route('login')->with('success', 'Déconnexion réussie');
-}
+        return redirect()->route('login')->with('success', 'Déconnexion réussie');
+    }
 }
