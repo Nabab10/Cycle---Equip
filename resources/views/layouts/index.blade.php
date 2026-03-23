@@ -56,26 +56,91 @@
                                     <span class="menu-section text-muted text-uppercase fs-8 ls-1">Dashboard</span>
                                 </div>
                             </div>
-                            <div class="menu-item">
+                            <div class="menu-item menu-accordion" data-kt-menu-trigger="click">
+    
                                 <span class="menu-link active">
                                     <span class="menu-icon">
-                                        <!--begin::Svg Icon | path: icons/duotune/general/gen025.svg-->
                                         <span class="svg-icon svg-icon-2">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                                 viewBox="0 0 24 24" fill="none">
                                                 <rect x="2" y="2" width="9" height="9" rx="2" fill="black" />
-                                                <rect opacity="0.3" x="13" y="2" width="9" height="9" rx="2"
-                                                    fill="black" />
-                                                <rect opacity="0.3" x="13" y="13" width="9" height="9" rx="2"
-                                                    fill="black" />
-                                                <rect opacity="0.3" x="2" y="13" width="9" height="9" rx="2"
-                                                    fill="black" />
+                                                <rect opacity="0.3" x="13" y="2" width="9" height="9" rx="2" fill="black" />
+                                                <rect opacity="0.3" x="13" y="13" width="9" height="9" rx="2" fill="black" />
+                                                <rect opacity="0.3" x="2" y="13" width="9" height="9" rx="2" fill="black" />
                                             </svg>
                                         </span>
-                                        <!--end::Svg Icon-->
                                     </span>
-                                    <span class="menu-title">Accueil</span>
+
+                                    <span class="menu-title">Entreprises</span>
+                                    <span class="menu-arrow"></span>
                                 </span>
+
+                                <!-- Sous-menu -->
+<div class="menu-sub menu-sub-accordion">
+
+    @role('Delcom')
+    <div class="menu-item">
+        <a class="menu-link" href="#">
+            <span class="menu-bullet">
+                <span class="bullet bullet-dot"></span>
+            </span>
+            <span class="menu-title">DELCOM GROUP</span>
+        </a>
+    </div>
+    @endrole
+
+    @role('Phoran')
+    <div class="menu-item">
+        <a class="menu-link" href="#">
+            <span class="menu-bullet">
+                <span class="bullet bullet-dot"></span>
+            </span>
+            <span class="menu-title">URPHORAN</span>
+        </a>
+    </div>
+    @endrole
+
+    @role('Autres')
+    <div class="menu-item">
+        <a class="menu-link" href="#">
+            <span class="menu-bullet">
+                <span class="bullet bullet-dot"></span>
+            </span>
+            <span class="menu-title">AUTRES</span>
+        </a>
+    </div>
+    @endrole
+
+    @role('Tout')
+        <div class="menu-item">
+            <a class="menu-link" href="#">
+                <span class="menu-bullet">
+                    <span class="bullet bullet-dot"></span>
+                </span>
+                <span class="menu-title">DELCOM GROUP</span>
+            </a>
+        </div>
+
+        <div class="menu-item">
+            <a class="menu-link" href="#">
+                <span class="menu-bullet">
+                    <span class="bullet bullet-dot"></span>
+                </span>
+                <span class="menu-title">URPHORAN</span>
+            </a>
+        </div>
+
+        <div class="menu-item">
+            <a class="menu-link" href="#">
+                <span class="menu-bullet">
+                    <span class="bullet bullet-dot"></span>
+                </span>
+                <span class="menu-title">AUTRES</span>
+            </a>
+        </div>
+    @endrole
+
+</div>
                             </div>
 
                         </div>
@@ -134,42 +199,61 @@
                                             <img src="assets/media/avatars/150-26.jpg" alt="user" />
                                         </div>
                                         <!--begin::Menu-->
-                                        <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-800 menu-state-bg menu-state-primary fw-bold py-4 fs-6 w-275px"
-                                            data-kt-menu="true">
-                                            <!--begin::Menu item-->
-                                            <div class="menu-item px-3">
-                                                <div class="menu-content d-flex align-items-center px-3">
-                                                    <!--begin::Avatar-->
-                                                    <div class="symbol symbol-50px me-5">
-                                                        <img alt="Logo" src="assets/media/avatars/150-26.jpg" />
-                                                    </div>
-                                                    <!--end::Avatar-->
-                                                    <!--begin::Username-->
-                                                    <div class="d-flex flex-column">
-                                                        <div class="fw-bolder d-flex align-items-center fs-5">Max Smith
-                                                            <span
-                                                                class="badge badge-light-success fw-bolder fs-8 px-2 py-1 ms-2">Pro</span>
-                                                        </div>
-                                                        <a href="#"
-                                                            class="fw-bold text-muted text-hover-primary fs-7">max@kt.com</a>
-                                                    </div>
-                                                    <!--end::Username-->
-                                                </div>
-                                            </div>
-                                            <!--end::Menu item-->
-                                            <!--begin::Menu separator-->
-                                            <div class="separator my-2"></div>
-                                            <!--end::Menu separator-->
-                                            <!--begin::Menu separator-->
-                                            <div class="separator my-2"></div>
-                                            <!--end::Menu separator-->
-                                            <!--begin::Menu item-->
-                                            <!--begin::Menu item-->
-                                            <div class="menu-item px-5">
-                                                <a href="#" class="menu-link px-5">Déconnexion</a>
-                                            </div>
-                                            <!--end::Menu item-->
-                                        </div>
+                                        @php
+    $user = auth()->user();
+@endphp
+
+<div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-800 menu-state-bg menu-state-primary fw-bold py-4 fs-6 w-275px"
+     data-kt-menu="true">
+
+    <!--begin::Menu item-->
+    <div class="menu-item px-3">
+        <div class="menu-content d-flex align-items-center px-3">
+            
+            <!--begin::Avatar-->
+            <div class="symbol symbol-50px me-5">
+                <img alt="Logo" src="{{ asset('assets/media/avatars/150-26.jpg') }}" />
+            </div>
+            <!--end::Avatar-->
+
+            <!--begin::Username-->
+            <div class="d-flex flex-column">
+                <div class="fw-bolder d-flex align-items-center fs-5">
+                    {{ $user->nom }} {{ $user->prenom }}
+                    <span class="badge badge-light-success fw-bolder fs-8 px-2 py-1 ms-2">
+                        Pro
+                    </span>
+                </div>
+                <a href="#" class="fw-bold text-muted text-hover-primary fs-7">
+                    {{ $user->email }}
+                </a>
+            </div>
+            <!--end::Username-->
+
+        </div>
+    </div>
+    <!--end::Menu item-->
+
+    <!--begin::Separator-->
+    <div class="separator my-2"></div>
+    <!--end::Separator-->
+
+    <!--begin::Separator-->
+    <div class="separator my-2"></div>
+    <!--end::Separator-->
+
+    <!--begin::Menu item-->
+    <div class="menu-item px-5">
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+            <button type="submit" class="menu-link px-5 border-0 bg-transparent w-100 text-start">
+                Déconnexion
+            </button>
+        </form>
+    </div>
+    <!--end::Menu item-->
+
+</div>
                                         <!--end::Menu-->
                                         <!--end::Menu wrapper-->
                                     </div>
@@ -245,6 +329,7 @@
     <script src="assets/js/custom/apps/chat/chat.js"></script>
     <script src="assets/js/custom/modals/create-app.js"></script>
     <script src="assets/js/custom/modals/upgrade-plan.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <!--end::Page Custom Javascript-->
     <!--end::Javascript-->
 </body>
