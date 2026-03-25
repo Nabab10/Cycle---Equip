@@ -30,4 +30,22 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function getSociete()
+{
+    if ($this->hasRole('delcom')) {
+        return \App\Models\Societe::where('nom', 'DELCOM GROUP')->first();
+    }
+
+    if ($this->hasRole('phoran')) {
+        return \App\Models\Societe::where('nom', 'URPHORAN')->first();
+    }
+
+    if ($this->hasRole('autres')) {
+        return \App\Models\Societe::where('nom', 'AUTRE')->first();
+    }
+
+    // rôle "tout" → accès global (optionnel)
+    return null;
+}
 }

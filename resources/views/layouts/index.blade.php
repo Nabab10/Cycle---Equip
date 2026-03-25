@@ -81,36 +81,36 @@
 
                                     @hasanyrole('delcom|tout')
                                     <div class="menu-item">
-                                        <a class="menu-link" href="#">
+                                        <p class="menu-link">
                                             <span class="menu-bullet">
                                                 <span class="bullet bullet-dot"></span>
                                             </span>
                                             <span class="menu-title">DELCOM GROUP</span>
-                                        </a>
+                                        </p>
                                     </div>
                                     @endhasanyrole
 
                                     {{-- URPHORAN: visible pour phoran ou tout --}}
                                     @hasanyrole('phoran|tout')
                                     <div class="menu-item">
-                                        <a class="menu-link" href="#">
+                                        <p class="menu-link">
                                             <span class="menu-bullet">
                                                 <span class="bullet bullet-dot"></span>
                                             </span>
                                             <span class="menu-title">URPHORAN</span>
-                                        </a>
+                                        </p>
                                     </div>
                                     @endhasanyrole
 
                                     {{-- AUTRES: visible pour autres ou tout --}}
                                     @hasanyrole('autres|tout')
                                     <div class="menu-item">
-                                        <a class="menu-link" href="#">
+                                        <p class="menu-link">
                                             <span class="menu-bullet">
                                                 <span class="bullet bullet-dot"></span>
                                             </span>
                                             <span class="menu-title">AUTRES</span>
-                                        </a>
+                                        </p>
                                     </div>
                                     @endhasanyrole
 
@@ -208,6 +208,7 @@
     <script src="assets/js/custom/modals/create-app.js"></script>
     <script src="assets/js/custom/modals/upgrade-plan.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
     <!--end::Page Custom Javascript-->
     <!--end::Javascript-->
 </body>

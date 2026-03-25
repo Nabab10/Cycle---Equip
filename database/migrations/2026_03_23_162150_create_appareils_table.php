@@ -13,8 +13,13 @@ return new class extends Migration
     {
         Schema::create('appareils', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('societe_id')->constrained('societes')->onDelete('cascade');
+            $table->foreignId('societe_id')->constrained()->cascadeOnDelete();
             $table->string('nom');
+            $table->string('marque')->nullable();
+            $table->string('type')->nullable();
+            $table->string('numero_serie')->nullable();
+            $table->string('date')->nullable();
+
             $table->timestamps();
         });
     }
