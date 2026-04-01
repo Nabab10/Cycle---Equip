@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('type')->nullable();
             $table->string('numero_serie')->nullable();
             $table->string('date')->nullable();
+            $table->boolean('statut')->default(1);
 
             $table->timestamps();
         });

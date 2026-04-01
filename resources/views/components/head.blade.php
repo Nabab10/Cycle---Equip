@@ -12,12 +12,15 @@
     <meta property="og:title" content="Gestion du cycle de vie des appareils - Plateforme interne" />
     <meta property="og:url" content="{{ url('/') }}" />
     <meta property="og:site_name" content="Gestion du cycle de vie des appareils" />
-    <link rel="shortcut icon" href="assets/fav.png" />
+    <link rel="shortcut icon" href="{{ asset('assets/fav.png') }}" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700" />
     <link href="assets/plugins/custom/fullcalendar/fullcalendar.bundle.css" rel="stylesheet" type="text/css" />
     <link href="assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
     <link href="assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="{{ asset('assets/plugins/global/plugins.bundle.js') }}"></script>
+<script src="{{ asset('assets/js/scripts.bundle.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <style>
 .toast-custom {
     position: fixed;

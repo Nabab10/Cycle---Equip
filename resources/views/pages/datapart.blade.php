@@ -15,8 +15,8 @@
         </tr>
     </thead>
 
-    <tbody>
-        @forelse($appareils as $appareil)
+    <tbody id="appareilsTableBody">
+        @forelse($appareils->where('statut', 1) as $appareil)
             <tr>
                 <td>{{ $appareil->nom }}</td>
                 <td>{{ $appareil->marque ?? '-' }}</td>
@@ -30,77 +30,49 @@
                 <td>{{ $appareil->date ?? '-' }}</td>
 
                 <td>
-                    <div class="d-inline-block" data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">
+    <div class="dropdown">
+        <button class="btn btn-light btn-sm dropdown-toggle"  data-bs-display="static"  type="button" id="dropdownActions{{ $appareil->id }}" data-bs-toggle="dropdown" aria-expanded="false">
+            Actions
+        </button>
+        <ul class="dropdown-menu" aria-labelledby="dropdownActions{{ $appareil->id }}">
+            <!-- Voir la fiche technique -->
+            <li>
+                <a class="dropdown-item" href="{{ route('fiche.show', ['id' => $appareil->id]) }}">
+                    <i class="bi bi-eye text-info me-2"></i> Voir la fiche technique
+                </a>
+            </li>
 
-                        <button class="btn btn-light btn-sm">
-                            Actions
-                        </button>
-
-                        <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-semibold fs-7 w-175px py-4"
-     data-kt-menu="true">
-
-    <div class="menu-item px-3">
-        <a href="" class="menu-link px-3">
-
-            <span class="menu-icon me-2">
-                <i class="bi bi-eye fs-5 text-info"></i>
-            </span>
-            Voir la fiche technique
-        </a>
+            @if(!auth()->user()->hasRole('tout'))
+            <!-- Ajouter une action -->
+            <li>
+                <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#kt_modal_create_api_key" data-appareil-id="{{ $appareil->id }}">
+                    <i class="bi bi-plus-circle text-primary me-2"></i> Ajouter une action
+                </a>
+            </li>
+            <!-- Modifier -->
+            <li>
+                <a href="#" class="dropdown-item open-edit-modal"
+                   data-bs-toggle="modal"
+                   data-bs-target="#kt_modal_edit_address"
+                   data-id="{{ $appareil->id }}"
+                   data-nom="{{ $appareil->nom }}"
+                   data-marque="{{ $appareil->marque }}"
+                   data-type="{{ $appareil->type }}"
+                   data-numero_serie="{{ $appareil->numero_serie }}"
+                   data-date="{{ $appareil->date }}">
+                    <i class="bi bi-pencil-square text-warning me-2"></i> Modifier
+                </a>
+            </li>
+            <!-- Supprimer -->
+            <li>
+                <button type="button" class="dropdown-item text-danger open-delete-modal" data-id="{{ $appareil->id }}">
+                    <i class="bi bi-trash text-danger me-2"></i> Supprimer
+                </button>
+            </li>
+            @endif
+        </ul>
     </div>
-    
-@if(!auth()->user()->hasRole('tout'))
-    <!-- AJOUTER SESSION -->
-    <div class="menu-item px-3">
-        <a href="#"
-           class="menu-link px-3 open-session-modal"
-           data-bs-toggle="modal"
-           data-bs-target="#kt_modal_create_api_key"
-           data-appareil-id="{{ $appareil->id }}">
-
-            <span class="menu-icon me-2">
-                <i class="bi bi-plus-circle fs-5 text-primary"></i>
-            </span>
-            Ajouter session
-        </a>
-    </div>
-    <!-- MODIFIER -->
-    <div class="menu-item px-3">
-        <a href="#"
-   class="menu-link px-3 open-edit-modal"
-   data-bs-toggle="modal"
-   data-bs-target="#kt_modal_edit_address"
-   data-id="{{ $appareil->id }}"
-   data-nom="{{ $appareil->nom }}"
-   data-marque="{{ $appareil->marque }}"
-   data-type="{{ $appareil->type }}"
-   data-numero_serie="{{ $appareil->numero_serie }}"
-   data-date="{{ $appareil->date }}">
-
-    <span class="menu-icon me-2">
-        <i class="bi bi-pencil-square fs-5 text-warning"></i>
-    </span>
-    Modifier
-</a>
-    </div>
-
-   <!-- SUPPRIMER -->
-<div class="menu-item px-3">
-    <button type="button"
-        class="menu-link px-3 text-danger border-0 bg-transparent w-100 text-start open-delete-modal"
-        data-id="{{ $appareil->id }}">
-
-        <span class="menu-icon me-2">
-            <i class="bi bi-trash fs-5 text-danger"></i>
-        </span>
-        Supprimer
-    </button>
-</div>
-@endif
-
-</div>
-                    </div>
-                </td>
+</td>
             </tr>
         @empty
             <tr>
@@ -142,7 +114,7 @@
              @csrf
                 
                 <!-- 🔥 ID APPAREIL -->
-                <input type="hidden" name="appareil_id" id="appareil_id">
+                <input type="hidden" name="appareil_id" id="appareil_id" value="{{ old('appareil_id') }}">
 
                 <div class="modal-body py-10 px-lg-17">
 
@@ -161,36 +133,78 @@
                         </div>
 
                         <!-- Category -->
-                        <div class="d-flex flex-column mb-10 fv-row">
-                            <label class="required fs-5 fw-bold mb-2">Category</label>
+                        <!-- Category -->
+<div class="d-flex flex-column mb-10 fv-row position-relative">
+    <label class="required fs-5 fw-bold mb-2">Action réalisée</label>
 
-                            <select name="categorie"
-                                    id="categorie"
-                                    data-control="select2"
-                                    class="form-select form-select-solid">
+    <select name="categorie"
+            id="categorie"
+            data-control="select2"
+            class="form-select form-select-solid @error('categorie') is-invalid @enderror">
 
-                                <option value="">Selectionnez une action</option>
-                                <option value="reparation">Réparation</option>
-                                <option value="visite">Visite technique</option>
-                                <option value="autre">Autre</option>
-                            </select>
-                        </div>
+        <option value="">Sélectionnez une action</option>
+        <option value="Reparation" {{ old('categorie') == 'Reparation' ? 'selected' : '' }}>Réparation</option>
+        <option value="Visite" {{ old('categorie') == 'Visite' ? 'selected' : '' }}>Visite technique</option>
+        <option value="autre" {{ old('categorie') == 'autre' ? 'selected' : '' }}>Autre</option>
+    </select>
 
-                        <!-- Autres -->
-                       <div class="mb-5 fv-row" id="autre_container" style="display:none;">
-                            <label class="fs-5 fw-bold mb-2">Préciser</label>
+    @error('categorie')
+        <div class="invalid-feedback d-flex align-items-center mt-1">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            {{ $message }}
+        </div>
+    @enderror
+</div>
 
-                            <input type="text" class="form-control form-control-solid" name="autre">
-                        </div>
-                        <div class="mb-5 fv-row">
-                            <label class="required fs-5 fw-bold mb-2">Date de l'action</label>
+<!-- Autres -->
+<div class="mb-5 fv-row position-relative" id="autre_container" style="display:none;">
+    <label class="fs-5 fw-bold mb-2">Préciser</label>
 
-                            <input type="date" class="form-control form-control-solid" name="date_action">
-                        </div>
-                        <div class="d-flex flex-column mb-5 fv-row">
-						    <label class="required fs-5 fw-bold mb-2">Description (Optionnel)</label>
-							<textarea class="form-control form-control-solid" rows="3" name="description" placeholder="Ajoutez une description"></textarea>
-						</div>
+    <input type="text"
+           name="autre"
+           value="{{ old('autre') }}"
+           class="form-control form-control-solid @error('autre') is-invalid @enderror" />
+
+    @error('autre')
+        <div class="invalid-feedback d-flex align-items-center mt-1">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            {{ $message }}
+        </div>
+    @enderror
+</div>
+
+<!-- Date de l'action -->
+<div class="mb-5 fv-row position-relative">
+    <label class="required fs-5 fw-bold mb-2">Date de l'action</label>
+
+    <input type="date"
+           name="date_action"
+           value="{{ old('date_action') }}"
+           class="form-control form-control-solid @error('date_action') is-invalid @enderror" />
+
+    @error('date_action')
+        <div class="invalid-feedback d-flex align-items-center mt-1">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            {{ $message }}
+        </div>
+    @enderror
+</div>
+
+<!-- Description -->
+<div class="d-flex flex-column mb-5 fv-row position-relative">
+    <label class="fs-5 fw-bold mb-2">Description (Optionnel)</label>
+    <textarea class="form-control form-control-solid @error('description') is-invalid @enderror"
+              rows="3"
+              name="description"
+              placeholder="Ajoutez une description">{{ old('description') }}</textarea>
+
+    @error('description')
+        <div class="invalid-feedback d-flex align-items-center mt-1">
+            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+            {{ $message }}
+        </div>
+    @enderror
+</div>
 
                     </div>
                 </div>
@@ -322,61 +336,146 @@
 
 <!-- ================= SCRIPT ================= -->
 
+
+
 <script>
-document.addEventListener('click', function(e) {
-    const btn = e.target.closest('.open-session-modal');
-    if (btn) {
-        const appareilId = btn.getAttribute('data-appareil-id');
-        document.getElementById('appareil_id').value = appareilId;
+document.addEventListener('DOMContentLoaded', function () {
+
+    // === MODAL AJOUT ACTION ===
+    const addForm = document.getElementById('kt_modal_create_api_key_form');
+    const categorie = $('#categorie'); // Select2
+    const autreContainer = $('#autre_container');
+    const autreInput = addForm.querySelector('input[name="autre"]');
+    const dateAction = addForm.querySelector('input[name="date_action"]');
+
+    function toggleAutre() {
+        if (categorie.val() === 'autre') {
+            autreContainer.show();
+        } else {
+            autreContainer.hide();
+            autreInput.value = '';
+            $(autreInput).removeClass('is-invalid').siblings('.invalid-feedback').remove();
+        }
+    }
+
+    // Initial toggle au chargement
+    toggleAutre();
+
+    // Change event pour Select2
+    categorie.on('change', toggleAutre);
+
+    // Validation au submit
+    addForm.addEventListener('submit', function(e) {
+        let hasError = false;
+
+        // Supprimer les erreurs précédentes
+        $(addForm).find('.invalid-feedback').remove();
+        $(addForm).find('.is-invalid').removeClass('is-invalid');
+
+        // --- Validation catégorie ---
+        if (!categorie.val()) {
+            const feedback = $('<div class="invalid-feedback d-block">Veuillez sélectionner une action.</div>');
+            $(categorie).addClass('is-invalid').parent().append(feedback);
+            hasError = true;
+        }
+
+        // --- Validation "Autre" ---
+        if (categorie.val() === 'autre' && !autreInput.value.trim()) {
+            const feedback = $('<div class="invalid-feedback d-block">Veuillez préciser l\'action.</div>');
+            $(autreInput).addClass('is-invalid').parent().append(feedback);
+            hasError = true;
+        }
+
+        // --- Validation date_action ---
+        if (!dateAction.value.trim()) {
+            const feedback = $('<div class="invalid-feedback d-block">Veuillez renseigner la date de l\'action.</div>');
+            $(dateAction).addClass('is-invalid').parent().append(feedback);
+            hasError = true;
+        }
+
+        if (hasError) {
+            e.preventDefault();
+            e.stopPropagation();
+            // Assurer que le modal reste ouvert
+            const modalEl = document.getElementById('kt_modal_create_api_key');
+            const modalInstance = bootstrap.Modal.getInstance(modalEl);
+            if (!modalInstance) new bootstrap.Modal(modalEl).show();
+        }
+    });
+
+    // Pré-remplissage ID appareil lors de l'ouverture du modal
+    const addModal = document.getElementById('kt_modal_create_api_key');
+    addModal.addEventListener('show.bs.modal', function(event) {
+        let button = event.relatedTarget;
+        if (!button) button = document.querySelector('[data-bs-target="#kt_modal_create_api_key"].active');
+        if (button) {
+            const appareilId = button.getAttribute('data-appareil-id');
+            document.getElementById('appareil_id').value = appareilId;
+        }
+    });
+
+    // === MODAL EDIT ===
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.open-edit-modal');
+        if (btn) {
+            const form = document.getElementById('kt_modal_edit_address_form');
+            form.action = '/appareils/' + btn.dataset.id;
+
+            // Remplir champs
+            document.getElementById('edit_nom').value = btn.dataset.nom ?? '';
+            document.getElementById('edit_marque').value = btn.dataset.marque ?? '';
+            document.getElementById('edit_type').value = btn.dataset.type ?? '';
+            document.getElementById('edit_numero_serie').value = btn.dataset.numero_serie ?? '';
+            document.getElementById('edit_date').value = btn.dataset.date ?? '';
+        }
+    });
+
+    // === MODAL DELETE ===
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.open-delete-modal');
+        if (btn) {
+            const form = document.getElementById('deleteForm');
+            form.action = '/appareils/' + btn.dataset.id;
+
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+    });
+
+    // === DROPDOWN MENU LINKS ===
+    // Stop propagation seulement pour les vrais dropdowns, pas pour les boutons modals
+    document.querySelectorAll('.dropdown-menu .menu-link').forEach(function(link) {
+    // Seulement si le lien ouvre un modal, on stoppe
+    if (link.classList.contains('open-session-modal') || link.classList.contains('open-edit-modal') || link.classList.contains('open-delete-modal')) {
+        link.addEventListener('click', function(e) {
+            e.stopPropagation(); // Empêche le dropdown de se fermer pour ces liens
+        });
     }
 });
 
-// Gestion du select avec Select2
-document.addEventListener('DOMContentLoaded', function () {
-    const categorie = document.getElementById('categorie');
-    const autreContainer = document.getElementById('autre_container');
+document.querySelectorAll('.menu-link.no-stop').forEach(link => {
+    link.addEventListener('click', function(e){
+        e.preventDefault(); // 🔥 on prend le contrôle
 
-    // événement Select2
-    $(categorie).on('select2:select', function (e) {
-        if (this.value === 'autre') {
-            autreContainer.style.display = 'block';
-        } else {
-            autreContainer.style.display = 'none';
+        const url = this.getAttribute('href');
+
+        const menuTrigger = this.closest('[data-kt-menu-trigger="click"]');
+        if(menuTrigger && typeof KTMenu !== 'undefined') {
+            const menuInstance = KTMenu.getInstance(menuTrigger);
+            if(menuInstance) menuInstance.hide();
         }
+
+        // 🔥 navigation forcée
+        window.location.href = url;
+    });
+});
+document.addEventListener('DOMContentLoaded', function () {
+    // Initialiser tous les menus de type KTMenu
+    document.querySelectorAll('[data-kt-menu-trigger="click"]').forEach(function(menuEl){
+        new KTMenu(menuEl);
     });
 });
 
-document.addEventListener('click', function(e) {
-    const btn = e.target.closest('.open-edit-modal');
 
-    if (btn) {
-        const form = document.getElementById('kt_modal_edit_address_form');
-
-        // action du form
-        form.action = '/appareils/' + btn.dataset.id;
-
-        // remplir les champs
-        document.getElementById('edit_nom').value = btn.dataset.nom ?? '';
-        document.getElementById('edit_marque').value = btn.dataset.marque ?? '';
-        document.getElementById('edit_type').value = btn.dataset.type ?? '';
-        document.getElementById('edit_numero_serie').value = btn.dataset.numero_serie ?? '';
-        document.getElementById('edit_date').value = btn.dataset.date ?? '';
-    }
-});
-
-document.addEventListener('click', function(e) {
-    const btn = e.target.closest('.open-delete-modal');
-
-    if (btn) {
-        const id = btn.dataset.id;
-
-        // définir l'action du form
-        const form = document.getElementById('deleteForm');
-        form.action = '/appareils/' + id;
-
-        // ouvrir le modal
-        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
-        modal.show();
-    }
 });
 </script>

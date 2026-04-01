@@ -5,25 +5,44 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\AppareilController;
 use App\Http\Controllers\ActionController;
+use App\Http\Controllers\FicheController;
 
-Route::post('/appareils', [AppareilController::class, 'store'])
-    ->name('appareils.store')
-    ->middleware('auth');
-
-
-
+/*
+|--------------------------------------------------------------------------
+| AUTH
+|--------------------------------------------------------------------------
+*/
 Route::get('/', [LoginController::class, 'login'])->name('login'); 
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login.post');
 
+/*
+|--------------------------------------------------------------------------
+| PROTECTED ROUTES
+|--------------------------------------------------------------------------
+*/
 Route::middleware('auth')->group(function () {
+
     Route::get('/accueil', [HomeController::class, 'index'])->name('home');
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
-});
-Route::post('/appareils', [AppareilController::class, 'store'])
-    ->name('appareils.store')
-    ->middleware('auth');
 
-Route::post('/actions', [ActionController::class, 'store'])
-    ->name('actions.store')
-    ->middleware('auth');
-Route::resource('appareils', AppareilController::class)->middleware('auth');
+    // ✅ SEARCH AVANT RESOURCE (TRÈS IMPORTANT)
+    Route::get('/recherche-appareils', [AppareilController::class, 'search'])
+        ->name('appareils.search');
+
+    // ✅ RESOURCE (UNE SEULE FOIS)
+    Route::resource('appareils', AppareilController::class);
+    Route::post('/export-appareils', [AppareilController::class, 'export'])
+    ->name('appareils.export');
+
+    // ACTIONS
+    Route::post('/actions', [ActionController::class, 'store'])
+        ->name('actions.store');
+
+    // FICHES
+    Route::get('/fiches/{id}', [FicheController::class, 'show'])
+        ->name('fiche.show');
+
+    Route::get('/fiches/{id}/download', [FicheController::class, 'download'])
+        ->name('fiche.download');
+
+});

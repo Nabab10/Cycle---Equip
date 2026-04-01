@@ -16,7 +16,6 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->string('categorie');
-            $table->string('autre')->nullable(); 
             $table->date('date_action')->nullable();
             $table->text('description')->nullable();
 

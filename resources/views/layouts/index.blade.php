@@ -1,6 +1,22 @@
 <!DOCTYPE html>
 <html lang="fr">
 @include('components.head')
+<head>
+
+    
+
+   <!-- Bootstrap CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Metronic / Custom CSS -->
+<link href="{{ asset('assets/css/plugins.bundle.css') }}" rel="stylesheet">
+<link href="{{ asset('assets/css/style.bundle.css') }}" rel="stylesheet">
+<script src="{{ asset('assets/plugins/global/plugins.bundle.js') }}"></script>
+<script src="{{ asset('assets/js/scripts.bundle.js') }}"></script>
+<script src="assets/plugins/custom/menus/kt-menu.js"></script>
+
+
+</head>
 
 <body id="kt_body"
     class="header-fixed header-tablet-and-mobile-fixed toolbar-enabled toolbar-fixed aside-enabled aside-fixed"
@@ -16,8 +32,8 @@
                 <!--begin::Brand-->
                 <div class="aside-logo flex-column-auto" id="kt_aside_logo">
                     <!--begin::Logo-->
-                    <a href="{{ url('/') }}">
-                        <img alt="Logo" src="assets/logo_dark.png" class="h-35px logo" />
+                    <a href="{{ route('home') }}">
+                        <img alt="Logo" src="{{ asset('assets/logo_dark.png') }}" class="h-35px logo" />
                     </a>
                     <!--end::Logo-->
                     <!--begin::Aside toggler-->
@@ -151,7 +167,7 @@
                         <!--begin::Mobile logo-->
                         <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0">
                             <a href="../../demo1/dist/index.html" class="d-lg-none">
-                                <img alt="Logo" src="assets/media/logos/logo-2.svg" class="h-30px" />
+                                <img alt="Logo" src="{{ asset('assets/logo_dark.png') }}" class="h-30px" />
                             </a>
                         </div>
                         <!--end::Mobile logo-->
@@ -211,6 +227,8 @@
     
     <!--end::Page Custom Javascript-->
     <!--end::Javascript-->
+
+    @yield('scripts')
 </body>
 <!--end::Body-->
 

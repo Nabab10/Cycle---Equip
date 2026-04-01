@@ -26,7 +26,7 @@
             <div class="cursor-pointer symbol symbol-30px symbol-md-40px"
                 data-kt-menu-trigger="click" data-kt-menu-attach="parent"
                 data-kt-menu-placement="bottom-end">
-                <img src="assets/media/avatars/150-26.jpg" alt="user" />
+                <img src="{{ asset('assets/users-vector-icon-png_260862.jpg') }}" alt="user" />
             </div>
             <!--begin::Menu-->
             @php
@@ -43,19 +43,20 @@
                         <!--begin::Avatar-->
                         <div class="symbol symbol-50px me-5">
                             <img alt="Logo"
-                                src="{{ asset('assets/media/avatars/150-26.jpg') }}" />
+                                src="{{ asset('assets/users-vector-icon-png_260862.jpg') }}" />
                         </div>
                         <!--end::Avatar-->
 
                         <!--begin::Username-->
                         <div class="d-flex flex-column">
-                            <div class="fw-bolder d-flex align-items-center fs-5">
-                                {{ $user->nom }} {{ $user->prenom }}
-                            </div>
-                            <a href="#" class="fw-bold text-muted text-hover-primary fs-7">
-                                {{ $user->email }}
-                            </a>
-                        </div>
+    <div class="fw-bolder d-flex align-items-center fs-5">
+        <span class="badge bg-success me-2">En ligne</span>
+        {{ $user->nom }} {{ $user->prenom }}
+    </div>
+    <a href="#" class="fw-bold text-muted text-hover-primary fs-7">
+        {{ $user->email }}
+    </a>
+</div>
                         <!--end::Username-->
 
                     </div>
@@ -70,9 +71,9 @@
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <button type="submit"
-                            class="menu-link px-5 border-0 bg-transparent w-100 text-start">
-                            Déconnexion
-                        </button>
+        class="menu-link px-5 border-0 bg-transparent w-100 text-start text-danger">
+    Déconnexion
+</button>
                     </form>
                 </div>
                 <!--end::Menu item-->
