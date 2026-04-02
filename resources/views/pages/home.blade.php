@@ -57,8 +57,12 @@
                                     <label class="form-label fw-semibold">Entreprises :</label>
                                     <select name="societe" class="form-select form-select-solid">
                                         <option value="">Toutes</option>
-                                        <option value="delcom" {{ request('societe') == 'delcom' ? 'selected' : '' }}>Delcom Group</option>
-                                        <option value="urphoran" {{ request('societe') == 'urphoran' ? 'selected' : '' }}>Urphoran</option>
+                                        @foreach($societes as $societe)
+                                            <option value="{{ $societe->id }}" 
+                                                {{ request('societe') == $societe->id ? 'selected' : '' }}>
+                                                {{ $societe->nom }}
+                                            </option>
+                                        @endforeach
                                     </select>
                                 </div>
                                 <div class="d-flex justify-content-end">
@@ -116,105 +120,7 @@
 </div>
 
 <!-- MODAL ADD DEVICE -->
-<div class="modal fade" id="kt_modal_new_address" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered mw-650px">
-        <div class="modal-content">
-
-            <form  id="appareilForm" class="form" id="kt_modal_new_address_form" method="POST" action="{{ route('appareils.store') }}">
-                @csrf
-
-                <div class="modal-header">
-                    <h2>Ajouter un appareil</h2>
-                    <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
-                        <span class="svg-icon svg-icon-1">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                viewBox="0 0 24 24" fill="none">
-                                <rect opacity="0.5" x="6" y="17.3137" width="16" height="2"
-                                    rx="1" transform="rotate(-45 6 17.3137)" fill="black" />
-                                <rect x="7.41422" y="6" width="16" height="2"
-                                    rx="1" transform="rotate(45 7.41422 6)" fill="black" />
-                            </svg>
-                        </span>
-                    </div>
-                </div>
-
-                @php
-                    $societe = auth()->user()->getSociete();
-                @endphp
-
-                <div class="modal-body py-10 px-lg-17">
-                    
-
-                    <div class="notice d-flex bg-light-warning rounded border-warning border border-dashed mb-9 p-6">
-                        <div class="fw-bold">
-                            <h4 class="text-gray-900 fw-bolder">
-                                {{ $societe ? $societe->nom : 'Toutes les sociétés' }}
-                            </h4>
-                            <div class="fs-6 text-gray-700">
-                                Ajouter un appareil de l'entreprise
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row mb-5">
-                        <div class="col-md-6 position-relative">
-                            <label class="fs-5 fw-bold mb-2">Nom de l'appareil</label>
-                            <input type="text" name="nom" value="{{ old('nom') }}" 
-                                class="form-control form-control-solid @error('nom') is-invalid @enderror" />
-                            @error('nom')
-                                <div class="invalid-feedback d-flex align-items-center">
-                                    <i class="bi bi-exclamation-triangle-fill me-1"></i> <!-- icone Bootstrap -->
-                                    {{ $message }}
-                                </div>
-                            @enderror
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="fs-5 fw-bold mb-2">Marque</label>
-                            <input type="text" class="form-control form-control-solid" name="marque"  value="{{ old('marque') }}" />
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="fs-5 fw-bold mb-2">Type</label>
-                            <input type="text" class="form-control form-control-solid" name="type" value="{{ old('type') }}" />
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="fs-5 fw-bold mb-2">Numéro de série</label>
-                            <input type="text" class="form-control form-control-solid" name="numero_serie" value="{{ old('numero_serie') }}" />
-                        </div>
-                      <div class="mb-5 fv-row position-relative">
-    <label class="fs-5 fw-bold mb-2">Date de mise en service</label>
-
-    <input type="date" name="date" value="{{ old('date') }}" 
-        class="form-control form-control-solid @error('date') is-invalid @enderror pe-5" />
-
-    @error('date')
-        <!-- Icône dans l'input -->
-        <span class="position-absolute top-50 end-0 translate-middle-y pe-3 text-danger">
-            <i class="bi bi-exclamation-triangle-fill"></i>
-        </span>
-        <div class="invalid-feedback d-block">
-            {{ $message }}
-        </div>
-    @enderror
-</div>
-                    </div>
-
-                </div>
-
-                <div class="modal-footer flex-center">
-                    <button type="reset" class="btn btn-light me-3">Annuler</button>
-                    <button type="submit" class="btn btn-primary">
-                        Ajouter
-                    </button>
-                </div>
-
-            </form>
-
-        </div>
-    </div>
-</div>
+@include('pages.modalappareil')
 
 <!-- MODAL EXPORT -->
 <div class="modal fade" id="export_liste" tabindex="-1" aria-hidden="true">
@@ -309,8 +215,11 @@ document.addEventListener('DOMContentLoaded', function () {
                         <td>${appareil.marque || '-'}</td>
                         <td>${appareil.type || '-'}</td>
                         <td>${appareil.numero_serie || '-'}</td>
+                        
+                        <td>${appareil.date_reception || '-'}</td>
+                        <td>${appareil.date_mise_service || '-'}</td>
                         ${isAdmin ? `<td>${appareil.societe ? appareil.societe.nom : '-'}</td>` : ''}
-                        <td>${appareil.date || '-'}</td>
+                        
                         <td>
                             <div class="dropdown">
                                 <button class="btn btn-light btn-sm dropdown-toggle"
@@ -327,17 +236,37 @@ document.addEventListener('DOMContentLoaded', function () {
                                     </li>
 
                                     ${!isAdmin ? `
+
+                                    <li>
+                    <a href="#"
+                       class="dropdown-item"
+                       data-bs-toggle="modal"
+                       data-bs-target="#kt_modal_create_api_key"
+                       data-appareil-id="${appareil.id}">
+                        <i class="bi bi-plus-circle text-primary me-2"></i> Ajouter une action
+                    </a>
+                </li>
                                     <li>
                                         <a href="#"
-                                           class="dropdown-item open-edit-modal"
-                                           data-bs-toggle="modal"
-                                           data-bs-target="#kt_modal_edit_address"
-                                           data-id="${appareil.id}"
-                                           data-nom="${appareil.nom}"
-                                           data-marque="${appareil.marque}"
-                                           data-type="${appareil.type}"
-                                           data-numero_serie="${appareil.numero_serie}"
-                                           data-date="${appareil.date}">
+                                        class="dropdown-item open-edit-modal"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#kt_modal_edit_address"
+                                        data-id="${appareil.id}"
+                                        data-nom="${appareil.nom}"
+                                        data-marque="${appareil.marque}"
+                                        data-type="${appareil.type}"
+                                        data-numero_serie="${appareil.numero_serie}"
+                                        data-code_equipement="${appareil.code_equipement}"
+                                        data-designation="${appareil.designation}"
+                                        data-domaine_mesure="${appareil.domaine_mesure}"
+                                        data-plage_mesure="${appareil.plage_mesure}"
+                                        data-bon_commande="${appareil.bon_commande}"
+                                        data-laboratoire="${appareil.laboratoire}"
+                                        data-certificat_numero="${appareil.certificat_numero}"
+                                        data-date_certificat="${appareil.date_certificat}"
+                                        data-periodicite="${appareil.periodicite}"
+                                        data-date_reception="${appareil.date_reception}"
+                                        data-date_mise_service="${appareil.date_mise_service}">
                                             <i class="bi bi-pencil-square text-warning me-2"></i> Modifier
                                         </a>
                                     </li>
@@ -348,6 +277,7 @@ document.addEventListener('DOMContentLoaded', function () {
                                             <i class="bi bi-trash text-danger me-2"></i> Supprimer
                                         </button>
                                     </li>
+                                    
                                     ` : ''}
                                 </ul>
                             </div>
@@ -357,7 +287,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         } else {
             html = `<tr>
-                        <td colspan="${isAdmin ? 7 : 6}" class="text-center">
+                        <td colspan="${isAdmin ? 7 : 8}" class="text-center">
                             Aucun appareil trouvé
                         </td>
                     </tr>`;

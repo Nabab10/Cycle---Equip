@@ -6,5 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Societe extends Model
 {
-    protected $fillable = ['nom', 'adresse'];
+    protected $fillable = ['nom', 'adresse', 'telephone',];
+
+    public function users()
+{
+    return $this->hasMany(User::class);
+}
 }

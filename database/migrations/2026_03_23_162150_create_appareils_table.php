@@ -18,7 +18,22 @@ return new class extends Migration
             $table->string('marque')->nullable();
             $table->string('type')->nullable();
             $table->string('numero_serie')->nullable();
-            $table->string('date')->nullable();
+            $table->string('code_equipement')->nullable();
+            $table->string('designation')->nullable();
+            $table->string('domaine_mesure')->nullable();
+            $table->string('plage_mesure')->nullable();
+            $table->string('fournisseur')->nullable();
+
+            $table->string('bon_commande')->nullable();
+            $table->string('laboratoire')->nullable();
+            $table->string('certificat_numero')->nullable();
+
+            $table->date('date_certificat')->nullable();
+            $table->integer('periodicite')->nullable();
+            $table->date('date_reception')->nullable();
+            $table->date('date_mise_service')->nullable();
+            $table->json('photos')->nullable();
+
             $table->boolean('statut')->default(1);
 
             $table->timestamps();

@@ -9,6 +9,10 @@ class Action extends Model
     protected $fillable = [
         'appareil_id',
         'categorie',
+        'intervenant',
+        'resultat',
+        'decision',
+        'piece',
         'date_action',
         'description',
     ];

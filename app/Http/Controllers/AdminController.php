@@ -1,0 +1,17 @@
+<?php
+
+namespace App\Http\Controllers;
+use App\Models\Societe;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class AdminController extends Controller
+{
+    public function index()
+{
+    $societes = Societe::latest()->get(); // ou paginate()
+
+    return view('pages.admin.index', compact('societes'));
+}
+}

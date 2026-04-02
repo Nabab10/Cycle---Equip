@@ -144,10 +144,10 @@
 							</a>
 							<!--end::Logo-->
 							<!--begin::Title-->
-							<h1 class="fw-bolder fs-2qx pb-5 pb-md-10" style="color: #986923;">Welcome to</h1>
+							<h1 class="fw-bolder fs-2qx pb-5 pb-md-10" style="color: #986923;">Bienvenue sur</h1>
 							<!--end::Title-->
 							<!--begin::Description-->
-							<p class="fw-bold fs-2" style="color: #986923;">Plateforme de Gestion
+							<p class="fw-bold fs-2" style="color: #986923;">La Plateforme de Gestion
 							<br />du cycle de vie des appareils</p>
 							<!--end::Description-->
 						</div>

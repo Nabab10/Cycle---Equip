@@ -7,14 +7,31 @@ use Illuminate\Database\Eloquent\Model;
 class Appareil extends Model
 {
     protected $fillable = [
-        'nom',
-        'marque',
-        'type',
-        'numero_serie',
-        'date',
-        'societe_id',
-        'statut'
-    ];
+    'nom',
+    'marque',
+    'type',
+    'numero_serie',
+    'code_equipement',
+    'designation',
+    'domaine_mesure',
+    'fournisseur',
+    'plage_mesure',
+    'bon_commande',
+    'laboratoire',
+    'certificat_numero',
+    'date_certificat',
+    'periodicite',
+    'date_reception',
+    'date_mise_service',
+    'photos',
+    'societe_id',
+    'statut'
+];
+
+protected $casts = [
+    'photos' => 'array',
+    
+];
 
     public function societe()
     {

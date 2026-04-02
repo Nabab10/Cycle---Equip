@@ -8,110 +8,168 @@ use Illuminate\Support\Facades\Auth;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\AppareilsExport;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\Societe;
 
 class AppareilController extends Controller
 {
 
-    public function index(Request $request)
-    {
-        $user = auth()->user(); // ✅ DÉFINI AVANT
+public function index(Request $request)
+{
+    $user = auth()->user(); // ✅
 
-        $query = Appareil::with('societe')
-            ->visibleByUser($user)
-            ->actif(); // ✅ scope propre
+    $query = Appareil::with('societe')
+        ->visibleByUser($user)
+        ->actif();
 
-        // 🔎 Recherche
-        if ($search = $request->get('search')) {
-            $search = strtolower($search);
-
-            $query->where(function ($q) use ($search) {
-                $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-                  ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
-                  ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
-                  ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
-            });
-        }
-
-        // 📌 Filtre société
-        if ($societe = $request->get('societe')) {
-            switch ($societe) {
-                case 'delcom':
-                    $query->whereHas('societe', fn($q) =>
-                        $q->whereRaw('UPPER(nom) = ?', ['DELCOM GROUP'])
-                    );
-                    break;
-
-                case 'urphoran':
-                    $query->whereHas('societe', fn($q) =>
-                        $q->whereRaw('UPPER(nom) = ?', ['URPHORAN'])
-                    );
-                    break;
-
-                case 'autres':
-                    $query->whereHas('societe', fn($q) =>
-                        $q->whereNotIn('nom', ['DELCOM GROUP', 'URPHORAN'])
-                    );
-                    break;
-            }
-        }
-
-        $appareils = $query->orderBy('created_at', 'desc')->get();
-
-        return view('pages.home', compact('appareils'));
+    // 🔎 Recherche
+    if ($search = $request->get('search')) {
+        $search = strtolower($search);
+        $query->where(function ($q) use ($search) {
+            $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+              ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
+              ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
+              ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
+        });
     }
+
+    if ($societeId = $request->get('societe')) {
+    $query->where('societe_id', $societeId);
+}
+
+    $appareils = $query->orderBy('created_at', 'desc')->get();
+
+    // 🔹 Récupérer toutes les sociétés pour le filtre
+    $societes = Societe::orderBy('nom')->get();
+
+    return view('pages.home', compact('appareils', 'societes'));
+}
 
     public function store(Request $request)
-    {
-        $request->validate([
-            'nom' => 'required|string',
-            'marque' => 'nullable|string',
-            'type' => 'nullable|string',
-            'numero_serie' => 'nullable|string',
-            'date' => 'nullable|string',
-        ], [
-            'nom.required' => 'Le nom de l’appareil est obligatoire.',
-        ], [], 'appareilErrors');
+{
+    // ✅ VALIDATION
+    $request->validate([
+        'nom' => 'required|string|max:255',
+        'marque' => 'nullable|string|max:255',
+        'type' => 'nullable|string|max:255',
+        'fournisseur' => 'nullable|string|max:255',
+        'numero_serie' => 'nullable|string|max:255',
 
-        $user = Auth::user();
-        $societe = $user->getSociete();
+        'code_equipement' => 'nullable|string|max:255',
+        'designation' => 'nullable|string|max:255',
+        'domaine_mesure' => 'nullable|string|max:255',
+        'plage_mesure' => 'nullable|string|max:255',
 
-        if (!$societe) {
-            return back()->withErrors(['Aucune société associée'], 'appareilErrors');
-        }
+        'bon_commande' => 'nullable|string|max:255',
+        'laboratoire' => 'nullable|string|max:255',
+        'certificat_numero' => 'nullable|string|max:255',
 
-        Appareil::create([
-            'nom' => $request->nom,
-            'marque' => $request->marque,
-            'type' => $request->type,
-            'numero_serie' => $request->numero_serie,
-            'date' => $request->date,
-            'societe_id' => $societe->id,
-            'statut' => 1 // ✅ propre
-        ]);
+        'date_certificat' => 'nullable|date',
+        'periodicite' => 'nullable|integer',
+        'date_reception' => 'nullable|date',
+        'date_mise_service' => 'nullable|date',
 
-        return back()->with('success', 'Appareil ajouté avec succès');
+        'photos.*' => 'nullable|image|max:5120',
+    ], [
+        // Messages personnalisés
+        'nom.required' => 'Le nom de l’appareil est obligatoire.',
+        'marque.string' => 'La marque doit être une chaîne de caractères.',
+        'type.string' => 'Le type doit être une chaîne de caractères.',
+        'numero_serie.string' => 'Le numéro de série doit être une chaîne.',
+        'photos.*.image' => 'Chaque fichier doit être une image (jpg, jpeg, png, etc.).',
+        'photos.*.max' => 'Chaque image ne peut dépasser 5 Mo.',
+    ], [], 'appareilErrors');
+
+    // ✅ USER & SOCIETE
+    $user = Auth::user();
+    $societe = $user->getSociete();
+
+    if (!$societe) {
+        return back()->withErrors(['Aucune société associée'], 'appareilErrors');
     }
+
+    // ✅ GESTION DES PHOTOS (MULTIPLE)
+    $photosPaths = [];
+    if ($request->hasFile('photos')) {
+        foreach ($request->file('photos') as $photo) {
+            if ($photo->isValid()) {
+                $photosPaths[] = $photo->store('appareils', 'public');
+            }
+        }
+    }
+
+    // ✅ INSERTION
+    Appareil::create([
+        'nom' => $request->nom,
+        'marque' => $request->marque,
+        'type' => $request->type,
+        'numero_serie' => $request->numero_serie,
+        'code_equipement' => $request->code_equipement,
+        'designation' => $request->designation,
+        'fournisseur' => $request->fournisseur,
+        'domaine_mesure' => $request->domaine_mesure,
+        'plage_mesure' => $request->plage_mesure,
+        'bon_commande' => $request->bon_commande,
+        'laboratoire' => $request->laboratoire,
+        'certificat_numero' => $request->certificat_numero,
+        'date_certificat' => $request->date_certificat,
+        'periodicite' => $request->periodicite,
+        'date_reception' => $request->date_reception,
+        'date_mise_service' => $request->date_mise_service,
+        'photos' => !empty($photosPaths) ? $photosPaths : null,
+        'societe_id' => $societe->id,
+        'statut' => 1,
+    ]);
+
+    // ✅ REDIRECTION AVEC SUCCÈS
+    return back()->with('success', 'Appareil ajouté avec succès');
+}
 
     public function update(Request $request, Appareil $appareil)
-    {
-        $request->validate([
-            'nom' => 'required|string',
-            'marque' => 'nullable|string',
-            'type' => 'nullable|string',
-            'numero_serie' => 'nullable|string',
-            'date' => 'nullable|string',
-        ]);
+{
+    // ✅ Validation
+    $request->validate([
+        'nom' => 'required|string|max:255',
+        'marque' => 'nullable|string|max:255',
+        'type' => 'nullable|string|max:255',
+        'fournisseur' => 'nullable|string|max:255',
+        'numero_serie' => 'nullable|string|max:255',
+        'code_equipement' => 'nullable|string|max:255',
+        'designation' => 'nullable|string|max:255',
+        'domaine_mesure' => 'nullable|string|max:255',
+        'plage_mesure' => 'nullable|string|max:255',
+        'bon_commande' => 'nullable|string|max:255',
+        'laboratoire' => 'nullable|string|max:255',
+        'certificat_numero' => 'nullable|string|max:255',
+        'date_certificat' => 'nullable|date',
+        'periodicite' => 'nullable|integer',
+        'date_reception' => 'nullable|date',
+        'date_mise_service' => 'nullable|date',
+    ], [
+        'nom.required' => 'Le nom de l’appareil est obligatoire.',
+    ]);
 
-        $appareil->update([
-            'nom' => $request->nom,
-            'marque' => $request->marque,
-            'type' => $request->type,
-            'numero_serie' => $request->numero_serie,
-            'date' => $request->date,
-        ]);
+    // ✅ Mise à jour (sans toucher aux photos)
+    $appareil->update([
+        'nom' => $request->nom,
+        'marque' => $request->marque,
+        'type' => $request->type,
+        'numero_serie' => $request->numero_serie,
+        'code_equipement' => $request->code_equipement,
+        'designation' => $request->designation,
+        'fournisseur' => $request->fournisseur,
+        'domaine_mesure' => $request->domaine_mesure,
+        'plage_mesure' => $request->plage_mesure,
+        'bon_commande' => $request->bon_commande,
+        'laboratoire' => $request->laboratoire,
+        'certificat_numero' => $request->certificat_numero,
+        'date_certificat' => $request->date_certificat,
+        'periodicite' => $request->periodicite,
+        'date_reception' => $request->date_reception,
+        'date_mise_service' => $request->date_mise_service,
+    ]);
 
-        return back()->with('success', 'Appareil modifié');
-    }
+    return back()->with('success', 'Appareil modifié avec succès');
+}
 
     public function destroy(Appareil $appareil)
     {
@@ -185,27 +243,9 @@ class AppareilController extends Controller
             });
         }
 
-        if ($societe = $request->get('societe')) {
-            switch ($societe) {
-                case 'delcom':
-                    $query->whereHas('societe', fn($q) =>
-                        $q->whereRaw('UPPER(nom) = ?', ['DELCOM GROUP'])
-                    );
-                    break;
-
-                case 'urphoran':
-                    $query->whereHas('societe', fn($q) =>
-                        $q->whereRaw('UPPER(nom) = ?', ['URPHORAN'])
-                    );
-                    break;
-
-                case 'autres':
-                    $query->whereHas('societe', fn($q) =>
-                        $q->whereNotIn('nom', ['DELCOM GROUP', 'URPHORAN'])
-                    );
-                    break;
-            }
-        }
+        if ($societeId = $request->get('societe')) {
+    $query->where('societe_id', $societeId);
+}
 
         $appareils = $query->orderBy('created_at', 'desc')->get();
 

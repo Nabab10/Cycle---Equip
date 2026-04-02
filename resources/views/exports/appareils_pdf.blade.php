@@ -88,32 +88,78 @@ td, th {
 
 <body>
 
-<!-- HEADER -->
+@php
+    $user = auth()->user();
+    $societe = $user->getSociete();
+@endphp
+
+@if($user->hasRole('tout') || ($societe?->nom === 'DELCOM GROUP'))
 <table class="header-table">
     <tr>
         <td style="width:20%" class="center">
             <img src="{{ public_path('assets/delcom.png') }}" class="logo">
         </td>
-
         <td class="header-title">
             LISTE DES APPAREILS
         </td>
-
         <td style="width:20%" class="center">
             <img src="{{ public_path('assets/delcom.png') }}" class="logo">
         </td>
     </tr>
-
     <tr>
         <td></td>
         <td class="small-text center">
-            {{ auth()->user()->getSociete()->nom ?? 'Toutes les sociétés' }}<br>
-            Ouèdo, Abomey-Calavi, Bénin<br>
+            {{ $societe?->nom ?? '' }}<br>
+            {{ $societe?->adresse ?? '' }}<br>
+            {{ $societe?->telephone ?? '' }}<br>
             Date : {{ date('d/m/Y') }}
         </td>
         <td></td>
     </tr>
 </table>
+
+@elseif($societe?->nom === 'URPHORAN')
+<table class="header-table">
+    <tr>
+        <td style="width:20%" class="center">
+            <img src="{{ public_path('assets/ur_phoran.jfif') }}" class="logo">
+        </td>
+        <td class="header-title">
+            LISTE DES APPAREILS
+        </td>
+        <td style="width:20%" class="center">
+            <img src="{{ public_path('assets/ur_phoran.jfif') }}" class="logo">
+        </td>
+    </tr>
+    <tr>
+        <td></td>
+        <td class="small-text center">
+            {{ $societe?->nom ?? '' }}<br>
+            {{ $societe?->adresse ?? '' }}<br>
+            {{ $societe?->telephone ?? '' }}<br>
+            Date : {{ date('d/m/Y') }}
+        </td>
+        <td></td>
+    </tr>
+</table>
+
+@else
+<table class="header-table">
+    <tr>
+        <td class="header-title">
+            LISTE DES APPAREILS
+        </td>
+    </tr>
+    <tr>
+        <td class="small-text center">
+            {{ $societe?->nom ?? '' }}<br>
+            {{ $societe?->adresse ?? '' }}<br>
+            {{ $societe?->telephone ?? '' }}<br>
+            Date : {{ date('d/m/Y') }}
+        </td>
+    </tr>
+</table>
+@endif
 
 <br>
 
@@ -131,7 +177,6 @@ td, th {
             <th>Date</th>
         </tr>
     </thead>
-
     <tbody>
         @forelse($appareils as $a)
             <tr>

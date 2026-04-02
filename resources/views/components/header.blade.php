@@ -1,5 +1,18 @@
 <div class="d-flex align-items-stretch" id="kt_header_nav">
     <!--begin::Menu wrapper-->
+    @php
+    $user = Auth::user();
+    $societe = null;
+
+    if ($user) {
+        if ($user->hasRole('tout')) {
+            $societeNom = 'Administrateur';
+        } else {
+            $societe = $user->getSociete();
+            $societeNom = $societe ? $societe->nom : 'Aucune société';
+        }
+    }
+@endphp
     <div class="header-menu align-items-stretch" data-kt-drawer="true" data-kt-drawer-name="header-menu"
         data-kt-drawer-activate="{default: true, lg: false}" data-kt-drawer-overlay="true"
         data-kt-drawer-width="{default:'200px', '300px': '250px'}" data-kt-drawer-direction="end"
@@ -10,7 +23,7 @@
             id="#kt_header_menu" data-kt-menu="true">
             <div class="menu-item me-lg-1">
                 <span class="menu-link py-3 text-gray-600" title="Gestion du cycle de vie des appareils et équipements utilisés en interne">
-                    <span class="menu-title fw-bold uppercase">Suivi des équipements</span>
+                    <span class="menu-title fw-bold uppercase">Suivi des équipements - {{ $societeNom }}</span>
                 </span>
             </div>
         </div>

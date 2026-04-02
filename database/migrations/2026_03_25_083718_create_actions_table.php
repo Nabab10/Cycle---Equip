@@ -16,6 +16,10 @@ return new class extends Migration
                 ->cascadeOnDelete();
 
             $table->string('categorie');
+            $table->string('intervenant')->nullable();
+            $table->string('resultat')->nullable();
+            $table->string('decision')->nullable();
+            $table->string('piece')->nullable();
             $table->date('date_action')->nullable();
             $table->text('description')->nullable();
 

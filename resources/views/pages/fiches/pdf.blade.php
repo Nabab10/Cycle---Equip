@@ -3,37 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <title>Fiche de suivi d'équipement</title>
+
 <style>
-@page {
-    margin: 20px;
-}
+@page { margin: 20px; }
 
 body {
     font-family: DejaVu Sans, Arial, sans-serif;
     font-size: 12px;
-    color: #000;
 }
 
-/* TABLES */
+/* TABLE */
 table {
     border-collapse: collapse;
     width: 100%;
-    table-layout: fixed; /* permet de gérer les largeurs fixes et les retours à la ligne */
 }
 
-/* CELLULES */
 td, th {
     border: 1px solid #030C5B;
-    padding: 7px;
-    word-wrap: break-word; /* pour que le texte long aille à la ligne */
-    white-space: normal;   /* retour à la ligne normal */
+    padding: 6px;
+    word-wrap: break-word;
+    vertical-align: top;
 }
+
+/* TITRES */
 
 /* HEADER */
-.header-table td {
-    border: none;
-}
-
 .header-title {
     text-align: center;
     font-weight: bold;
@@ -41,171 +35,207 @@ td, th {
     color: #030C5B;
 }
 
-/* TEXTES */
-.small-text {
-    font-size: 11px;
-}
+.center { text-align: center; }
+.bold { font-weight: bold; }
 
-.center {
-    text-align: center;
-}
+.logo { width: 100px; }
 
-.bold {
-    font-weight: bold;
-}
-
-/* TITRES DE SECTION */
+/* PHOTOS */
 .section-title {
     text-align: center;
     font-weight: bold;
-    font-size: 15px;
-    color: #ffffff;
+    font-size: 14px;
+    color: #fff;
     background-color: #030C5B;
-    padding: 8px;
+    padding: 6px;
+    margin-top: 20px;   /* espace au-dessus du titre */
+    margin-bottom: 10px; /* espace en dessous du titre */
 }
 
-/* LOGO */
-.logo {
-    width: 120px;
+.photo-row-table {
+    width: 100%;
+    border-spacing: 5px; /* espace entre les images */
+    margin-top: 10px;    /* espace au-dessus des images */
+    margin-bottom: 20px; /* espace après les images */
 }
 
-/* TABLE INFOS */
-.info-table td:first-child {
-    width: 40%;
-    font-weight: bold;
+.photo-row-table td {
+    width: 50%;           /* 2 images par ligne */
+    vertical-align: top;
 }
 
-/* TABLE ACTIONS */
-.actions-table th {
-    background-color: #F2DA46;
-    color: #000;
+.photo-row-table img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+    border: 1px solid #ccc;
+}
+
+/* TABLE HEADER HISTORIQUE */
+table th {
+    background-color: #f2f2f2;
     text-align: center;
 }
 
-.actions-table td {
-    text-align: left;
+/* TABLE BODY HISTORIQUE */
+table td {
+    font-size: 11px;
 }
 
-/* LIGNES ALTERNÉES */
-.actions-table tr:nth-child(even) {
-    background-color: #f4f4f4;
-}
-
-/* FOOTER */
-.footer {
-    margin-top: 20px;
-    text-align: center;
-    font-size: 10px;
-    color: #555;
-    border-top: 1px solid #030C5B;
-    padding-top: 5px;
+/* PETIT ESPACE ENTRE LES TABLEAUX */
+table + table {
+    margin-top: 15px;
 }
 </style>
+
 </head>
 
 <body>
 
 <!-- HEADER -->
-<table class="header-table">
-    <tr>
-        <td style="width: 20%;" class="center">
-            <img src="{{ public_path('assets/delcom.png') }}" class="logo">
-        </td>
+@if($appareil->societe->nom === 'DELCOM GROUP')
+<table>
+<tr>
+    <td class="center" style="width:20%">
+        <img src="{{ public_path('assets/delcom.png') }}" class="logo">
+    </td>
+    <td class="header-title">
+        FICHE DE SUIVI D'ÉQUIPEMENT
+    </td>
+    <td class="center" style="width:20%">
+        <img src="{{ public_path('assets/delcom.png') }}" class="logo">
+    </td>
+</tr>
+<tr>
+<td colspan="3" class="center">
+    {{ $appareil->societe->nom }} <br>
+    {{ $appareil->societe->adresse }} <br>
+    {{ $appareil->societe->telephone }} <br>
+    Date : {{ date('d/m/Y') }}
+</td>
+</tr>
+</table>
+@elseif($appareil->societe->nom === 'URPHORAN')
+<table>
+<tr>
+    <td class="center" style="width:20%">
+        <img src="{{ public_path('assets/ur_phoran.jfif') }}" class="logo">
+    </td>
+    <td class="header-title">
+        FICHE DE SUIVI D'ÉQUIPEMENT
+    </td>
+    <td class="center" style="width:20%">
+        <img src="{{ public_path('assets/ur_phoran.jfif') }}" class="logo">
+    </td>
+</tr>
+<tr>
+<td colspan="3" class="center">
+    {{ $appareil->societe->nom }} <br>
+    {{ $appareil->societe->adresse }} <br>
+    {{ $appareil->societe->telephone }} <br>
+    Date : {{ date('d/m/Y') }}
+</td>
+</tr>
+</table>
+@else
+<table>
+<tr>
+    <td colspan="3" class="header-title center" style="padding:10px;">
+        FICHE DE SUIVI D'ÉQUIPEMENT
+    </td>
+</tr>
+<tr>
+<td colspan="3" class="center">
+    {{ $appareil->societe->nom }} <br>
+    {{ $appareil->societe->adresse }} <br>
+    {{ $appareil->societe->telephone }} <br>
+    Date : {{ date('d/m/Y') }}
+</td>
+</tr>
+</table>
+@endif
 
-        <td class="header-title">
-            FICHE DE SUIVI D'ÉQUIPEMENT
-        </td>
-
-        <td style="width: 20%;" class="center">
-            <img src="{{ public_path('assets/delcom.png') }}" class="logo">
-        </td>
-    </tr>
-
-    <tr>
-        <td></td>
-        <td class="small-text center">
-            {{ $appareil->societe->nom ?? '-' }}<br>
-            Ouèdo, Abomey-Calavi, Bénin<br>
-            Contact : (00229) 0194694555 - 0191134880 <br>
-            Date : {{ date('d/m/Y') }}
-        </td>
-        <td></td>
-    </tr>
+<!-- 1 IDENTIFICATION -->
+<div class="section-title">1. IDENTIFICATION DE L’ÉQUIPEMENT</div>
+<table>
+<tr><td class="bold">Nom</td><td>{{ $appareil->nom }}</td></tr>
+<tr><td class="bold">Code équipement</td><td>{{ $appareil->code_equipement ?? '-' }}</td></tr>
+<tr><td class="bold">Désignation</td><td>{{ $appareil->designation ?? '-' }}</td></tr>
+<tr><td class="bold">Marque / Modèle</td><td>{{ $appareil->marque ?? '-' }}</td></tr>
+<tr><td class="bold">Numéro de série</td><td>{{ $appareil->numero_serie ?? '-' }}</td></tr>
+<tr><td class="bold">Type d’équipement</td><td>{{ $appareil->type ?? '-' }}</td></tr>
+<tr><td class="bold">Domaine de mesure</td><td>{{ $appareil->domaine_mesure ?? '-' }}</td></tr>
+<tr><td class="bold">Plage de mesure</td><td>{{ $appareil->plage_mesure ?? '-' }}</td></tr>
 </table>
 
-<br>
-
-<!-- INFORMATIONS -->
-<div class="section-title">INFORMATIONS GÉNÉRALES</div>
-
-<table class="info-table">
-    <tr>
-        <td>Nom</td>
-        <td>{{ $appareil->nom }}</td>
-    </tr>
-
-    <tr>
-        <td>Marque</td>
-        <td>{{ $appareil->marque ?? '-' }}</td>
-    </tr>
-
-    <tr>
-        <td>Type</td>
-        <td>{{ $appareil->type ?? '-' }}</td>
-    </tr>
-
-    <tr>
-        <td>Numéro de série</td>
-        <td>{{ $appareil->numero_serie ?? '-' }}</td>
-    </tr>
-
-    <tr>
-        <td>Date de mise en service</td>
-        <td>{{ $appareil->date ?? '-' }}</td>
-    </tr>
-
-    <tr>
-        <td>Entreprise</td>
-        <td>{{ $appareil->societe->nom ?? '-' }}</td>
-    </tr>
-
-    <tr>
-        <td>Adresse</td>
-        <td>{{ $appareil->societe->adresse ?? 'Abomey-Calavi, Bénin' }}</td>
-    </tr>
+<!-- 2 DONNEES INITIALES -->
+<div class="section-title">2. DONNÉES INITIALES</div>
+<table>
+<tr><td class="bold">Fournisseur</td><td>{{ $appareil->fournisseur ?? '-' }}</td></tr>
+<tr><td class="bold">Bon de commande / Facture n°</td><td>{{ $appareil->bon_commande ?? '-' }}</td></tr>
+<tr><td class="bold">Date de réception</td><td>{{ $appareil->date_reception ?? '-' }}</td></tr>
+<tr><td class="bold">Date de mise en service</td><td>{{ $appareil->date_mise_service ?? '-' }}</td></tr>
+<tr><td class="bold">Laboratoire de calibration</td><td>{{ $appareil->laboratoire ?? '-' }}</td></tr>
+<tr><td class="bold">N° certificat</td><td>{{ $appareil->certificat_numero ?? '-' }}</td></tr>
+<tr><td class="bold">Date du certificat</td><td>{{ $appareil->date_certificat ?? '-' }}</td></tr>
+<tr><td class="bold">Périodicité (mois)</td><td>{{ $appareil->periodicite ?? '-' }}</td></tr>
 </table>
 
-<br>
+<!-- 3 PHOTOS -->
+<div class="section-title">3. PHOTOS</div>
 
-<!-- ACTIONS -->
-<div class="section-title">
-    ACTIONS RÉALISÉES POUR L'APPAREIL {{ $appareil->nom }}
-</div>
-
-<table class="actions-table">
-    <tr>
-        <th style="width: 25%;">Action</th>
-        <th style="width: 25%;">Date</th>
-        <th style="width: 50%;">Description</th>
-    </tr>
-
-    @forelse($appareil->actions as $action)
+@if(!empty($appareil->photos))
+    <table class="photo-row-table">
         <tr>
-            <td>{{ $action->categorie }}</td>
-            <td class="center">{{ $action->date_action ?? '-' }}</td>
-            <td>{{ $action->description ?? '-' }}</td>
+            @foreach($appareil->photos as $index => $photo)
+                <td>
+                    <img src="{{ public_path('storage/' . $photo) }}" alt="Photo équipement">
+                </td>
+                @if(($index + 1) % 2 == 0)
+                    </tr><tr>
+                @endif
+            @endforeach
+            {{-- Si le nombre d'images est impair, fermer la dernière cellule --}}
+            @if(count($appareil->photos) % 2 != 0)
+                <td></td>
+            @endif
         </tr>
-    @empty
-        <tr>
-            <td colspan="3" class="center">Aucune action enregistrée</td>
-        </tr>
-    @endforelse
-</table>
+    </table>
+@else
+    <p>Aucune photo disponible</p>
+@endif
 
-<!-- FOOTER -->
-<div class="footer">
-    © {{ date('Y') }} Tous droits réservés | Delcom Group
-</div>
+<!-- 4 HISTORIQUE -->
+<div class="section-title">4. HISTORIQUE DES INTERVENTIONS / ÉVÉNEMENTS</div>
+<table>
+<tr>
+    <th>N°</th>
+    <th>Date</th>
+    <th>Type d’intervention</th>
+    <th>DDescription / objet</th>
+    <th>Intervenant(interne / externe)</th>
+    <th>Résultat / constat</th>
+    <th>Décision / Statut</th>
+    <th>Pièces</th>
+</tr>
+@forelse($appareil->actions as $index => $action)
+<tr>
+    <td class="center">{{ $index + 1 }}</td>
+    <td>{{ $action->date_action ?? '-' }}</td>
+    <td>{{ $action->categorie ?? '-' }}</td>
+    <td>{{ $action->description ?? '-' }}</td>
+    <td>{{ $action->intervenant ?? '-' }}</td>
+    <td>{{ $action->resultat ?? '-' }}</td>
+    <td>{{ $action->decision ?? '-' }}</td>
+    <td>{{ $action->piece ?? '-' }}</td>
+</tr>
+@empty
+<tr>
+    <td colspan="8" class="center">Aucune intervention</td>
+</tr>
+@endforelse
+</table>
 
 </body>
 </html>

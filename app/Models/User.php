@@ -15,7 +15,9 @@ class User extends Authenticatable
         'nom',
         'prenom',
         'email',
+        'poste',
         'password',
+        'societe_id',
     ];
 
     protected $hidden = [
@@ -27,12 +29,13 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'password' => 'hashed',
+            
         ];
     }
 
     public function getSociete()
 {
+    // Si l'utilisateur a un rôle particulier
     if ($this->hasRole('delcom')) {
         return \App\Models\Societe::where('nom', 'DELCOM GROUP')->first();
     }
@@ -45,7 +48,13 @@ class User extends Authenticatable
         return \App\Models\Societe::where('nom', 'AUTRE')->first();
     }
 
-    // rôle "tout" → accès global (optionnel)
-    return null;
+    // Aucun rôle → retourne la société assignée à l'utilisateur via societe_id
+    return $this->societe; // Assurez-vous que la relation est définie dans User.php
+}
+
+// Relation User → Societe
+public function societe()
+{
+    return $this->belongsTo(\App\Models\Societe::class, 'societe_id');
 }
 }
