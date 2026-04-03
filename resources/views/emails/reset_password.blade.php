@@ -1,20 +1,52 @@
-<div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px; background-color: #f9f9f9;">
-    <h2 style="color: #0073e6;">Bonjour {{ $user->prenom }},</h2>
-
-    <p>Votre mot de passe sur la plateforme de suivi des équipements a été réinitialisé avec succès.</p>
+<div style="font-family: Arial, sans-serif; background-color: #f5f5f5; padding: 20px;">
     
-    <table style="width: 100%; margin-top: 20px; border-collapse: collapse;">
-        <tr>
-            <td style="padding: 10px; font-weight: bold; width: 150px;">Email :</td>
-            <td style="padding: 10px;">{{ $user->email }}</td>
-        </tr>
-        <tr style="background-color: #f1f1f1;">
-            <td style="padding: 10px; font-weight: bold;">Nouveau mot de passe :</td>
-            <td style="padding: 10px;">{{ $password }}</td>
-        </tr>
-    </table>
-    
-    <p style="margin-top: 30px;">Nous vous invitons à vous connecter et à changer votre mot de passe si vous le souhaitez.</p>
+    <div style="max-width: 600px; margin: auto; background-color: #ffffff; border-radius: 6px; overflow: hidden; border: 1px solid #ddd;">
+        
+        <!-- Header -->
+        <div style="background-color: #e9efec; padding: 20px; text-align: center;">
+            <h2 style="margin: 0; color: #000;">Informations de connexion</h2>
+        </div>
+        <div style="height: 6px; background-color: #6bb3d6;"></div>
 
-    <p style="margin-top: 30px;">Cordialement,<br><strong>Notre équipe</strong></p>
+        <!-- Content -->
+        <div style="padding: 20px; color: #333; line-height: 1.6;">
+            
+            <p>Bonjour Madame/Monsieur {{ $user->prenom }} {{ $user->nom }},</p>
+
+            <p>
+                Votre mot de passe sur la plateforme de suivi des équipements a été réinitialisé avec succès. Merci de trouver ci-joint vos paramètres de connexion à la plateforme
+                de suivi des équipements.
+            </p>
+
+            <p><strong>Vos paramètres de connexion :</strong></p>
+
+            <p>
+                <strong>Email :</strong><br>
+                <span style="color: #1a73e8;">{{ $user->email }}</span>
+            </p>
+
+            <p>
+                <strong>Nouveau mot de passe : :</strong>
+                {{ $password }}
+            </p>
+            <p>
+                <strong>Poste :</strong><br>
+                <span style="color: #1a73e8;">{{ $user->poste }}</span>
+            </p>
+
+            <p style="margin-top: 20px;">
+                Notez que votre adresse email et votre mot de passe vous permettent de vous connecter à la plateforme à chaque utilisation.
+                <br><br>
+                En cas d’oubli de votre mot de passe, veuillez contacter notre équipe afin de procéder à sa réinitialisation.
+            </p>
+        </div>
+
+        <!-- Footer section -->
+        <div style="height: 6px; background-color: #6bb3d6;"></div>
+        <div style="background-color: #e9efec; padding: 15px; text-align: center;">
+            <strong>Plateforme de Suivi des Équipements</strong>
+        </div>
+
+    </div>
+
 </div>
