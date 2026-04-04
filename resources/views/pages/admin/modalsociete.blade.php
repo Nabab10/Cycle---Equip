@@ -16,15 +16,26 @@
 
                     <div class="row mb-5">
 
-                        <div class="mb-5 fv-row position-relative">
-                            <label class="required fs-5 fw-bold mb-2">Nom de la société</label>
+                       <div class="mb-5 fv-row position-relative">
+    <label class="required fs-5 fw-bold mb-2">Nom de la société</label>
 
-                            <input type="text" name="nom" value="{{ old('nom') }}" 
-       class="form-control form-control-solid @error('nom', 'societeErrors') is-invalid @enderror">
-@error('nom', 'societeErrors')
-    <div class="text-danger mt-2">{{ $message }}</div>
-@enderror
-                        </div>
+    <select id="societeSelect" name="nom_select" class="form-select form-select-solid @error('nom', 'societeErrors') is-invalid @enderror">
+        <option value="">-- Sélectionnez une société --</option>
+        <option value="DELCOM GROUP" {{ old('nom_select') == 'DELCOM GROUP' ? 'selected' : '' }}>DELCOM GROUP</option>
+        <option value="URPHORAN" {{ old('nom_select') == 'URPHORAN' ? 'selected' : '' }}>URPHORAN</option>
+        <option value="AUTRE" {{ old('nom_select') == 'AUTRE' ? 'selected' : '' }}>AUTRE</option>
+    </select>
+
+    <input type="text" id="societeOtherInput" name="nom" 
+       value="{{ old('nom') }}" 
+       placeholder="Entrez le nom de la société"
+       class="form-control form-control-solid mt-3 @error('nom', 'societeErrors') is-invalid @enderror"
+       style="{{ old('nom_select') === 'AUTRE' ? 'display:block;' : 'display:none;' }}">
+
+    @error('nom', 'societeErrors')
+        <div class="text-danger mt-2">{{ $message }}</div>
+    @enderror
+</div>
 
                         <div class="mb-5 fv-row position-relative">
                             <label class="required fs-5 fw-bold mb-2">Adresse</label>
@@ -37,14 +48,16 @@
                         </div>
 
                         <div class="mb-5 fv-row position-relative">
-                            <label class="required fs-5 fw-bold mb-2">Telephone</label>
+    <label class="required fs-5 fw-bold mb-2">Téléphone</label>
 
-                            <input type="text" name="telephone" value="{{ old('telephone') }}" 
-       class="form-control form-control-solid @error('telephone', 'societeErrors') is-invalid @enderror">
-@error('telephone', 'societeErrors')
-    <div class="text-danger mt-2">{{ $message }}</div>
-@enderror
-                        </div>
+    <input type="number" name="telephone" value="{{ old('telephone') }}" 
+           class="form-control form-control-solid @error('telephone', 'societeErrors') is-invalid @enderror"
+           min="0" step="1" placeholder="Entrez un numéro valide">
+    
+    @error('telephone', 'societeErrors')
+        <div class="text-danger mt-2">{{ $message }}</div>
+    @enderror
+</div>
 
                         
 
@@ -53,7 +66,7 @@
                 </div>
 
                 <div class="modal-footer flex-center">
-                    <button type="reset" class="btn btn-light me-3">Annuler</button>
+                    <button type="reset" class="btn btn-light me-3" data-bs-dismiss="modal">Annuler</button>
                     <button type="submit" class="btn btn-primary">Ajouter</button>
                 </div>
 
@@ -82,3 +95,23 @@
     });
 </script>
 @endif
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const select = document.getElementById('societeSelect');
+    const otherInput = document.getElementById('societeOtherInput');
+
+    function toggleOtherInput() {
+        if (select.value === 'AUTRE') {
+            otherInput.style.display = 'block';
+           
+        } else {
+            otherInput.style.display = 'none';
+            otherInput.required = false;
+        }
+    }
+
+    toggleOtherInput();
+    select.addEventListener('change', toggleOtherInput);
+});
+</script>

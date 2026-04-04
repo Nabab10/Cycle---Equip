@@ -21,7 +21,7 @@
             <p><strong>Vos paramètres de connexion :</strong></p>
 
             <p>
-                <strong>Email :</strong><br>
+                <strong>Email :</strong>
                 <span style="color: #1a73e8;">{{ $user->email }}</span>
             </p>
 
@@ -30,7 +30,7 @@
                 {{ $password }}
             </p>
             <p>
-                <strong>Poste :</strong><br>
+                <strong>Poste :</strong>
                 <span style="color: #1a73e8;">{{ $user->poste }}</span>
             </p>
 
@@ -39,13 +39,29 @@
                 <br><br>
                 En cas d’oubli de votre mot de passe, veuillez contacter notre équipe afin de procéder à sa réinitialisation.
             </p>
+
+            <p style="margin: 0;">
+        Cordialement,<br>
+        <strong>L'équipe Delcom Group</strong>
+    </p>
         </div>
+        
 
         <!-- Footer section -->
         <div style="height: 6px; background-color: #6bb3d6;"></div>
         <div style="background-color: #e9efec; padding: 15px; text-align: center;">
             <strong>Plateforme de Suivi des Équipements</strong>
         </div>
+
+        <!-- Footer -->
+<div style="background-color: #f5f5f5; padding: 20px; font-family: Arial, sans-serif; font-size: 14px; color: #555; text-align: center;">
+    
+    <hr style="margin: 15px 0; border: none; border-top: 1px solid #ddd;">
+    <p style="margin: 0; font-size: 12px; color: #777;">
+        Cet email a été envoyé automatiquement, merci de ne pas y répondre.<br>
+        &copy; 2026 <a href="https://www.delcomgroup.com" style="color: #1a73e8; text-decoration: none;">Delcom Group</a>. Tous droits réservés.
+    </p>
+</div>
 
     </div>
 

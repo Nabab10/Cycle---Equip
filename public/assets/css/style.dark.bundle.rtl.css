@@ -2392,7 +2392,7 @@ progress {
 }
 
 .table-responsive {
-  overflow-x: auto;
+   overflow: visible !important;
   -webkit-overflow-scrolling: touch;
 }
 

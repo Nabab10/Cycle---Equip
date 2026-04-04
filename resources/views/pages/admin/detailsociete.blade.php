@@ -83,70 +83,78 @@
     }
 </style>
 
-<table class="table align-middle table-row-dashed fs-6 gy-5">
-    <thead>
-        <tr style="font-weight: 600">
-            <th>Nom</th>
-            <th>Prénoms</th>
-            <th>E-mail</th>
-            <th>Poste</th>
-            <th class="fw-bold mb-2">Actions</th>
-        </tr>
-    </thead>
+<div class="card">
+    <!-- Titre du tableau -->
+    <div class="card-header">
+        <h3 class="card-title fw-bold">Liste des utilisateurs</h3>
+    </div>
 
-    <tbody>
-     @forelse($societe->users as $user)
-        <tr>
-            <td>{{ $user->nom }}</td>
-            <td>{{ $user->prenom }}</td>
-            <td>{{ $user->email }}</td>
-            <td>{{ $user->poste }}</td>
+    <!-- Corps du tableau -->
+    <div class="card-body">
+        <table class="table align-middle table-row-dashed fs-6 gy-5">
+            <thead>
+                <tr style="font-weight: 600">
+                    <th>Nom</th>
+                    <th>Prénoms</th>
+                    <th>E-mail</th>
+                    <th>Poste</th>
+                    <th class="fw-bold mb-2">Actions</th>
+                </tr>
+            </thead>
 
-            <td>
-                <div class="d-flex flex-column align-items-center">
-                    
+            <tbody>
+                @forelse($societe->users as $user)
+                    <tr>
+                        <td>{{ $user->nom ?? '-' }}</td>
+                        <td>{{ $user->prenom ?? '-' }}</td>
+                        <td>{{ $user->email ?? '-' }}</td>
+                        <td>{{ $user->poste ?? '-' }}</td>
 
-                    <!-- Boutons -->
-                    <div class="d-flex gap-2">
-                        <button type="button" class="btn btn-sm btn-info"
-        data-bs-toggle="modal"
-        data-bs-target="#modalResetPassword"
-        data-id="{{ $user->id }}"
-        data-nom="{{ $user->nom }}">
-    <i class="bi bi-eye me-1"></i> Réinitialiser
-</button>
+                        <td>
+                            <div class="d-flex flex-column align-items-center">
+                                <!-- Boutons Actions -->
+                                <div class="d-flex gap-2">
+                                    <button type="button" class="btn btn-sm btn-info"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalResetPassword"
+                                            data-id="{{ $user->id }}"
+                                            data-nom="{{ $user->nom }}">
+                                        <i class="bi bi-eye me-1"></i> Réinitialiser
+                                    </button>
 
-                        <button type="button" class="btn btn-sm btn-primary"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modalEditUser"
-                                data-id="{{ $user->id }}"
-                                data-nom="{{ $user->nom }}"
-                                data-prenom="{{ $user->prenom }}"
-                                data-email="{{ $user->email }}"
-                                data-poste="{{ $user->poste }}">
-                            <i class="bi bi-pencil-square me-1"></i> Modifier
-                        </button>
+                                    <button type="button" class="btn btn-sm btn-primary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalEditUser"
+                                            data-id="{{ $user->id }}"
+                                            data-nom="{{ $user->nom }}"
+                                            data-prenom="{{ $user->prenom }}"
+                                            data-email="{{ $user->email }}"
+                                            data-poste="{{ $user->poste }}">
+                                        <i class="bi bi-pencil-square me-1"></i> Modifier
+                                    </button>
 
-                        <button type="button" class="btn btn-sm btn-danger"
-                                data-bs-toggle="modal"
-                                data-bs-target="#modalDeleteUser"
-                                data-id="{{ $user->id }}"
-                                data-nom="{{ $user->nom }}">
-                            <i class="bi bi-trash me-1"></i> Supprimer
-                        </button>
-                    </div>
-                </div>
-            </td>
-        </tr>
-    @empty
-        <tr>
-            <td colspan="5" class="text-center text-muted">
-                Aucun utilisateur disponible
-            </td>
-        </tr>
-    @endforelse
-    </tbody>
-</table>
+                                    <button type="button" class="btn btn-sm btn-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalDeleteUser"
+                                            data-id="{{ $user->id }}"
+                                            data-nom="{{ $user->nom }}">
+                                        <i class="bi bi-trash me-1"></i> Supprimer
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            Aucun utilisateur disponible
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+</div>
 
 
 
@@ -292,7 +300,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const button = event.relatedTarget;
         const id = button.getAttribute('data-id');
         const nom = button.getAttribute('data-nom');
-
         document.getElementById('reset_user_name').textContent = nom;
         document.getElementById('resetPasswordForm').action = '/users/' + id + '/reset-password';
     });

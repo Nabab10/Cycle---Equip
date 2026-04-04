@@ -1,104 +1,129 @@
-<style>
-    /* Centrer tout le texte dans le tableau et autoriser le retour à la ligne */
-    #appareilsTableBody td,
-    #appareilsTableBody th {
-        text-align: center;
-        vertical-align: middle;
-        word-break: break-word;  /* permet de casser les mots longs si nécessaire */
-        white-space: normal;     /* autorise le retour à la ligne */
-    }
-</style>
+<!--begin::Table-->
+							
+<div id="kt_table_users_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer"><div class="table-responsive"><table class="table align-middle table-row-dashed fs-6 gy-5 dataTable no-footer" id="kt_table_users">
+											<!--begin::Table head-->
+											<thead>
+												<!--begin::Table row-->
+												<tr class="text-start text-muted fw-bolder fs-7 text-uppercase gs-0">
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Nom</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="Role: activate to sort column ascending" style="width: 125px;">Marque</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="Last login: activate to sort column ascending" style="width: 125px;">Type</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="Two-step: activate to sort column ascending" style="width: 125px;">Serie</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="Joined Date: activate to sort column ascending" style="width: 125px;">Domaine de mesure</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Code de l'équipement</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Designation</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Plage de mesure</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Fournisseur</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Bon de commande</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Laboratoire</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Numero de certificat</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Date de certificat</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Perodicité</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Date de reception</th>
+                                                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Date de mise en service</th>
+                                                    @if(auth()->user()->hasRole('tout'))<th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1" aria-label="User: activate to sort column ascending" style="width: 225.008px;">Société</th>@endif
+                                                    <th class="text-end min-w-100px sorting_disabled" rowspan="1" colspan="1" aria-label="Actions" style="width: 100px;">Actions</th></tr>
+												<!--end::Table row-->
+											</thead>
+											<!--end::Table head-->
+											<!--begin::Table body-->
+											<tbody id="appareilsTableBody" class="text-gray-600 fw-bold">
+												
+											 @forelse($appareils->where('statut', 1) as $appareil)
+											<tr class="odd">
+													
+													<!--begin::User=-->
+													<td>{{ $appareil->nom }}</td>
+                                                    <td>{{ $appareil->marque ?? '-' }}</td>
+                                                    <td>{{ $appareil->type ?? '-' }}</td>
+                                                    <td>{{ $appareil->numero_serie ?? '-' }}</td>
+                                                    <td>{{ $appareil->domaine_mesure ?? '-' }}</td>
+                                                    <td>{{ $appareil->code_equipement ?? '-' }}</td>
+                                                    <td>{{ $appareil->designation ?? '-' }}</td>
+                                                    <td>{{ $appareil->plage_mesure ?? '-' }}</td>
+                                                    <td>{{ $appareil->fournisseur ?? '-' }}</td>
+                                                    <td>{{ $appareil->bon_commande ?? '-' }}</td>
+                                                    <td>{{ $appareil->laboratoire ?? '-' }}</td>
+                                                    <td>{{ $appareil->certificat_numero ?? '-' }}</td>
+                                                    <td>{{ $appareil->date_certificat ?? '-' }}</td>
+                                                    <td>{{ $appareil->periodicite ?? '-' }}</td>
+                                                    <td>{{ $appareil->date_reception ?? '-' }}</td>
+                                                    <td>{{ $appareil->date_mise_service ?? '-' }}</td>
 
-<table class="table align-middle table-row-dashed fs-6 gy-5">
-    <thead>
-        <tr style="font-weight: 600">
-            <th>Nom</th>
-            <th>Marque</th>
-            <th>Type</th>
-            <th>Serie</th>
-            <th>Date réception</th>
-            <th>Date mise en service</th>
+                                                    @if(auth()->user()->hasRole('tout'))
+                                                        <td>{{ $appareil->societe->nom ?? '-' }}</td>
+                                                    @endif
+													
+													
+													<!--begin::Joined-->
+													<!--begin::Action=-->
+													<td class="text-end">
+														<a href="#"
+                                                        class="btn btn-light btn-active-light-primary btn-sm d-flex align-items-center gap-2"
+                                                        data-kt-menu-trigger="click"
+                                                        data-kt-menu-placement="bottom-end">
 
-            @if(auth()->user()->hasRole('tout'))
-                <th>Société</th>
-            @endif
+                                                            Actions
 
-            <th>Actions</th>
-        </tr>
-    </thead>
-
-    <tbody id="appareilsTableBody">
-        @forelse($appareils->where('statut', 1) as $appareil)
-            <tr>
-                <td>{{ $appareil->nom }}</td>
-                <td>{{ $appareil->marque ?? '-' }}</td>
-                <td>{{ $appareil->type ?? '-' }}</td>
-                <td>{{ $appareil->numero_serie ?? '-' }}</td>
-                <td>{{ $appareil->date_reception ?? '-' }}</td>
-                <td>{{ $appareil->date_mise_service ?? '-' }}</td>
-
-                @if(auth()->user()->hasRole('tout'))
-                    <td>{{ $appareil->societe->nom ?? '-' }}</td>
-                @endif
-
-                <td>
-                    <div class="dropdown">
-                        <button class="btn btn-light btn-sm dropdown-toggle" data-bs-display="static" type="button" id="dropdownActions{{ $appareil->id }}" data-bs-toggle="dropdown" aria-expanded="false">
-                            Actions
-                        </button>
-                        <ul class="dropdown-menu" aria-labelledby="dropdownActions{{ $appareil->id }}">
-                            <li>
-                                <a class="dropdown-item" href="{{ route('fiche.show', ['id' => $appareil->id]) }}">
-                                    <i class="bi bi-eye text-info me-2"></i> Voir la fiche technique
-                                </a>
-                            </li>
-
-                            @if(!auth()->user()->hasRole('tout'))
-                                <li>
-                                    <a href="#" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#kt_modal_create_api_key" data-appareil-id="{{ $appareil->id }}">
-                                        <i class="bi bi-plus-circle text-primary me-2"></i> Ajouter une action
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="#" class="dropdown-item open-edit-modal"
-                                       data-bs-toggle="modal"
-                                       data-bs-target="#kt_modal_edit_address"
-                                       data-id="{{ $appareil->id }}"
-                                       data-nom="{{ $appareil->nom }}"
-                                       data-marque="{{ $appareil->marque }}"
-                                       data-type="{{ $appareil->type }}"
-                                       data-numero_serie="{{ $appareil->numero_serie }}"
-                                       data-code_equipement="{{ $appareil->code_equipement }}"
-                                       data-designation="{{ $appareil->designation }}"
-                                       data-domaine_mesure="{{ $appareil->domaine_mesure }}"
-                                       data-plage_mesure="{{ $appareil->plage_mesure }}"
-                                       data-bon_commande="{{ $appareil->bon_commande }}"
-                                       data-laboratoire="{{ $appareil->laboratoire }}"
-                                       data-certificat_numero="{{ $appareil->certificat_numero }}"
-                                       data-date_certificat="{{ $appareil->date_certificat }}"
-                                       data-periodicite="{{ $appareil->periodicite }}"
-                                       data-date_reception="{{ $appareil->date_reception }}"
-                                       data-date_mise_service="{{ $appareil->date_mise_service }}">
-                                        <i class="bi bi-pencil-square text-warning me-2"></i> Modifier
-                                    </a>
-                                </li>
-                                <li>
-                                    <button type="button" class="dropdown-item text-danger open-delete-modal" data-id="{{ $appareil->id }}">
-                                        <i class="bi bi-trash text-danger me-2"></i> Supprimer
-                                    </button>
-                                </li>
-                            @endif
-                        </ul>
-                    </div>
-                </td>
-            </tr>
-        @empty
-            <tr>
-                <td colspan="16" class="text-center">Aucun appareil trouvé</td>
-            </tr>
-        @endforelse
-    </tbody>
-</table>
+                                                            <span class="svg-icon svg-icon-5 m-0">
+                                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                                                    <path d="M11.4343 12.7344L7.25 8.55005C6.83579 8.13583 6.16421 8.13584 5.75 8.55005C5.33579 8.96426 5.33579 9.63583 5.75 10.05L11.2929 15.5929C11.6834 15.9835 12.3166 15.9835 12.7071 15.5929L18.25 10.05C18.6642 9.63584 18.6642 8.96426 18.25 8.55005C17.8358 8.13584 17.1642 8.13584 16.75 8.55005L12.5657 12.7344C12.2533 13.0468 11.7467 13.0468 11.4343 12.7344Z" fill="black"/>
+                                                                </svg>
+                                                            </span>
+                                                        </a>
+														<!--begin::Menu-->
+														<div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-125px py-4{{ $appareil->id }}" data-kt-menu="true">
+															<!--begin::Menu item-->
+															<div class="menu-item px-3">
+																<a href="{{ route('fiche.show', ['id' => $appareil->id]) }}">Voir la fiche technique</a>
+															</div>
+															<!--end::Menu item-->
+															<!--begin::Menu item-->
+                                                             @if(!auth()->user()->hasRole('tout'))
+															<div class="menu-item px-3">
+																<a data-bs-toggle="modal" data-bs-target="#kt_modal_create_api_key" data-appareil-id="{{ $appareil->id }}" class="menu-link px-3" data-kt-users-table-filter="delete_row">Ajouter une action</a>
+															</div>
+                                                            <div class="menu-item px-3">
+																<a href="#" class="dropdown-item open-edit-modal"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#kt_modal_edit_address"
+                                                                data-id="{{ $appareil->id }}"
+                                                                data-nom="{{ $appareil->nom }}"
+                                                                data-marque="{{ $appareil->marque }}"
+                                                                data-type="{{ $appareil->type }}"
+                                                                data-fournisseur="{{ $appareil->fournisseur }}"
+                                                                data-numero_serie="{{ $appareil->numero_serie }}"
+                                                                data-code_equipement="{{ $appareil->code_equipement }}"
+                                                                data-designation="{{ $appareil->designation }}"
+                                                                data-domaine_mesure="{{ $appareil->domaine_mesure }}"
+                                                                data-plage_mesure="{{ $appareil->plage_mesure }}"
+                                                                data-bon_commande="{{ $appareil->bon_commande }}"
+                                                                data-laboratoire="{{ $appareil->laboratoire }}"
+                                                                data-certificat_numero="{{ $appareil->certificat_numero }}"
+                                                                data-date_certificat="{{ $appareil->date_certificat }}"
+                                                                data-periodicite="{{ $appareil->periodicite }}"
+                                                                data-date_reception="{{ $appareil->date_reception }}"
+                                                                data-date_mise_service="{{ $appareil->date_mise_service }}" class="menu-link px-3" data-kt-users-table-filter="delete_row">Modifier</a>
+															</div>
+                                                            <div class="menu-item px-3">
+                                                                <a href="#" class="menu-link px-3 open-delete-modal" data-id="{{ $appareil->id }}">Supprimer</a>
+                                                            </div>
+															<!--end::Menu item-->
+                                                            @endif
+														</div>
+														<!--end::Menu-->
+													</td>
+													<!--end::Action=-->
+												</tr><tr class="even">
+													@empty
+                                                <tr>
+                                                    <td colspan="16" class="text-center">Aucun appareil trouvé</td>
+                                                </tr>
+                                            @endforelse
+					                        </tbody>
+											<!--end::Table body-->
+										</table></div>
+										<!--end::Table-->
 
 
 <!-- ================= TON MODAL ORIGINAL (INCHANGÉ) ================= -->
@@ -368,6 +393,7 @@ document.getElementById('edit_laboratoire').value = btn.dataset.laboratoire ?? '
 document.getElementById('edit_certificat_numero').value = btn.dataset.certificat_numero ?? '';
 document.getElementById('edit_date_certificat').value = btn.dataset.date_certificat ?? '';
 document.getElementById('edit_periodicite').value = btn.dataset.periodicite ?? '';
+document.getElementById('edit_fournisseur').value = btn.dataset.fournisseur ?? '';
 document.getElementById('edit_date_reception').value = btn.dataset.date_reception ?? '';
 document.getElementById('edit_date_mise_service').value = btn.dataset.date_mise_service ?? '';
             

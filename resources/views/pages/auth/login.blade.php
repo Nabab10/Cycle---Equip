@@ -223,31 +223,135 @@
 					</div>
 					<!--end::Wrapper-->
 				</div>
-				<!--end::Content-->
-				<!--begin::Footer-->
+				<!--end::Aside-->
+				<!--begin::Body-->
+				<div class="d-flex flex-column flex-lg-row-fluid py-10">
+					<!--begin::Content-->
+					<div class="d-flex flex-center flex-column flex-column-fluid">
+						<!--begin::Wrapper-->
+						<div class="w-lg-500px p-10 p-lg-15 mx-auto">
+							<!--begin::Form-->
+							<form class="form w-100" method="POST" action="{{ route('login.post') }}">
+    							@csrf
+								<!--begin::Heading-->
+								<div class="text-center mb-10">
+									<!--begin::Title-->
+									<h1 class="text-dark mb-3">Connexion</h1>
+									<!--end::Title-->
+									<!--begin::Link-->
+									
+								</div>
+								<!--begin::Heading-->
+								<!--begin::Input group-->
+								<div class="fv-row mb-10">
+									<!--begin::Label-->
+									<label class="form-label fs-6 fw-bolder text-dark">Email</label>
+									<!--end::Label-->
+									<!--begin::Input-->
+									<input class="form-control form-control-lg form-control-solid" type="email" name="email" />
+									<!--end::Input-->
+								</div>
+								<!--end::Input group-->
+								<!--begin::Input group-->
+								<div class="fv-row mb-10 position-relative">
+    <div class="d-flex flex-stack mb-2">
+        <label class="form-label fw-bolder text-dark fs-6 mb-0">Password</label>
+    </div>
 
-				<!--end::Footer-->
+    <div class="position-relative">
+        <input id="password"
+            class="form-control form-control-lg form-control-solid pe-10"
+            type="password"
+            name="password"
+            autocomplete="off" />
+
+        <!-- Icône œil -->
+        <span id="togglePassword"
+    style="position:absolute; top:50%; right:15px; transform:translateY(-50%); cursor:pointer; font-size:18px;">
+    <i class="bi bi-eye"></i>
+</span>
+    </div>
+</div>
+								<!--end::Input group-->
+								<!--begin::Actions-->
+								<div class="text-center">
+									<!--begin::Submit button-->
+									<button type="submit" id="kt_sign_in_submit" class="btn btn-lg btn-primary w-100 mb-5">
+    <span class="indicator-label">Continue</span>
+    <span class="indicator-progress" style="display:none;">
+        Chargement...
+        <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+    </span>
+</button>
+									<!--end::Submit button-->
+									
+								</div>
+								<!--end::Actions-->
+							</form>
+							<!--end::Form-->
+						</div>
+						<!--end::Wrapper-->
+					</div>
+					<!--end::Content-->
+					<!--begin::Footer-->
+					
+					<!--end::Footer-->
+				</div>
+				<!--end::Body-->
 			</div>
-			<!--end::Body-->
+			<!--end::Authentication - Sign-in-->
 		</div>
-		<!--end::Authentication - Sign-in-->
-	</div>
-	<!--end::Main-->
-	<script>var hostUrl = "assets/";</script>
-	<script src="assets/plugins/global/plugins.bundle.js"></script>
-	<script src="assets/js/scripts.bundle.js"></script>
-	<script src="assets/js/custom/authentication/sign-in/general.js"></script>
+		<!--end::Main-->
+		<script>var hostUrl = "assets/";</script>
+		<!--begin::Javascript-->
+		<!--begin::Global Javascript Bundle(used by all pages)-->
+		<script src="assets/plugins/global/plugins.bundle.js"></script>
+		<script src="assets/js/scripts.bundle.js"></script>
+		<!--end::Global Javascript Bundle-->
+		<!--begin::Page Custom Javascript(used by this page)-->
+		<script src="assets/js/custom/authentication/sign-in/general.js"></script>
+		<!--end::Page Custom Javascript-->
+		<!--end::Javascript-->
 
-	<script>
-		setTimeout(() => {
-			document.querySelectorAll('.toast-custom').forEach(toast => {
-				toast.style.transition = "opacity 0.5s ease";
-				toast.style.opacity = "0";
-				setTimeout(() => toast.remove(), 500);
-			});
-		}, 3000);
-	</script>
-</body>
-<!--end::Body-->
+		<script>
+setTimeout(() => {
+    document.querySelectorAll('.toast-custom').forEach(toast => {
+        toast.style.transition = "opacity 0.5s ease";
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 500);
+    });
+}, 3000);
+</script>
 
+<script>
+const togglePassword = document.getElementById('togglePassword');
+const password = document.getElementById('password');
+
+togglePassword.addEventListener('click', function () {
+    const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+    password.setAttribute('type', type);
+
+    // changer icône
+    this.innerHTML = type === 'password'
+        ? '<i class="bi bi-eye"></i>'
+        : '<i class="bi bi-eye-slash"></i>';
+});
+</script>
+<script>
+const form = document.querySelector('form');
+const submitBtn = document.getElementById('kt_sign_in_submit');
+
+form.addEventListener('submit', function () {
+    // désactiver bouton
+    submitBtn.disabled = true;
+
+    // cacher texte normal
+    submitBtn.querySelector('.indicator-label').style.display = 'none';
+
+    // afficher spinner
+    submitBtn.querySelector('.indicator-progress').style.display = 'inline-block';
+});
+</script>
+	</body>
+	<!--end::Body-->
 </html>

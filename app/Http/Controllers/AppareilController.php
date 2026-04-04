@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\Log;
 use Illuminate\Http\Request;
 use App\Models\Appareil;
 use Illuminate\Support\Facades\Auth;
@@ -44,7 +44,7 @@ public function index(Request $request)
     return view('pages.home', compact('appareils', 'societes'));
 }
 
-    public function store(Request $request)
+   public function store(Request $request)
 {
     // ✅ VALIDATION
     $request->validate([
@@ -53,24 +53,19 @@ public function index(Request $request)
         'type' => 'nullable|string|max:255',
         'fournisseur' => 'nullable|string|max:255',
         'numero_serie' => 'nullable|string|max:255',
-
         'code_equipement' => 'nullable|string|max:255',
         'designation' => 'nullable|string|max:255',
         'domaine_mesure' => 'nullable|string|max:255',
         'plage_mesure' => 'nullable|string|max:255',
-
         'bon_commande' => 'nullable|string|max:255',
         'laboratoire' => 'nullable|string|max:255',
         'certificat_numero' => 'nullable|string|max:255',
-
         'date_certificat' => 'nullable|date',
         'periodicite' => 'nullable|integer',
         'date_reception' => 'nullable|date',
         'date_mise_service' => 'nullable|date',
-
         'photos.*' => 'nullable|image|max:5120',
     ], [
-        // Messages personnalisés
         'nom.required' => 'Le nom de l’appareil est obligatoire.',
         'marque.string' => 'La marque doit être une chaîne de caractères.',
         'type.string' => 'Le type doit être une chaîne de caractères.',
@@ -97,8 +92,8 @@ public function index(Request $request)
         }
     }
 
-    // ✅ INSERTION
-    Appareil::create([
+    // ✅ INSERTION APPAREIL
+    $appareil = Appareil::create([
         'nom' => $request->nom,
         'marque' => $request->marque,
         'type' => $request->type,
@@ -120,13 +115,19 @@ public function index(Request $request)
         'statut' => 1,
     ]);
 
-    // ✅ REDIRECTION AVEC SUCCÈS
+    // 🔹 LOG
+    Log::create([
+        'nom' => $user->nom,
+        'prenom' => $user->prenom,
+        'action' => "Ajouté appareil: {$appareil->nom}",
+        'societe' => $societe->nom,
+    ]);
+
     return back()->with('success', 'Appareil ajouté avec succès');
 }
 
-    public function update(Request $request, Appareil $appareil)
+public function update(Request $request, Appareil $appareil)
 {
-    // ✅ Validation
     $request->validate([
         'nom' => 'required|string|max:255',
         'marque' => 'nullable|string|max:255',
@@ -148,7 +149,6 @@ public function index(Request $request)
         'nom.required' => 'Le nom de l’appareil est obligatoire.',
     ]);
 
-    // ✅ Mise à jour (sans toucher aux photos)
     $appareil->update([
         'nom' => $request->nom,
         'marque' => $request->marque,
@@ -168,18 +168,33 @@ public function index(Request $request)
         'date_mise_service' => $request->date_mise_service,
     ]);
 
+    // 🔹 LOG
+    $user = Auth::user();
+    Log::create([
+        'nom' => $user->nom,
+        'prenom' => $user->prenom,
+        'action' => "Modifié appareil: {$appareil->nom}",
+        'societe' => $user->societe->nom,
+    ]);
+
     return back()->with('success', 'Appareil modifié avec succès');
 }
 
-    public function destroy(Appareil $appareil)
-    {
-        $appareil->update([
-            'statut' => 0
-        ]);
+public function destroy(Appareil $appareil)
+{
+    $appareil->update(['statut' => 0]);
 
-        return back()->with('success', 'Appareil supprimé');
-    }
+    // 🔹 LOG
+    $user = Auth::user();
+    Log::create([
+        'nom' => $user->nom,
+        'prenom' => $user->prenom,
+        'action' => "Supprimé appareil: {$appareil->nom}",
+        'societe' => $user->societe->nom,
+    ]);
 
+    return back()->with('success', 'Appareil supprimé');
+}
     public function search(Request $request)
     {
         try {
