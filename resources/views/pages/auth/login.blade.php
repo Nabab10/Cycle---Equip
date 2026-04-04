@@ -181,33 +181,41 @@
 									<label class="form-label fs-6 fw-bolder text-dark">Email</label>
 									<!--end::Label-->
 									<!--begin::Input-->
-									<input class="form-control form-control-lg form-control-solid" type="text" name="email" autocomplete="off" />
+									<input class="form-control form-control-lg form-control-solid" type="email" name="email" />
 									<!--end::Input-->
 								</div>
 								<!--end::Input group-->
 								<!--begin::Input group-->
-								<div class="fv-row mb-10">
-									<!--begin::Wrapper-->
-									<div class="d-flex flex-stack mb-2">
-										<!--begin::Label-->
-										<label class="form-label fw-bolder text-dark fs-6 mb-0">Password</label>
-										<!--end::Label-->
-										
-									</div>
-									<!--end::Wrapper-->
-									<!--begin::Input-->
-									<input class="form-control form-control-lg form-control-solid" type="password" name="password" autocomplete="off" />
-									<!--end::Input-->
-								</div>
+								<div class="fv-row mb-10 position-relative">
+    <div class="d-flex flex-stack mb-2">
+        <label class="form-label fw-bolder text-dark fs-6 mb-0">Password</label>
+    </div>
+
+    <div class="position-relative">
+        <input id="password"
+            class="form-control form-control-lg form-control-solid pe-10"
+            type="password"
+            name="password"
+            autocomplete="off" />
+
+        <!-- Icône œil -->
+        <span id="togglePassword"
+    style="position:absolute; top:50%; right:15px; transform:translateY(-50%); cursor:pointer; font-size:18px;">
+    <i class="bi bi-eye"></i>
+</span>
+    </div>
+</div>
 								<!--end::Input group-->
 								<!--begin::Actions-->
 								<div class="text-center">
 									<!--begin::Submit button-->
 									<button type="submit" id="kt_sign_in_submit" class="btn btn-lg btn-primary w-100 mb-5">
-										<span class="indicator-label">Continue</span>
-										<span class="indicator-progress">Please wait...
-										<span class="spinner-border spinner-border-sm align-middle ms-2"></span></span>
-									</button>
+    <span class="indicator-label">Continue</span>
+    <span class="indicator-progress" style="display:none;">
+        Chargement...
+        <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+    </span>
+</button>
 									<!--end::Submit button-->
 									
 								</div>
@@ -246,6 +254,36 @@ setTimeout(() => {
         setTimeout(() => toast.remove(), 500);
     });
 }, 3000);
+</script>
+
+<script>
+const togglePassword = document.getElementById('togglePassword');
+const password = document.getElementById('password');
+
+togglePassword.addEventListener('click', function () {
+    const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+    password.setAttribute('type', type);
+
+    // changer icône
+    this.innerHTML = type === 'password'
+        ? '<i class="bi bi-eye"></i>'
+        : '<i class="bi bi-eye-slash"></i>';
+});
+</script>
+<script>
+const form = document.querySelector('form');
+const submitBtn = document.getElementById('kt_sign_in_submit');
+
+form.addEventListener('submit', function () {
+    // désactiver bouton
+    submitBtn.disabled = true;
+
+    // cacher texte normal
+    submitBtn.querySelector('.indicator-label').style.display = 'none';
+
+    // afficher spinner
+    submitBtn.querySelector('.indicator-progress').style.display = 'inline-block';
+});
 </script>
 	</body>
 	<!--end::Body-->

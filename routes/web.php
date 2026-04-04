@@ -9,6 +9,8 @@ use App\Http\Controllers\FicheController;
 use App\Http\Controllers\AdminController;
  use App\Http\Controllers\SocieteController;
  use App\Http\Controllers\UserController;
+ use App\Http\Controllers\logController;
+
 /*
 |--------------------------------------------------------------------------
 | AUTH
@@ -60,8 +62,17 @@ Route::middleware('auth')->group(function () {
     Route::delete('/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::post('/users/{id}/reset-password', [UserController::class, 'resetPassword'])
     ->name('users.resetPassword');
+    Route::get('/index', [UserController::class, 'index'])->name('index');
+    Route::get('/recherche-users', [UserController::class, 'search'])->name('users.search');
 
     Route::get('/details-societe/{id}', [SocieteController::class, 'show'])
     ->name('pages.admin.detailsociete');
+
+    //Logs
+    Route::get('/log', [LogController::class, 'log'])->name('log');
+
+   
+
+    Route::get('/recherche-logs', [LogController::class, 'recherche'])->name('logs.recherche');
 
 });

@@ -29,10 +29,16 @@
 
                     <div class="row mb-5">
 
-                        <!-- BASE -->
                         <div class="col-md-6">
-                            <label class="fw-bold mb-2">Nom</label>
-                            <input type="text" name="nom" class="form-control form-control-solid @error('nom') is-invalid @enderror" value="{{ old('nom') }}">
+                            <label class="fw-bold mb-2">
+                                Nom<span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text"
+                                name="nom"
+                                class="form-control form-control-solid @error('nom') is-invalid @enderror"
+                                value="{{ old('nom') }}">
+
                             @error('nom')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -100,7 +106,11 @@
 
                         <div class="col-md-6">
                             <label class="fw-bold mb-2">Périodicité de calibration (en mois)</label>
-                            <input type="number" name="periodicite" class="form-control form-control-solid" value="{{ old('periodicite') }}">
+                            <input type="number"
+                                name="periodicite"
+                                class="form-control form-control-solid"
+                                value="{{ old('periodicite') }}"
+                                min="0">
                         </div>
 
                         <div class="col-md-6">
@@ -134,7 +144,7 @@
                 </div>
 
                 <div class="modal-footer flex-center">
-                    <button type="reset" class="btn btn-light me-3">Annuler</button>
+                    <button type="reset" class="btn btn-light me-3" data-bs-dismiss="modal">Annuler</button>
                     <button type="submit" class="btn btn-primary">Ajouter</button>
                 </div>
 

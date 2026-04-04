@@ -13,6 +13,39 @@ class UserController extends Controller
      * Générer un mot de passe fort.
      * Minimum 1 majuscule, 1 minuscule, 1 chiffre, 1 caractère spécial
      */
+
+    public function index()
+{
+    // Récupère uniquement les utilisateurs qui ont une société associée
+    $users = User::whereHas('societe')->with('societe')->get();
+
+    return view('pages.admin.users.index', compact('users'));
+}
+public function search(Request $request)
+{
+    $query = User::with('societe')
+                 ->whereHas('societe');
+
+    // 🔍 Recherche insensible à la casse
+    if ($request->search) {
+        $search = strtolower($request->search);
+
+        $query->where(function ($q) use ($search) {
+            $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+              ->orWhereRaw('LOWER(prenom) LIKE ?', ["%{$search}%"])
+              ->orWhereRaw('LOWER(email) LIKE ?', ["%{$search}%"]);
+        });
+    }
+
+    // 🎯 Filtre société
+    if ($request->societe) {
+        $query->where('societe_id', $request->societe);
+    }
+
+    $users = $query->get();
+
+    return response()->json($users);
+}
     private function generateStrongPassword($length = 12)
     {
         $lower = 'abcdefghijklmnopqrstuvwxyz';
@@ -49,7 +82,7 @@ class UserController extends Controller
             'nom' => 'required|string|max:255',
             'prenom' => 'required|string|max:255',
             'email' => ['required','email','unique:users,email'],
-            'poste' => 'required|string|max:255',
+            'poste' => 'nullable|string|max:255',
             'societe_id' => 'required|exists:societes,id',
         ], [
             'nom.required' => 'Le nom est obligatoire.',
@@ -59,8 +92,6 @@ class UserController extends Controller
             'email.required' => 'L’adresse e-mail est obligatoire.',
             'email.email' => 'L’adresse e-mail doit être valide.',
             'email.unique' => 'Cet e-mail est déjà utilisé.',
-            'poste.required' => 'Le poste est obligatoire.',
-            'poste.max' => 'Le poste ne doit pas dépasser 255 caractères.',
             'societe_id.required' => 'La société est obligatoire.',
             'societe_id.exists' => 'La société sélectionnée est invalide.',
         ]);
