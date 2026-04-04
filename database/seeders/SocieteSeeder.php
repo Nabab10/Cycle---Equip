@@ -19,7 +19,7 @@ class SocieteSeeder extends Seeder
         ['nom' => $societe['nom']],
         [
             'adresse' => $societe['adresse'],
-            'telephone' => $societe['telephone'], // ✅ ici
+            'telephone' => $societe['telephone'],
         ]
     );
 }
