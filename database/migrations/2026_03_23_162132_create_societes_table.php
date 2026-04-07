@@ -14,12 +14,12 @@ return new class extends Migration
         Schema::create('societes', function (Blueprint $table) {
             $table->id();
             $table->string('nom');
+            $table->string('logo');
             $table->string('adresse');
             $table->string('telephone');
             $table->timestamps();
         });
     }
-
     /**
      * Reverse the migrations.
      */

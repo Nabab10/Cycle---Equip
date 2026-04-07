@@ -75,7 +75,7 @@
 														<div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-125px py-4{{ $appareil->id }}" data-kt-menu="true">
 															<!--begin::Menu item-->
 															<div class="menu-item px-3">
-																<a href="{{ route('fiche.show', ['id' => $appareil->id]) }}">Voir la fiche technique</a>
+																<a href="{{ route('fiche.show', $appareil->id) }}">Voir la fiche technique</a>
 															</div>
 															<!--end::Menu item-->
 															<!--begin::Menu item-->
@@ -127,7 +127,7 @@
 
 
 <!-- ================= TON MODAL ORIGINAL (INCHANGÉ) ================= -->
-@include('pages.modalaction')
+@include('pages.appareils.partials.modal-action')
 
 <!-- MODAL EDIT DEVICE -->
 <div class="modal fade" id="kt_modal_edit_address" tabindex="-1" aria-hidden="true">
@@ -298,6 +298,7 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const appareilsBaseUrl = @json(url('/appareils'));
 
     // === MODAL AJOUT ACTION ===
     const addForm = document.getElementById('kt_modal_create_api_key_form');
@@ -377,7 +378,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const btn = e.target.closest('.open-edit-modal');
         if (btn) {
             const form = document.getElementById('kt_modal_edit_address_form');
-            form.action = '/appareils/' + btn.dataset.id;
+            form.action = appareilsBaseUrl + '/' + btn.dataset.id;
 
             // Remplir les champs
 document.getElementById('edit_nom').value = btn.dataset.nom ?? '';
@@ -405,7 +406,7 @@ document.getElementById('edit_date_mise_service').value = btn.dataset.date_mise_
         const btn = e.target.closest('.open-delete-modal');
         if (btn) {
             const form = document.getElementById('deleteForm');
-            form.action = '/appareils/' + btn.dataset.id;
+            form.action = appareilsBaseUrl + '/' + btn.dataset.id;
 
             const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
             modal.show();

@@ -30,10 +30,9 @@ public function index(Request $request)
         }
     }
 
-    // 🔹 Récupérer toutes les sociétés pour le filtre
     $societes = Societe::orderBy('nom')->get();
 
-    return view('pages.home', compact('appareils', 'societes'));
+    return view('pages.appareils.dashboard', compact('appareils', 'societes'));
 }
 }
 

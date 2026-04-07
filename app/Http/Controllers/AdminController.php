@@ -12,6 +12,6 @@ class AdminController extends Controller
 {
     $societes = Societe::latest()->get(); // ou paginate()
 
-    return view('pages.admin.index', compact('societes'));
+    return view('pages.admin.dashboard', compact('societes'));
 }
 }

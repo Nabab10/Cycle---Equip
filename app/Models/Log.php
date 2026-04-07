@@ -10,7 +10,6 @@ class Log extends Model
         'nom', 'prenom', 'action', 'societe'
     ];
     protected $table = 'logs';
-
     public $timestamps = true;
 
     

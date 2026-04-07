@@ -104,6 +104,8 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
+    const logsSearchUrl = @json(route('admin.logs.search'));
+
     const searchInput = document.getElementById('searchInput');
     const actionSelect = document.getElementById('societeFilter'); // select Filter
     const tableBody = document.getElementById('logsTableBody');
@@ -116,7 +118,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const date = new Date(dateString);
 
         const day = String(date.getDate()).padStart(2, '0');
-        const month = String(date.getMonth() + 1).padStart(2, '0'); // Mois 0-11
+        const month = String(date.getMonth() + 1).padStart(2, '0'); 
         const year = date.getFullYear();
 
         const hours = String(date.getHours()).padStart(2, '0');
@@ -131,7 +133,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const query = searchInput.value.trim();
         const action = actionSelect.value;
 
-        let url = `/recherche-logs?search=${encodeURIComponent(query)}&log=${encodeURIComponent(action)}`;
+        let url = `${logsSearchUrl}?search=${encodeURIComponent(query)}&log=${encodeURIComponent(action)}`;
 
         fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
             .then(res => res.json())

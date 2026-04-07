@@ -18,6 +18,7 @@ class User extends Authenticatable
         'poste',
         'password',
         'societe_id',
+        'status',
     ];
 
     protected $hidden = [
@@ -29,7 +30,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            
+            'status' => 'integer',
         ];
     }
 

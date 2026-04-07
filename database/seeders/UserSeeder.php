@@ -11,15 +11,12 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        // Création des rôles (guard_name requis par Spatie)
         $roles = ['delcom', 'phoran', 'autres', 'tout'];
         foreach ($roles as $roleName) {
             Role::firstOrCreate(
                 ['name' => $roleName, 'guard_name' => 'web']
             );
         }
-
-        // Création des utilisateurs
         $users = [
             [
                 'nom' => 'ZINSOU',

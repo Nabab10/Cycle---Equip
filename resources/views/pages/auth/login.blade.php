@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="fr">
 <!--begin::Head-->
 
 <head>
 	<base href="">
+	<meta name="csrf-token" content="{{ csrf_token() }}">
 	<title>Connexion</title>
 	<meta name="connexion"
 		content="Plateforme de gestion du cycle de vie des appareils et équipements utilisés en interne. Suivi des actifs, maintenance, renouvellement et inventaire de votre parc informatique et matériel." />
@@ -23,6 +24,7 @@
 	<link href="assets/plugins/global/plugins.bundle.css" rel="stylesheet" type="text/css" />
 	<link href="assets/css/style.bundle.css" rel="stylesheet" type="text/css" />
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
 	<style>
 		.toast-custom {
 			position: fixed;
@@ -38,6 +40,7 @@
 			overflow: hidden;
 			animation: slideIn 0.5s ease;
 		}
+
 		.toast-custom.success {
 			background: #28a745;
 		}
@@ -138,13 +141,13 @@
 			<div class="d-flex flex-column flex-lg-row-auto w-xl-600px positon-xl-relative"
 				style="background-color: #F2C98A">
 				<!--begin::Wrapper-->
-				<div class="d-flex flex-column position-xl-fixed top-0 bottom-0 w-xl-600px scroll-y">
+				<div class="d-flex flex-column justify-content-center align-items-center position-xl-fixed top-0 bottom-0 w-xl-600px scroll-y">
 					<!--begin::Content-->
-					<div class="d-flex flex-row-fluid flex-column text-center p-10 pt-lg-20">
+					<div class="d-flex flex-row-fluid flex-column justify-content-center align-items-center text-center p-10">
 						<!--begin::Logo-->
-						<a href="../../demo1/dist/index.html" class="py-9 mb-5">
-							<img alt="Logo" src="assets/logo_dark.png" class="h-60px" />
-						</a>
+						<span class="py-9 mb-5">
+							<img alt="Logo" src="{{ asset('assets/logo_dark.png') }}" class="h-60px" />
+						</span>
 						<!--end::Logo-->
 						<!--begin::Title-->
 						<h1 class="fw-bolder fs-2qx pb-5 pb-md-10" style="color: #986923;">Bienvenue sur</h1>
@@ -168,7 +171,7 @@
 					<!--begin::Wrapper-->
 					<div class="w-lg-500px p-10 p-lg-15 mx-auto">
 						<!--begin::Form-->
-						<form class="form w-100" method="POST" action="{{ route('login.post') }}">
+						<form id="login" class="form w-100" method="POST" action="{{ route('login.post') }}" novalidate>
 							@csrf
 							<!--begin::Heading-->
 							<div class="text-center mb-10">
@@ -185,173 +188,156 @@
 								<label class="form-label fs-6 fw-bolder text-dark">Email</label>
 								<!--end::Label-->
 								<!--begin::Input-->
-								<input class="form-control form-control-lg form-control-solid" type="text"
-									name="email" />
+								<input id="login_email" class="form-control form-control-lg form-control-solid" type="email"
+									name="email" value="{{ old('email') }}" autocomplete="username" />
 								<!--end::Input-->
 							</div>
 							<!--end::Input group-->
 							<!--begin::Input group-->
-							<div class="fv-row mb-10">
-								<!--begin::Wrapper-->
+							<div class="fv-row mb-10 position-relative">
 								<div class="d-flex flex-stack mb-2">
-									<!--begin::Label-->
-									<label class="form-label fw-bolder text-dark fs-6 mb-0">Password</label>
-									<!--end::Label-->
-
+									<label class="form-label fw-bolder text-dark fs-6 mb-0">Mot de passe</label>
 								</div>
-								<!--end::Wrapper-->
-								<!--begin::Input-->
-								<input class="form-control form-control-lg form-control-solid" type="password"
-									name="password" autocomplete="off" />
-								<!--end::Input-->
+
+								<div class="position-relative">
+									<input id="password" class="form-control form-control-lg form-control-solid pe-10"
+										type="password" name="password" autocomplete="off" />
+
+									<!-- Icône œil -->
+									<span id="togglePassword"
+										style="position:absolute; top:50%; right:15px; transform:translateY(-50%); cursor:pointer; font-size:18px;">
+										<i class="bi bi-eye"></i>
+									</span>
+								</div>
 							</div>
 							<!--end::Input group-->
 							<!--begin::Actions-->
 							<div class="text-center">
 								<!--begin::Submit button-->
-								<button type="submit" id="kt_sign_in_submit" class="btn btn-lg btn-primary w-100 mb-5">
-									<span class="indicator-label">Continue</span>
-									<span class="indicator-progress">Please wait...
-										<span class="spinner-border spinner-border-sm align-middle ms-2"></span></span>
+								<button type="submit" id="login_submit" class="btn btn-lg btn-primary w-100 mb-5">
+									<span class="indicator-label">Se connecter</span>
+									<span class="indicator-progress" style="display:none;">
+										Chargement...
+										<span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+									</span>
 								</button>
-								<!--end::Submit button-->
-
 							</div>
-							<!--end::Actions-->
+						
 						</form>
-						<!--end::Form-->
 					</div>
-					<!--end::Wrapper-->
 				</div>
-				<!--end::Aside-->
-				<!--begin::Body-->
-				<div class="d-flex flex-column flex-lg-row-fluid py-10">
-					<!--begin::Content-->
-					<div class="d-flex flex-center flex-column flex-column-fluid">
-						<!--begin::Wrapper-->
-						<div class="w-lg-500px p-10 p-lg-15 mx-auto">
-							<!--begin::Form-->
-							<form class="form w-100" method="POST" action="{{ route('login.post') }}">
-    							@csrf
-								<!--begin::Heading-->
-								<div class="text-center mb-10">
-									<!--begin::Title-->
-									<h1 class="text-dark mb-3">Connexion</h1>
-									<!--end::Title-->
-									<!--begin::Link-->
-									
-								</div>
-								<!--begin::Heading-->
-								<!--begin::Input group-->
-								<div class="fv-row mb-10">
-									<!--begin::Label-->
-									<label class="form-label fs-6 fw-bolder text-dark">Email</label>
-									<!--end::Label-->
-									<!--begin::Input-->
-									<input class="form-control form-control-lg form-control-solid" type="email" name="email" />
-									<!--end::Input-->
-								</div>
-								<!--end::Input group-->
-								<!--begin::Input group-->
-								<div class="fv-row mb-10 position-relative">
-    <div class="d-flex flex-stack mb-2">
-        <label class="form-label fw-bolder text-dark fs-6 mb-0">Password</label>
-    </div>
-
-    <div class="position-relative">
-        <input id="password"
-            class="form-control form-control-lg form-control-solid pe-10"
-            type="password"
-            name="password"
-            autocomplete="off" />
-
-        <!-- Icône œil -->
-        <span id="togglePassword"
-    style="position:absolute; top:50%; right:15px; transform:translateY(-50%); cursor:pointer; font-size:18px;">
-    <i class="bi bi-eye"></i>
-</span>
-    </div>
-</div>
-								<!--end::Input group-->
-								<!--begin::Actions-->
-								<div class="text-center">
-									<!--begin::Submit button-->
-									<button type="submit" id="kt_sign_in_submit" class="btn btn-lg btn-primary w-100 mb-5">
-    <span class="indicator-label">Continue</span>
-    <span class="indicator-progress" style="display:none;">
-        Chargement...
-        <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
-    </span>
-</button>
-									<!--end::Submit button-->
-									
-								</div>
-								<!--end::Actions-->
-							</form>
-							<!--end::Form-->
-						</div>
-						<!--end::Wrapper-->
-					</div>
-					<!--end::Content-->
-					<!--begin::Footer-->
-					
-					<!--end::Footer-->
-				</div>
-				<!--end::Body-->
 			</div>
-			<!--end::Authentication - Sign-in-->
 		</div>
-		<!--end::Main-->
-		<script>var hostUrl = "assets/";</script>
-		<!--begin::Javascript-->
-		<!--begin::Global Javascript Bundle(used by all pages)-->
-		<script src="assets/plugins/global/plugins.bundle.js"></script>
-		<script src="assets/js/scripts.bundle.js"></script>
-		<!--end::Global Javascript Bundle-->
-		<!--begin::Page Custom Javascript(used by this page)-->
-		<script src="assets/js/custom/authentication/sign-in/general.js"></script>
-		<!--end::Page Custom Javascript-->
-		<!--end::Javascript-->
+	</div>
+	<script src="assets/plugins/global/plugins.bundle.js"></script>
+	<script src="assets/js/scripts.bundle.js"></script>
 
-		<script>
-setTimeout(() => {
-    document.querySelectorAll('.toast-custom').forEach(toast => {
-        toast.style.transition = "opacity 0.5s ease";
-        toast.style.opacity = "0";
-        setTimeout(() => toast.remove(), 500);
-    });
-}, 3000);
-</script>
+	<script>
+		(function ($) {
+			'use strict';
+			function showToast(type, message) {
+				var cls = type === 'success' ? 'success' : 'error';
+				var icon = type === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+				var $toast = $('<div class="toast-custom ' + cls + '">' +
+					'<div class="toast-content">' +
+					'<span class="icon"><i class="bi ' + icon + '"></i></span>' +
+					'<span class="message"></span>' +
+					'<span class="close" aria-label="Fermer">×</span>' +
+					'</div><div class="progress"></div></div>');
+				$toast.find('.message').text(message);
+				$toast.find('.close').on('click', function () {
+					$toast.remove();
+				});
+				$('body').append($toast);
+				setTimeout(function () {
+					$toast.css({ transition: 'opacity 0.5s ease', opacity: 0 });
+					setTimeout(function () {
+						$toast.remove();
+					}, 500);
+				}, 4000);
+			}
 
-<script>
-const togglePassword = document.getElementById('togglePassword');
-const password = document.getElementById('password');
+			function firstErrorMessage(data) {
+				if (!data) {
+					return 'Une erreur est survenue.';
+				}
+				if (data.errors) {
+					var keys = Object.keys(data.errors);
+					if (keys.length) {
+						var arr = data.errors[keys[0]];
+						return Array.isArray(arr) ? arr[0] : arr;
+					}
+				}
+				return data.message || 'Une erreur est survenue.';
+			}
 
-togglePassword.addEventListener('click', function () {
-    const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
-    password.setAttribute('type', type);
+			$(function () {
+				$.ajaxSetup({
+					headers: {
+						'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+						'X-Requested-With': 'XMLHttpRequest',
+						Accept: 'application/json'
+					}
+				});
 
-    // changer icône
-    this.innerHTML = type === 'password'
-        ? '<i class="bi bi-eye"></i>'
-        : '<i class="bi bi-eye-slash"></i>';
-});
-</script>
-<script>
-const form = document.querySelector('form');
-const submitBtn = document.getElementById('kt_sign_in_submit');
+				$('#togglePassword').on('click', function () {
+					var $pwd = $('#password');
+					var isPwd = $pwd.attr('type') === 'password';
+					$pwd.attr('type', isPwd ? 'text' : 'password');
+					$(this).html(isPwd ? '<i class="bi bi-eye-slash"></i>' : '<i class="bi bi-eye"></i>');
+				});
 
-form.addEventListener('submit', function () {
-    // désactiver bouton
-    submitBtn.disabled = true;
+				var $form = $('#login');
+				var $submit = $('#login_submit');
+				var dashboardUrl = @json(route('home'));
 
-    // cacher texte normal
-    submitBtn.querySelector('.indicator-label').style.display = 'none';
+				$form.on('submit', function (e) {
+					e.preventDefault();
+					$submit.prop('disabled', true);
+					$submit.find('.indicator-label').hide();
+					$submit.find('.indicator-progress').css('display', 'inline-block');
 
-    // afficher spinner
-    submitBtn.querySelector('.indicator-progress').style.display = 'inline-block';
-});
-</script>
-	</body>
-	<!--end::Body-->
+					$.ajax({
+						url: $form.attr('action'),
+						method: 'POST',
+						data: $form.serialize(),
+						dataType: 'json'
+					})
+						.done(function (data) {
+							showToast('success', data.message || 'Connexion réussie.');
+							setTimeout(function () {
+								window.location.href = data.redirect || dashboardUrl;
+							}, 600);
+						})
+						.fail(function (xhr) {
+							var msg = 'Une erreur est survenue.';
+							if (xhr.status === 422 && xhr.responseJSON) {
+								msg = firstErrorMessage(xhr.responseJSON);
+							} else if (xhr.status === 419) {
+								msg = 'Session expirée. Actualisez la page et réessayez.';
+							} else if (xhr.responseJSON && xhr.responseJSON.message) {
+								msg = xhr.responseJSON.message;
+							}
+							showToast('error', msg);
+						})
+						.always(function () {
+							$submit.prop('disabled', false);
+							$submit.find('.indicator-label').show();
+							$submit.find('.indicator-progress').hide();
+						});
+				});
+
+				setTimeout(function () {
+					$('.toast-custom').each(function () {
+						var $t = $(this);
+						$t.css({ transition: 'opacity 0.5s ease', opacity: 0 });
+						setTimeout(function () {
+							$t.remove();
+						}, 500);
+					});
+				}, 3000);
+			});
+		})(jQuery);
+	</script>
+</body>
 </html>

@@ -7,7 +7,7 @@
 @section('toolbar')
 <div class="d-flex justify-content-between align-items-center flex-wrap">
     <!-- Bouton Retour -->
-    <a href="{{ route('appareils.index') }}" class="btn btn-primary btn-sm me-3 mb-2">
+    <a href="{{ route('home') }}" class="btn btn-primary btn-sm me-3 mb-2">
         <i class="bi bi-arrow-left me-1"></i> Retour
     </a>
 
@@ -28,7 +28,7 @@
                 <span class="fw-bold fs-4 text-truncate" style="max-width:400px;">{{ $appareil->nom }}</span>
             </div>
         </div>
-        <a href="{{ route('fiche.download', $appareil->id) }}"
+        <a href="{{ route('fiche.download', ['id' => $appareil->id]) }}"
            class="btn btn-danger d-flex align-items-center gap-2 mb-2">
             <i class="bi bi-download"></i>
             Télécharger la fiche

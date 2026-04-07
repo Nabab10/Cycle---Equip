@@ -2,7 +2,7 @@
     <div class="modal-dialog modal-dialog-centered mw-650px">
         <div class="modal-content">
 
-            <form id="userForm" class="form" method="POST" action="{{ route('users.store') }}">
+            <form id="userForm" class="form" method="POST" action="{{ route('admin.users.store') }}">
                 @csrf
                 <input type="hidden" name="societe_id" id="societe_id" value="{{ old('societe_id', session('societe_id', '')) }}">
 

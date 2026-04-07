@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Log as ActivityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use App\Models\Log; // 🔹 Import du modèle Log
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class LoginController extends Controller
 {
@@ -15,6 +17,7 @@ class LoginController extends Controller
 
     public function authenticate(Request $request)
     {
+        $wantsJson = $request->ajax() || $request->wantsJson();
         $messages = [
             'email.required' => 'Veuillez saisir votre adresse email.',
             'email.email' => 'Le format de l’adresse email est invalide.',
@@ -23,54 +26,80 @@ class LoginController extends Controller
 
         $credentials = $request->validate([
             'email' => 'required|email',
-            'password' => 'required'
+            'password' => 'required',
         ], $messages);
 
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
+        try {
+            if (Auth::attempt($credentials)) {
+                $request->session()->regenerate();
 
-            // 🔹 Log de connexion
-            $user = Auth::user();
-            if ($user && $user->societe) {
-                Log::create([
-                    'nom' => $user->nom,
-                    'prenom' => $user->prenom,
-                    'action' => 'Connecté',
-                    'societe' => $user->societe->nom,
-                ]);
+                $user = Auth::user();
+                if ($user && $user->societe) {
+                    ActivityLog::create([
+                        'nom' => $user->nom,
+                        'prenom' => $user->prenom,
+                        'action' => 'Connecté',
+                        'societe' => $user->societe->nom,
+                    ]);
+                }
+                if ($wantsJson) {
+                    return response()->json([
+                        'message' => 'Bienvenue ! Vous êtes connecté avec succès.',
+                        'redirect' => route('home'),
+                    ]);
+                }
+                return redirect()
+                    ->route('home')
+                    ->with('success', 'Bienvenue ! Vous êtes connecté avec succès.');
             }
 
-            return redirect()
-                ->route('home')
-                ->with('success', 'Bienvenue ! Vous êtes connecté avec succès.');
-        }
+            if ($wantsJson) {
+                return response()->json([
+                    'message' => 'Échec de connexion',
+                    'errors' => [
+                        'email' => ['Email ou mot de passe incorrect. Veuillez réessayer.'],
+                    ],
+                ], 422);
+            }
+            return back()
+                ->withErrors([
+                    'email' => 'Email ou mot de passe incorrect. Veuillez réessayer.',
+                ])
+                ->withInput()
+                ->with('error', 'Échec de connexion');
+        } catch (Throwable $e) {
+            Log::error('Erreur lors de la connexion', [
+                'message' => $e->getMessage(),
+                'email' => $request->input('email'),
+            ]);
 
-        return back()
-            ->withErrors([
-                'email' => 'Email ou mot de passe incorrect. Veuillez réessayer.'
-            ])
-            ->withInput()
-            ->with('error', 'Échec de connexion');
+            if ($wantsJson) {
+                return response()->json([
+                    'message' => 'Une erreur technique est survenue. Veuillez réessayer.',
+                ], 500);
+            }
+
+            return back()
+                ->withInput($request->except('password'))
+                ->with('error', 'Une erreur technique est survenue. Veuillez réessayer.');
+        }
     }
 
     public function logout(Request $request)
     {
         $user = Auth::user();
 
-        // 🔹 Log de déconnexion
         if ($user && $user->societe) {
-            Log::create([
+            ActivityLog::create([
                 'nom' => $user->nom,
                 'prenom' => $user->prenom,
                 'action' => 'Déconnecté',
                 'societe' => $user->societe->nom,
             ]);
         }
-
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-
         return redirect()->route('login')->with('success', 'Déconnexion réussie');
     }
 }

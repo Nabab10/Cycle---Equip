@@ -28,6 +28,6 @@ class SendPasswordMail extends Mailable
     public function build()
     {
         return $this->subject('Votre mot de passe')
-                    ->view('emails.send_password'); // <-- chemin correct vers la vue
+                    ->view('emails.send_password');
     }
 }

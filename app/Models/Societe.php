@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Societe extends Model
 {
-    protected $fillable = ['nom', 'adresse', 'telephone',];
+    protected $fillable = ['nom', 'adresse', 'telephone', 'logo'];
 
     public function users()
 {
