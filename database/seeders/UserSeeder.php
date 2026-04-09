@@ -22,22 +22,25 @@ class UserSeeder extends Seeder
                 'nom' => 'ZINSOU',
                 'prenom' => 'Gilles',
                 'email' => 'gilleszinsou529@gmail.com',
-                'Poste' => 'Admin',
+                'poste' => 'Admin',
                 'role' => 'tout',
+                'password' => 'Gilles@2026',
             ],
             [
                 'nom' => 'AGUESSY',
                 'prenom' => 'Frejus',
                 'email' => 'supportit@delcomgroup-tech.com',
-                'Poste' => 'Admin',
+                'poste' => 'Admin',
                 'role' => 'tout',
+                'password' => 'Frejus@2026',
             ],
             [
                 'nom' => 'DOSSOU',
                 'prenom' => 'Michel',
                 'email' => 'michel.dossou@delcomgroup-tech.com',
-                'Poste' => 'Admin',
+                'poste' => 'Admin',
                 'role' => 'tout',
+                'password' => 'edOJ78W|MiZ->4g)ic+p4tW',
             ],
         ];
 
@@ -47,7 +50,8 @@ class UserSeeder extends Seeder
                 [
                     'nom' => $u['nom'],
                     'prenom' => $u['prenom'],
-                    'password' => Hash::make('password'),
+                    'poste' => $u['poste'],
+                    'password' => Hash::make($u['password']),
                 ]
             );
             $user->assignRole($u['role']);
