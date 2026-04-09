@@ -9,9 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('actions', function (Blueprint $table) {
-            $table->id();
+            $table->uuid('id')->primary();
 
-            $table->foreignId('appareil_id')
+            $table->foreignUuid('appareil_id')
                 ->constrained()
                 ->cascadeOnDelete();
 

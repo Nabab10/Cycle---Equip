@@ -18,16 +18,17 @@ Route::post('/', [LoginController::class, 'authenticate'])->name('login.post');
 
 Route::middleware('auth')->group(function () {
     Route::post('/deconnexion', [LoginController::class, 'logout'])->name('logout');
-    Route::get('/tableau-de-bord', [HomeController::class, 'index'])->name('home');
-    Route::get('/appareils/recherche', [AppareilController::class, 'search'])->name('appareils.search');
-    Route::post('/appareils/export', [AppareilController::class, 'export'])->name('appareils.export');
-    Route::post('/appareils/actions', [ActionController::class, 'store'])->name('actions.store');
-    Route::get('/appareils/{id}/fiche', [FicheController::class, 'show'])->whereNumber('id')->name('fiche.show');
-    Route::get('/appareils/{id}/fiche/telechargement', [FicheController::class, 'download'])->whereNumber('id')->name('fiche.download');
+    Route::get('/dashboard', [HomeController::class, 'index'])->name('home');
+    Route::get('/equipements/recherche', [AppareilController::class, 'search'])->name('appareils.search');
+    Route::post('/equipements/export', [AppareilController::class, 'export'])->name('appareils.export');
+    Route::post('/equipements/actions', [ActionController::class, 'store'])->name('actions.store');
+    Route::get('/equipements/{id}/fiche-de-vie', [FicheController::class, 'show'])->name('fiche.show');
+    Route::get('/equipements/{id}/fiche-de-vie/telechargement', [FicheController::class, 'download'])->name('fiche.download');
 
-    Route::resource('appareils', AppareilController::class);
-    Route::prefix('admin')->name('admin.')->group(function () {
-        Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+    Route::resource('equipements', AppareilController::class)->names('appareils');
+    
+    Route::prefix('admin')->name('admin.')->middleware('role:tout')->group(function () {
+        Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
         Route::post('/societes', [SocieteController::class, 'store'])->name('societes.store');
         Route::post('/societes/{id}', [SocieteController::class, 'update'])->name('societes.update');
         Route::get('/societes/{id}', [SocieteController::class, 'show'])->name('societes.show');
@@ -39,7 +40,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/utilisateurs/{id}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::post('/utilisateurs/{id}/reinitialiser-mot-de-passe', [UserController::class, 'resetPassword'])->name('users.resetPassword');
 
-        Route::get('/journaux', [LogController::class, 'log'])->name('logs.index');
-        Route::get('/journaux/recherche', [LogController::class, 'recherche'])->name('logs.search');
+        Route::get('/logs', [LogController::class, 'log'])->name('logs.index');
+        Route::get('/logs/recherche', [LogController::class, 'recherche'])->name('logs.search');
     });
 });

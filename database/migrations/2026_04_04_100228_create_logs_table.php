@@ -12,7 +12,7 @@ return new class extends Migration
     public function up()
 {
     Schema::create('logs', function (Blueprint $table) {
-        $table->id();
+        $table->uuid('id')->primary();
         $table->string('nom');
         $table->string('prenom');
         $table->string('action'); // Ex: Connecté, Déconnecté, Ajouté Appareil

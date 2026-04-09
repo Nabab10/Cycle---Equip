@@ -17,7 +17,6 @@ class AppareilController extends Controller
     public function __construct(private ActivityLogService $activityLogService)
     {
     }
-
     public function index(Request $request)
     {
         $user = Auth::user();
