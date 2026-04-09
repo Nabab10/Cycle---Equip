@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 use App\Exports\AppareilsExport;
 use App\Models\Appareil;
-use App\Models\Log as ActivityLog;
 use App\Models\Societe;
+use App\Services\ActivityLogService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Exception;
 use Illuminate\Http\Request;
@@ -14,6 +14,9 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class AppareilController extends Controller
 {
+    public function __construct(private ActivityLogService $activityLogService)
+    {
+    }
 
     public function index(Request $request)
     {
@@ -38,7 +41,7 @@ class AppareilController extends Controller
             $query->where('societe_id', $societeId);
         }
 
-        $appareils = $query->orderBy('created_at', 'desc')->get();
+        $appareils = $query->orderBy('created_at', 'desc')->paginate(10);
         $societes = Societe::orderBy('nom')->get();
         return view('pages.appareils.dashboard', compact('appareils', 'societes'));
     }
@@ -108,15 +111,10 @@ class AppareilController extends Controller
             'date_mise_service' => $request->date_mise_service,
             'photos' => !empty($photosPaths) ? $photosPaths : null,
             'societe_id' => $societe->id,
-            'statut' => 1,
+            'status' => 1,
         ]);
 
-        ActivityLog::create([
-            'nom' => $user->nom,
-            'prenom' => $user->prenom,
-            'action' => "Ajouté appareil: {$appareil->nom}",
-            'societe' => $societe->nom,
-        ]);
+        $this->activityLogService->log("Ajoute appareil: {$appareil->nom}", $societe->nom);
 
         return back()->with('success', 'Appareil ajouté avec succès');
     }
@@ -166,31 +164,21 @@ class AppareilController extends Controller
         $user = Auth::user();
         abort_if($user === null, 401);
 
-        ActivityLog::create([
-            'nom' => $user->nom,
-            'prenom' => $user->prenom,
-            'action' => "Modifié appareil: {$appareil->nom}",
-            'societe' => $user->societe?->nom ?? '-',
-        ]);
+        $this->activityLogService->log("Modifie appareil: {$appareil->nom}", $user->societe?->nom ?? '-');
 
         return back()->with('success', 'Appareil modifié avec succès');
     }
 
     public function destroy(Appareil $appareil)
     {
-        $appareil->update(['statut' => 0]);
+        $appareil->update(['status' => 0]);
 
         $user = Auth::user();
         abort_if($user === null, 401);
 
-        ActivityLog::create([
-            'nom' => $user->nom,
-            'prenom' => $user->prenom,
-            'action' => "Supprimé appareil: {$appareil->nom}",
-            'societe' => $user->societe?->nom ?? '-',
-        ]);
+        $this->activityLogService->log("Archive appareil: {$appareil->nom}", $user->societe?->nom ?? '-');
 
-        return back()->with('success', 'Appareil supprimé');
+        return back()->with('success', 'Appareil archivé');
     }
     public function search(Request $request)
     {

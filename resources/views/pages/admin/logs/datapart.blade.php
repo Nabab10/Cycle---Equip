@@ -2,9 +2,7 @@
 <div id="kt_table_users_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
     <div class="table-responsive">
         <table class="table align-middle table-row-dashed fs-6 gy-5 dataTable no-footer" id="kt_table_users">
-            <!--begin::Table head-->
             <thead>
-                <!--begin::Table row-->
                 <tr class="text-start text-muted fw-bolder fs-7 text-uppercase gs-0">
                     <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1"
                         aria-label="User: activate to sort column ascending" style="width: 225.008px;">Nom</th>
@@ -16,8 +14,6 @@
                         aria-label="Last login: activate to sort column ascending" style="width: 125px;">Société</th>
                     <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1"
                         aria-label="Last login: activate to sort column ascending" style="width: 125px;">Date</th>
-
-                    <!--end::Table row-->
             </thead>
 
             <tbody id="logsTableBody" class="text-gray-600 fw-bold">
@@ -27,23 +23,21 @@
                         <td>{{ $log->prenom }}</td>
                         <td>
                             @php
-                                $action = $log->action ?? '';
-                                $badgeClass = 'badge-light-secondary';
-
-                                if (str_starts_with($action, 'Ajouté')) {
-                                    $badgeClass = 'badge-light-primary';
-                                } elseif (str_starts_with($action, 'Modifié')) {
-                                    $badgeClass = 'badge-light-warning';
-                                } elseif (str_starts_with($action, 'Supprimé')) {
-                                    $badgeClass = 'badge-light-danger';
-                                } elseif ($action === 'Connecté') {
-                                    $badgeClass = 'badge-light-success';
-                                } elseif ($action === 'Déconnecté') {
-                                    $badgeClass = 'badge-light-danger';
-                                }
+                                $action = strtolower($log->action ?? '');
+                                $badgeClass = match (true) {
+                                    str_contains($action, 'connexion') => 'badge badge-light-success',
+                                    str_contains($action, 'deconnexion') => 'badge badge-light-dark',
+                                    str_contains($action, 'ajoute') => 'badge badge-light-primary',
+                                    str_contains($action, 'modifie') => 'badge badge-light-warning',
+                                    str_contains($action, 'active') => 'badge badge-light-info',
+                                    str_contains($action, 'desactive') => 'badge badge-light-danger',
+                                    str_contains($action, 'archive') => 'badge badge-light-danger',
+                                    str_contains($action, 'reinitialise') => 'badge badge-light-info',
+                                    str_contains($action, 'telecharge') => 'badge badge-light-secondary',
+                                    default => 'badge badge-light',
+                                };
                             @endphp
-
-                            <div class="badge {{ $badgeClass }} fw-bolder">
+                            <div class="{{ $badgeClass }}">
                                 {{ $log->action }}
                             </div>
                         </td>
@@ -57,7 +51,9 @@
                 @endforelse
 
             </tbody>
-            <!--end::Table body-->
+          
         </table>
+        <div class="mt-5">
+            {{ $logs->links('components.pagination') }}
+        </div>
     </div>
-    <!--end::Table-->

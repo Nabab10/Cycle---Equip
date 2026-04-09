@@ -3,12 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Mail\SendPasswordMail;
-use App\Models\Log as ActivityLog;
 use App\Models\Societe;
 use App\Models\User;
+use App\Services\ActivityLogService;
 use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -16,20 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
-    private function logUserAction(string $action, ?User $targetUser = null): void
-    {
-        $actor = Auth::user();
-        if (!$actor) {
-            return;
-        }
-
-        ActivityLog::create([
-            'nom' => $actor->nom,
-            'prenom' => $actor->prenom,
-            'action' => $action,
-            'societe' => optional($targetUser?->societe)->nom ?? '-',
-        ]);
-    }
+    public function __construct(private ActivityLogService $activityLogService) {}
 
     public function index()
     {
@@ -115,7 +101,7 @@ class UserController extends Controller
                 'status' => 1,
                 'password' => Hash::make($password),
             ]);
-            $this->logUserAction("Ajouté utilisateur: {$user->nom} {$user->prenom}", $user);
+            $this->activityLogService->log("Ajoute utilisateur: {$user->nom} {$user->prenom}", $user->societe?->nom ?? '-');
 
             try {
                 Mail::to($user->email)->send(new SendPasswordMail($user, $password));
@@ -163,41 +149,41 @@ class UserController extends Controller
     {
         try {
             $user = User::findOrFail($id);
+            $originalStatus = (int) $user->status;
             if ((int) $user->status !== 1) {
                 $message = 'Impossible de modifier un utilisateur inactif. Veuillez l’activer.';
-                if ($request->ajax() || $request->wantsJson()) {
-                    return response()->json(['message' => $message], 403);
-                }
-                return redirect()->back()->with('error', $message);
+                return $request->ajax()
+                    ? response()->json(['message' => $message], 403)
+                    : redirect()->back()->with('error', $message);
             }
-            $request->validate([
-                'nom' => 'required|string|max:255',
-                'prenom' => 'required|string|max:255',
-                'email' => 'required|email|unique:users,email,' . $id,
-                'poste' => 'nullable|string|max:255',
-                'societe_id' => 'required|exists:societes,id',
-            ], [
-                'nom.required' => 'Le nom est obligatoire.',
-                'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
-                'prenom.required' => 'Le prénom est obligatoire.',
-                'prenom.max' => 'Le prénom ne doit pas dépasser 255 caractères.',
-                'email.required' => 'L’adresse e-mail est obligatoire.',
-                'email.email' => 'L’adresse e-mail doit être valide.',
-                'email.unique' => 'Cet e-mail est déjà utilisé.',
-                'societe_id.required' => 'La société est obligatoire.',
-                'societe_id.exists' => 'La société sélectionnée est invalide.',
-            ]);
-
+            try {
+                $validated = $request->validate([
+                    'nom' => 'required|string|max:255',
+                    'prenom' => 'required|string|max:255',
+                    'email' => 'required|email|unique:users,email,' . $id,
+                    'poste' => 'nullable|string|max:255',
+                    'societe_id' => 'required|exists:societes,id',
+                ],[
+                    'nom.required' => "Le nom est obligatoire",
+                    'prenom.required' => "Le prenom est obligatoire",
+                    'email.required' => "L'email est obligatoire",
+                ]);
+            } catch (ValidationException $e) {
+                if ($request->ajax()) {
+                    return response()->json([
+                        'errors' => $e->errors()
+                    ], 422);
+                }
+            }
             $user->update([
-                'nom' => $request->nom,
-                'prenom' => $request->prenom,
-                'email' => $request->email,
-                'poste' => $request->poste,
-                'societe_id' => $request->societe_id,
+                ...$validated,
+                'status' => $originalStatus
             ]);
-            $this->logUserAction("Modifié utilisateur: {$user->nom} {$user->prenom}", $user);
-
-            if ($request->ajax() || $request->wantsJson()) {
+            $this->activityLogService->log(
+                "Modifie utilisateur: {$user->nom} {$user->prenom}",
+                $user->societe?->nom ?? '-'
+            );
+            if ($request->ajax()) {
                 return response()->json([
                     'message' => 'Utilisateur modifié avec succès.',
                     'user' => $user
@@ -206,13 +192,10 @@ class UserController extends Controller
         } catch (Exception $e) {
             Log::error('Erreur lors de la modification utilisateur', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
             ]);
-            if ($request->ajax() || $request->wantsJson()) {
-                return response()->json([
-                    'message' => 'Une erreur est survenue. Veuillez réessayer.'
-                ], 500);
-            }
+            return $request->ajax()
+                ? response()->json(['message' => 'Erreur serveur'], 500)
+                : redirect()->back()->with('error', 'Une erreur est survenue.');
         }
     }
 
@@ -222,11 +205,11 @@ class UserController extends Controller
         $newStatus = (int) $user->status === 1 ? 0 : 1;
         $user->update(['status' => $newStatus]);
 
-        $this->logUserAction(
+        $this->activityLogService->log(
             $newStatus === 1
-                ? "Activé utilisateur: {$user->nom} {$user->prenom}"
-                : "Désactivé utilisateur: {$user->nom} {$user->prenom}",
-            $user
+                ? "Active utilisateur: {$user->nom} {$user->prenom}"
+                : "Desactive utilisateur: {$user->nom} {$user->prenom}",
+            $user->societe?->nom ?? '-'
         );
 
         $message = $newStatus === 1
@@ -260,7 +243,7 @@ class UserController extends Controller
                 'password' => Hash::make($password)
             ]);
             Mail::to($user->email)->send(new \App\Mail\ResetPasswordMail($user, $password));
-            $this->logUserAction("Réinitialisé mot de passe utilisateur: {$user->nom} {$user->prenom}", $user);
+            $this->activityLogService->log("Reinitialise mot de passe utilisateur: {$user->nom} {$user->prenom}", $user->societe?->nom ?? '-');
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
                     'message' => 'Mot de passe réinitialisé avec succès. Les nouveaux accès ont été envoyés par e-mail.'

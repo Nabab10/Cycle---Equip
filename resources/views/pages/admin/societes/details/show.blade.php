@@ -32,176 +32,48 @@
                 </div>
             </div>
         </div>
-        <div class="card-body">
-            <div class="row g-6 mb-6">
-                <div class="col-md-6">
-                    <div class="p-4 bg-light rounded">
-                        <div class="fw-bold mb-2">Informations</div>
-                        <div class="text-gray-700 mb-2">
-                            Nom : <span class="badge badge-light-info fw-bold">{{ $societe->nom ?? '---' }}</span>
-                        </div>
-                        <div class="text-gray-700 mt-2">
-                            Adresse : <span class="fw-semibold">{{ $societe->adresse ?? '---' }}</span>
-                        </div>
-                        <div class="text-gray-700 mt-2">
-                            Téléphone : <span class="fw-semibold">{{ $societe->telephone ?? '---' }}</span>
-                        </div>
-                        <div class="text-gray-700 mt-2">
-                            Nombre de personnels :
-                            <span class="badge badge-light-info fw-semibold">
-                                {{ $societe->users->count() }}
-                            </span>
-                        </div>
-                    </div>
+        <div class="card-body p-9 pt-5">
+
+            <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
+                <div class="text-gray-500">Nom</div>
+                <div class="ms-auto">
+                    <span class="badge badge-light-info fw-bold">
+                        {{ $societe->nom ?? '-' }}
+                    </span>
                 </div>
             </div>
-            @include('pages.admin.societes.details.datapart')
-        </div>
-    </div>
 
-    <div class="modal fade" id="modalEditUser" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered mw-650px">
-            <div class="modal-content">
-                <form id="editUserForm" method="POST">
-                    @csrf
-                    @method('PUT')
-
-                    <div class="modal-header">
-                        <h2>Modifier l'utilisateur</h2>
-                        <button type="button" class="btn btn-sm btn-icon btn-active-color-primary"
-                            data-bs-dismiss="modal">✕</button>
-                    </div>
-
-                    <div class="modal-body py-10 px-lg-17">
-                        <input type="hidden" name="id" id="edit_user_id">
-
-                        <div class="mb-5">
-                            <label class="fw-bold mb-2">Nom</label>
-                            <input type="text" name="nom" id="edit_user_nom" class="form-control form-control-solid"
-                                required>
-                        </div>
-
-                        <div class="mb-5">
-                            <label class="fw-bold mb-2">Prénoms</label>
-                            <input type="text" name="prenom" id="edit_user_prenom" class="form-control form-control-solid"
-                                required>
-                        </div>
-
-                        <div class="mb-5">
-                            <label class="fw-bold mb-2">E-mail</label>
-                            <input type="email" name="email" id="edit_user_email" class="form-control form-control-solid"
-                                required>
-                        </div>
-
-                        <div class="mb-5">
-                            <label class="fw-bold mb-2">Poste</label>
-                            <input type="text" name="poste" id="edit_user_poste" class="form-control form-control-solid"
-                                required>
-                        </div>
-                    </div>
-
-                    <div class="modal-footer flex-center">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-                        <button type="submit" class="btn btn-primary">Modifier</button>
-                    </div>
-                </form>
+            <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
+                <div class="text-gray-500">Adresse</div>
+                <div class="ms-auto text-gray-700">
+                    {{ $societe->adresse ?? '-' }}
+                </div>
             </div>
-        </div>
-    </div>
 
-    <div class="modal fade" id="modalDeleteUser" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered mw-450px">
-            <div class="modal-content">
-                <form id="deleteUserForm" method="POST">
-                    @csrf
-                    @method('DELETE')
-
-                    <div class="modal-header">
-                        <h2>Confirmer la suppression</h2>
-                        <button type="button" class="btn btn-sm btn-icon btn-active-color-primary"
-                            data-bs-dismiss="modal">✕</button>
-                    </div>
-
-                    <div class="modal-body py-10 px-lg-17">
-                        <p>Voulez-vous vraiment supprimer l'utilisateur <strong id="delete_user_name"></strong> ?</p>
-                    </div>
-
-                    <div class="modal-footer flex-center">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-                        <button type="submit" class="btn btn-danger">Supprimer</button>
-                    </div>
-                </form>
+            <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
+                <div class="text-gray-500">Téléphone</div>
+                <div class="ms-auto text-gray-700">
+                    {{ $societe->telephone ?? '-' }}
+                </div>
             </div>
-        </div>
-    </div>
 
-
-    <div class="modal fade" id="modalResetPassword" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered mw-450px">
-            <div class="modal-content">
-                <form id="resetPasswordForm" method="POST">
-                    @csrf
-
-                    <div class="modal-header">
-                        <h2>Réinitialiser le mot de passe</h2>
-                        <button type="button" class="btn btn-sm btn-icon btn-active-color-primary"
-                            data-bs-dismiss="modal">✕</button>
-                    </div>
-
-                    <div class="modal-body py-10 px-lg-17">
-                        <p>Voulez-vous vraiment réinitialiser le mot de passe de <strong id="reset_user_name"></strong> ?
-                        </p>
-                    </div>
-
-                    <div class="modal-footer flex-center">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-                        <button type="submit" class="btn btn-info">Réinitialiser</button>
-                    </div>
-                </form>
+            <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
+                <div class="text-gray-500">Email</div>
+                <div class="ms-auto text-gray-700">
+                    {{ $societe->email ?? '-' }}
+                </div>
             </div>
+
+            <div class="d-flex fs-6 fw-semibold align-items-center">
+                <div class="text-gray-500">Nombre de personnels</div>
+                <div class="ms-auto">
+                    <span class="badge badge-light-primary fw-bold">
+                        {{ $users->total() ?? $societe->users->count() }}
+                    </span>
+                </div>
+            </div>
+
         </div>
     </div>
+    @include('pages.admin.societes.details.datapart')
 @endsection
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const adminUsersBase = @json(url('/admin/utilisateurs'));
-        const editModal = document.getElementById('modalEditUser');
-        editModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            const id = button.getAttribute('data-id');
-            const nom = button.getAttribute('data-nom');
-            const prenom = button.getAttribute('data-prenom');
-            const email = button.getAttribute('data-email');
-            const poste = button.getAttribute('data-poste');
-
-            document.getElementById('edit_user_id').value = id;
-            document.getElementById('edit_user_nom').value = nom;
-            document.getElementById('edit_user_prenom').value = prenom;
-            document.getElementById('edit_user_email').value = email;
-            document.getElementById('edit_user_poste').value = poste;
-
-            document.getElementById('editUserForm').action = adminUsersBase + '/' + id;
-        });
-
-        const deleteModal = document.getElementById('modalDeleteUser');
-        deleteModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            const id = button.getAttribute('data-id');
-            const nom = button.getAttribute('data-nom');
-
-            document.getElementById('delete_user_name').textContent = nom;
-            document.getElementById('deleteUserForm').action = adminUsersBase + '/' + id;
-        });
-
-        const resetModal = document.getElementById('modalResetPassword');
-        resetModal.addEventListener('show.bs.modal', function (event) {
-            const button = event.relatedTarget;
-            const id = button.getAttribute('data-id');
-            const nom = button.getAttribute('data-nom');
-            document.getElementById('reset_user_name').textContent = nom;
-            document.getElementById('resetPasswordForm').action = adminUsersBase + '/' + id + '/reinitialiser-mot-de-passe';
-        });
-
-    });
-</script>

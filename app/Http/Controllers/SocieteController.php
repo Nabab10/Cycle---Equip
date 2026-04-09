@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Log as ActivityLog;
 use App\Models\Societe;
+use App\Services\ActivityLogService;
 use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class SocieteController extends Controller
 {
+    public function __construct(private ActivityLogService $activityLogService)
+    {
+    }
+
     public function store(Request $request)
     {
         try {
@@ -43,15 +46,7 @@ class SocieteController extends Controller
                 'telephone' => $request->telephone,
                 'logo' => $logoPath,
             ]);
-            $user = Auth::user();
-            if ($user) {
-                ActivityLog::create([
-                    'nom' => $user->nom,
-                    'prenom' => $user->prenom,
-                    'action' => "Ajouté société: {$societe->nom}",
-                    'societe' => $societe->nom,
-                ]);
-            }
+            $this->activityLogService->log("Ajoute societe: {$societe->nom}", $societe->nom);
 
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
@@ -101,15 +96,7 @@ class SocieteController extends Controller
                 $validated['logo'] = $request->file('logo')->store('logos', 'public');
             }
             $societe->update($validated);
-            $user = Auth::user();
-            if ($user) {
-                ActivityLog::create([
-                    'nom' => $user->nom,
-                    'prenom' => $user->prenom,
-                    'action' => "Modifié société: {$societe->nom}",
-                    'societe' => $societe->nom,
-                ]);
-            }
+            $this->activityLogService->log("Modifie societe: {$societe->nom}", $societe->nom);
 
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
@@ -138,7 +125,8 @@ class SocieteController extends Controller
 
     public function show($id)
     {
-        $societe = Societe::with('users')->findOrFail($id);
-        return view('pages.admin.societes.details.show', compact('societe'));
+        $societe = Societe::findOrFail($id);
+        $users = $societe->users()->paginate(10);
+        return view('pages.admin.societes.details.show', compact('societe', 'users'));
     }
 }

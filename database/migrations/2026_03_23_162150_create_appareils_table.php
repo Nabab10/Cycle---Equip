@@ -34,7 +34,7 @@ return new class extends Migration
             $table->date('date_mise_service')->nullable();
             $table->json('photos')->nullable();
 
-            $table->boolean('statut')->default(1);
+            $table->boolean('status')->default(1);
 
             $table->timestamps();
         });

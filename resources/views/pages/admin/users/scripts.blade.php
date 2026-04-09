@@ -64,8 +64,6 @@
         });
     });
 
-
-
     //Edit 
     $(function () {
         const $editForm = $('#editUserForm');
@@ -121,7 +119,7 @@
             $editSubmitBtn.prop('disabled', true);
 
             const id = $editForm.find('#edit_user_id').val();
-            const url = `/admin/utilisateurs/${id}`;
+            const url = `/admin/utilisateurs/edit/${id}`;
 
             $.ajax({
                 url: url,

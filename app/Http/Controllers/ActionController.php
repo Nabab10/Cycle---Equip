@@ -4,14 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\Action;
 use App\Models\Appareil;
-use App\Models\Log as ActivityLog;
+use App\Services\ActivityLogService;
 use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 
 class ActionController extends Controller
 {
+    public function __construct(private ActivityLogService $activityLogService)
+    {
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -37,15 +40,7 @@ class ActionController extends Controller
                 'date_action' => $validated['date_action'],
             ]);
 
-            $user = Auth::user();
-            if ($user) {
-                ActivityLog::create([
-                    'nom' => $user->nom,
-                    'prenom' => $user->prenom,
-                    'action' => "Ajouté action ({$categorie}) sur appareil: {$appareil->nom}",
-                    'societe' => $appareil->societe?->nom ?? '-',
-                ]);
-            }
+            $this->activityLogService->log("Ajoute action ({$categorie}) sur appareil: {$appareil->nom}", $appareil->societe?->nom ?? '-');
 
             return response()->json([
                 'message' => 'Action enregistrée avec succès'

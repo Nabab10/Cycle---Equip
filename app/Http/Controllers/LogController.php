@@ -3,20 +3,19 @@
 namespace App\Http\Controllers;
 use App\Models\Log;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+
 
 class LogController extends Controller
 {
     public function log()
     {
-        $logs = Log::orderBy('created_at', 'desc')->get();
+        $logs = Log::orderBy('created_at', 'desc')->paginate(10);
         return view('pages.admin.logs.index', compact('logs'));
     }
-
     public function recherche(Request $request)
     {
         $query = $request->get('search', '');
-        $action = $request->get('log', ''); // récupération du filtre action
+        $action = $request->get('log', ''); 
 
         $logs = Log::query()
             ->when($query, function ($q) use ($query) {

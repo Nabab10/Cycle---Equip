@@ -10,7 +10,7 @@
             </div>
 
             <div class="modal-body text-center">
-                <p class="mb-0">Voulez-vous vraiment supprimer cet appareil ?</p>
+                <p class="mb-0">Voulez-vous vraiment archiver cet appareil ?</p>
             </div>
 
             <div class="modal-footer justify-content-center">
@@ -23,7 +23,7 @@
                     @method('DELETE')
 
                     <button type="submit" class="btn btn-danger">
-                        Oui, supprimer
+                        Oui, archiver
                     </button>
                 </form>
             </div>

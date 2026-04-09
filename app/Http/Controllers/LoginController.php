@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Log as ActivityLog;
+use App\Services\ActivityLogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -10,6 +10,10 @@ use Throwable;
 
 class LoginController extends Controller
 {
+    public function __construct(private ActivityLogService $activityLogService)
+    {
+    }
+
     public function login()
     {
         return view('pages.auth.login');
@@ -34,14 +38,7 @@ class LoginController extends Controller
                 $request->session()->regenerate();
 
                 $user = Auth::user();
-                if ($user && $user->societe) {
-                    ActivityLog::create([
-                        'nom' => $user->nom,
-                        'prenom' => $user->prenom,
-                        'action' => 'Connecté',
-                        'societe' => $user->societe->nom,
-                    ]);
-                }
+                $this->activityLogService->log('Connexion utilisateur', $user?->societe->nom ?? '-');
                 if ($wantsJson) {
                     return response()->json([
                         'message' => 'Bienvenue ! Vous êtes connecté avec succès.',
@@ -88,15 +85,7 @@ class LoginController extends Controller
     public function logout(Request $request)
     {
         $user = Auth::user();
-
-        if ($user && $user->societe) {
-            ActivityLog::create([
-                'nom' => $user->nom,
-                'prenom' => $user->prenom,
-                'action' => 'Déconnecté',
-                'societe' => $user->societe->nom,
-            ]);
-        }
+        $this->activityLogService->log('Deconnexion utilisateur', $user?->societe->nom ?? '-');
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

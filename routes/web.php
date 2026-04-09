@@ -26,7 +26,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/appareils/{id}/fiche/telechargement', [FicheController::class, 'download'])->whereNumber('id')->name('fiche.download');
 
     Route::resource('appareils', AppareilController::class);
-
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('dashboard');
         Route::post('/societes', [SocieteController::class, 'store'])->name('societes.store');
@@ -36,7 +35,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/utilisateurs', [UserController::class, 'index'])->name('users.index');
         Route::get('/utilisateurs/recherche', [UserController::class, 'search'])->name('users.search');
         Route::post('/utilisateurs', [UserController::class, 'store'])->name('users.store');
-        Route::post('/utilisateurs/{id}', [UserController::class, 'update'])->name('users.update');
+        Route::post('/utilisateurs/edit/{id}', [UserController::class, 'update'])->name('users.update');
         Route::post('/utilisateurs/{id}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::post('/utilisateurs/{id}/reinitialiser-mot-de-passe', [UserController::class, 'resetPassword'])->name('users.resetPassword');
 

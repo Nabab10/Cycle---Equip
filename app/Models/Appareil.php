@@ -25,7 +25,7 @@ class Appareil extends Model
     'date_mise_service',
     'photos',
     'societe_id',
-    'statut'
+    'status'
 ];
 
 protected $casts = [
@@ -59,6 +59,6 @@ public function scopeVisibleByUser($query, $user)
 }
 public function scopeActif($query)
 {
-    return $query->where('statut', 1);
+    return $query->where('status', 1);
 }
 }

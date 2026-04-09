@@ -19,7 +19,6 @@
                     </a>
                 </div>
             </div>
-
             <div class="card-body p-9 pt-5">
                 <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
                     <div class="text-gray-500">Nom</div>

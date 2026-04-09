@@ -89,8 +89,6 @@
                                                     {{ $societe->nom }}
                                                 </option>
                                             @endforeach
-
-
                                         </select>
                                     </div>
                                     <div class="d-flex justify-content-end">
@@ -101,14 +99,11 @@
                                             data-kt-menu-dismiss="true"
                                             data-kt-user-table-filter="filter">Appliquer</button>
                                     </div>
-                                    <!--end::Actions-->
                                 </div>
-
                             </form>
                         </div>
                     <button type="button" class="btn btn-light-primary me-3" data-bs-toggle="modal"
                         data-bs-target="#export_liste">
-                        <!--begin::Svg Icon | path: icons/duotune/arrows/arr078.svg-->
                         <span class="svg-icon svg-icon-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none">
@@ -127,7 +122,6 @@
             </div>
         </div>
         <div class="card-body pt-0">
-            <!-- BODY : TABLE OU MESSAGE "Aucun appareil" -->
             <div class="card-body py-4">
                 @if (isset($appareils) && $appareils->count() > 0)
                     <div id="kt_table_users_wrapper" class="dt-container dt-bootstrap5 dt-empty-footer">
@@ -136,9 +130,6 @@
                         </div>
                     </div>
                 @else
-                    @if (auth()->user()->hasRole('tout'))
-                        {{-- <p class="fs-5 fw-bold text-gray-600 text-center">Aucun appareil disponible</p> --}}
-                    @else
                         <div class="card-px text-center pt-20 pb-5">
                             <h2 class="fs-2x fw-bolder mb-0">Ajouter un appareil</h2>
                             <p class="text-gray-400 fs-4 fw-bold py-7">
@@ -150,7 +141,6 @@
                                 Ajouter un appareil
                             </a>
                         </div>
-                    @endif
                 @endif
             </div>
           
@@ -167,192 +157,3 @@
 @include('pages.appareils.scripts')
 @endsection
 
-{{-- <script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // ==============================
-        // Validation du formulaire
-        // ==============================
-        const form = document.getElementById('appareilForm');
-
-        form.addEventListener('submit', function(e) {
-            const nom = this.nom.value.trim();
-            const date = this.date.value.trim();
-            let hasError = false;
-
-            // Supprimer les anciens messages d'erreur
-            this.querySelectorAll('.text-danger').forEach(el => el.remove());
-
-            if (!nom) {
-                const div = document.createElement('div');
-                div.classList.add('text-danger', 'mt-1');
-                div.textContent = "Le nom de l'appareil est obligatoire.";
-                this.nom.parentNode.appendChild(div);
-                hasError = true;
-            }
-
-            if (!date) {
-                const div = document.createElement('div');
-                div.classList.add('text-danger', 'mt-1');
-                div.textContent = "La date de mise en service est obligatoire.";
-                this.date.parentNode.appendChild(div);
-                hasError = true;
-            }
-
-            if (hasError) {
-                e.preventDefault(); // Empêche la soumission si erreur
-                e.stopPropagation(); // Empêche la fermeture du modal
-            }
-        });
-
-        // ==============================
-        // Variables globales
-        // ==============================
-        const isAdmin = @json(auth()->user()->hasRole('tout'));
-        const appareilsBaseUrl = @json(url('/appareils'));
-        const appareilsSearchUrl = @json(route('appareils.search'));
-        const searchInput = document.getElementById('searchInput');
-        const tableBody = document.getElementById('appareilsTableBody');
-        let timer;
-
-        // ==============================
-        // Fonction pour afficher la table
-        // ==============================
-        function renderTable(data) {
-            let html = '';
-
-            if (data.length > 0) {
-                data.forEach(appareil => {
-                    html += `
-                    <tr>
-                        <td>${appareil.nom || '-'}</td>
-                        <td>${appareil.marque || '-'}</td>
-                        <td>${appareil.type || '-'}</td>
-                        <td>${appareil.numero_serie || '-'}</td>
-                        
-                        <td>${appareil.date_reception || '-'}</td>
-                        <td>${appareil.date_mise_service || '-'}</td>
-                        ${isAdmin ? `<td>${appareil.societe ? appareil.societe.nom : '-'}</td>` : ''}
-                        
-                        <td>
-                            <div class="dropdown">
-                                <button class="btn btn-light btn-sm dropdown-toggle"
-                                        data-bs-display="static"
-                                        type="button"
-                                        data-bs-toggle="dropdown">
-                                    Actions
-                                </button>
-                                <ul class="dropdown-menu">
-                                    <li>
-                                        <a class="dropdown-item" href="${appareilsBaseUrl}/${appareil.id}/fiche">
-                                            <i class="bi bi-eye text-info me-2"></i> Voir la fiche technique
-                                        </a>
-                                    </li>
-
-                                    ${!isAdmin ? `
-
-                                    <li>
-                    <a href="#"
-                       class="dropdown-item"
-                       data-bs-toggle="modal"
-                       data-bs-target="#kt_modal_create_api_key"
-                       data-appareil-id="${appareil.id}">
-                        <i class="bi bi-plus-circle text-primary me-2"></i> Ajouter une action
-                    </a>
-                </li>
-                                    <li>
-                                        <a href="#"
-                                        class="dropdown-item open-edit-modal"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#kt_modal_edit_address"
-                                        data-id="${appareil.id}"
-                                        data-nom="${appareil.nom}"
-                                        data-marque="${appareil.marque}"
-                                        data-type="${appareil.type}"
-                                        data-numero_serie="${appareil.numero_serie}"
-                                        data-code_equipement="${appareil.code_equipement}"
-                                        data-designation="${appareil.designation}"
-                                        data-domaine_mesure="${appareil.domaine_mesure}"
-                                        data-plage_mesure="${appareil.plage_mesure}"
-                                        data-bon_commande="${appareil.bon_commande}"
-                                        data-laboratoire="${appareil.laboratoire}"
-                                        data-certificat_numero="${appareil.certificat_numero}"
-                                        data-date_certificat="${appareil.date_certificat}"
-                                        data-periodicite="${appareil.periodicite}"
-                                        data-date_reception="${appareil.date_reception}"
-                                        data-date_mise_service="${appareil.date_mise_service}">
-                                            <i class="bi bi-pencil-square text-warning me-2"></i> Modifier
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <button type="button"
-                                                class="dropdown-item text-danger open-delete-modal"
-                                                data-id="${appareil.id}">
-                                            <i class="bi bi-trash text-danger me-2"></i> Supprimer
-                                        </button>
-                                    </li>
-                                    
-                                    ` : ''}
-                                </ul>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-                });
-            } else {
-                html = `<tr>
-                        <td colspan="${isAdmin ? 7 : 8}" class="text-center">
-                            Aucun appareil trouvé
-                        </td>
-                    </tr>`;
-            }
-
-            tableBody.innerHTML = html;
-        }
-
-        // ==============================
-        // Recherche dynamique
-        // ==============================
-        searchInput.addEventListener('keyup', function() {
-            clearTimeout(timer);
-
-            timer = setTimeout(() => {
-                const query = searchInput.value.trim();
-                let url = appareilsSearchUrl;
-
-                if (query !== '') {
-                    url += `?search=${encodeURIComponent(query)}`;
-                }
-
-                fetch(url, {
-                        headers: {
-                            'X-Requested-With': 'XMLHttpRequest'
-                        }
-                    })
-                    .then(response => {
-                        if (!response.ok) throw new Error(
-                            `Erreur HTTP: ${response.status}`);
-                        return response.json();
-                    })
-                    .then(data => renderTable(data))
-                    .catch(err => {
-                        console.error('Erreur lors de la recherche:', err);
-                        tableBody.innerHTML = `<tr>
-                        <td colspan="${isAdmin ? 7 : 6}" class="text-center text-danger">
-                            Erreur lors de la recherche
-                        </td>
-                    </tr>`;
-                    });
-
-            }, 300);
-        });
-
-        const filterForm = document.getElementById('filterForm');
-
-        if (filterForm) {
-            filterForm.addEventListener('submit', function(e) {
-                e.preventDefault(); // empêche reload
-                fetchAppareils(); // fonction AJAX que tu vas créer
-            });
-        }
-    });
-</script> --}}
