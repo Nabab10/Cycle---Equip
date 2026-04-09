@@ -13,6 +13,9 @@
 @endsection
 
 @section('content')
+    @php
+        $hasAppareils = isset($appareils) && $appareils->count() > 0;
+    @endphp
     <div class="card">
         <!--begin::Card header-->
         <div class="card-header border-0 pt-6">
@@ -34,13 +37,16 @@
                         </span>
                         <!--end::Svg Icon-->
                         <input type="text" id="searchInput" data-kt-user-table-filter="search"
-                            class="form-control form-control-solid w-250px ps-14" placeholder="Rechercher...">
+                            class="form-control form-control-solid w-250px ps-14"
+                            placeholder="{{ $hasAppareils ? 'Rechercher...' : 'Aucun appareil disponible' }}"
+                            @if(!$hasAppareils) disabled aria-disabled="true" @endif>
                     </div>
                 </form>
             </div>
           
             <div class="card-toolbar">
                 <div class="d-flex justify-content-end" data-kt-user-table-toolbar="base">
+                    @unless(auth()->user()?->hasRole('tout'))
                         <button type="button" class="btn btn-primary" data-bs-toggle="modal"
                             data-bs-target="#kt_modal_new_address">
                             <span class="svg-icon svg-icon-2">
@@ -53,8 +59,10 @@
                                 </svg>
                             </span>
                             Ajouter</button>
-                        <button type="button" class="btn btn-light-primary me-3" data-kt-menu-trigger="click"
-                            data-kt-menu-placement="bottom-end">
+                    @endunless
+                        <button type="button" class="btn me-3 {{ $hasAppareils ? 'btn-light-primary' : 'btn-secondary disabled' }}"
+                            data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end"
+                            @if(!$hasAppareils) disabled aria-disabled="true" @endif>
                             <span class="svg-icon svg-icon-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                     fill="none">
@@ -102,8 +110,9 @@
                                 </div>
                             </form>
                         </div>
-                    <button type="button" class="btn btn-light-primary me-3" data-bs-toggle="modal"
-                        data-bs-target="#export_liste">
+                    <button type="button" class="btn me-3 {{ $hasAppareils ? 'btn-light-primary' : 'btn-secondary disabled' }}"
+                        data-bs-toggle="modal" data-bs-target="#export_liste"
+                        @if(!$hasAppareils) disabled aria-disabled="true" @endif>
                         <span class="svg-icon svg-icon-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                 fill="none">
@@ -123,7 +132,7 @@
         </div>
         <div class="card-body pt-0">
             <div class="card-body py-4">
-                @if (isset($appareils) && $appareils->count() > 0)
+                @if ($hasAppareils)
                     <div id="kt_table_users_wrapper" class="dt-container dt-bootstrap5 dt-empty-footer">
                         <div id="datapart-container">
                             @include('pages.appareils.partials.table')
@@ -131,15 +140,23 @@
                     </div>
                 @else
                         <div class="card-px text-center pt-20 pb-5">
-                            <h2 class="fs-2x fw-bolder mb-0">Ajouter un appareil</h2>
+                            @if(auth()->user()?->hasRole('tout'))
+                                <h2 class="fs-2x fw-bolder mb-0">Aucun appareil disponible</h2>
+                            @else
+                                <h2 class="fs-2x fw-bolder mb-0">Ajouter un appareil</h2>
+                            @endif
                             <p class="text-gray-400 fs-4 fw-bold py-7">
                                 Aucun appareil disponible pour l'entreprise
-                                <br />Cliquez pour ajouter
+                                @unless(auth()->user()?->hasRole('tout'))
+                                    <br />Cliquez pour ajouter
+                                @endunless
                             </p>
-                            <a href="#" class="btn btn-primary er fs-6 px-8 py-4" data-bs-toggle="modal"
-                                data-bs-target="#kt_modal_new_address">
-                                Ajouter un appareil
-                            </a>
+                            @unless(auth()->user()?->hasRole('tout'))
+                                <a href="#" class="btn btn-primary er fs-6 px-8 py-4" data-bs-toggle="modal"
+                                    data-bs-target="#kt_modal_new_address">
+                                    Ajouter un appareil
+                                </a>
+                            @endunless
                         </div>
                 @endif
             </div>
