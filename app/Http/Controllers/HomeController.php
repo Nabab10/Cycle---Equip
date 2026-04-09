@@ -31,7 +31,6 @@ public function index(Request $request)
     }
 
     $societes = Societe::orderBy('nom')->get();
-
     return view('pages.appareils.dashboard', compact('appareils', 'societes'));
 }
 }

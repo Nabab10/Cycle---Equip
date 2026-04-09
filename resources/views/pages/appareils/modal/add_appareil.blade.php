@@ -153,12 +153,10 @@
                     </div>
 
                 </div>
-
                 <div class="modal-footer flex-center">
                     <button type="reset" class="btn btn-light me-3" data-bs-dismiss="modal">Annuler</button>
                     <button type="submit" class="btn btn-primary">Ajouter</button>
                 </div>
-
             </form>
 
         </div>

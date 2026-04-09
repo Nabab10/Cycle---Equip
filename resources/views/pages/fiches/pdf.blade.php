@@ -19,7 +19,7 @@ table {
 }
 
 td, th {
-    border: 1px solid #030C5B;
+    border: 1px solid #000000;
     padding: 6px;
     word-wrap: break-word;
     vertical-align: top;
@@ -32,7 +32,7 @@ td, th {
     text-align: center;
     font-weight: bold;
     font-size: 18px;
-    color: #030C5B;
+    color: #000000;
 }
 
 .center { text-align: center; }
@@ -46,7 +46,7 @@ td, th {
     font-weight: bold;
     font-size: 14px;
     color: #fff;
-    background-color: #030C5B;
+    background-color: #000000;
     padding: 6px;
     margin-top: 20px;   /* espace au-dessus du titre */
     margin-bottom: 10px; /* espace en dessous du titre */
@@ -94,17 +94,25 @@ table + table {
 <body>
 
 <!-- HEADER -->
-@if($appareil->societe->nom === 'DELCOM GROUP')
+@php
+    $logoPath = !empty($appareil->societe?->logo) ? public_path('storage/' . $appareil->societe->logo) : null;
+    $hasLogo = $logoPath && file_exists($logoPath);
+@endphp
+
 <table>
 <tr>
     <td class="center" style="width:20%">
-        <img src="{{ public_path('assets/delcom.png') }}" class="logo">
+        @if($hasLogo)
+            <img src="{{ $logoPath }}" class="logo">
+        @endif
     </td>
-    <td class="header-title">
+    <td class="header-title center" style="padding:10px;">
         FICHE DE SUIVI D'ÉQUIPEMENT
     </td>
     <td class="center" style="width:20%">
-        <img src="{{ public_path('assets/delcom.png') }}" class="logo">
+        @if($hasLogo)
+            <img src="{{ $logoPath }}" class="logo">
+        @endif
     </td>
 </tr>
 <tr>
@@ -116,45 +124,6 @@ table + table {
 </td>
 </tr>
 </table>
-@elseif($appareil->societe->nom === 'URPHORAN')
-<table>
-<tr>
-    <td class="center" style="width:20%">
-        <img src="{{ public_path('assets/ur_phoran.jfif') }}" class="logo">
-    </td>
-    <td class="header-title">
-        FICHE DE SUIVI D'ÉQUIPEMENT
-    </td>
-    <td class="center" style="width:20%">
-        <img src="{{ public_path('assets/ur_phoran.jfif') }}" class="logo">
-    </td>
-</tr>
-<tr>
-<td colspan="3" class="center">
-    {{ $appareil->societe->nom }} <br>
-    {{ $appareil->societe->adresse }} <br>
-    {{ $appareil->societe->telephone }} <br>
-    Date : {{ date('d/m/Y') }}
-</td>
-</tr>
-</table>
-@else
-<table>
-<tr>
-    <td colspan="3" class="header-title center" style="padding:10px;">
-        FICHE DE SUIVI D'ÉQUIPEMENT
-    </td>
-</tr>
-<tr>
-<td colspan="3" class="center">
-    {{ $appareil->societe->nom }} <br>
-    {{ $appareil->societe->adresse }} <br>
-    {{ $appareil->societe->telephone }} <br>
-    Date : {{ date('d/m/Y') }}
-</td>
-</tr>
-</table>
-@endif
 
 <!-- 1 IDENTIFICATION -->
 <div class="section-title">1. IDENTIFICATION DE L’ÉQUIPEMENT</div>
@@ -203,7 +172,7 @@ table + table {
         </tr>
     </table>
 @else
-    <p>Aucune photo disponible</p>
+    <p>Photo non renseignee</p>
 @endif
 
 <!-- 4 HISTORIQUE -->

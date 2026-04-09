@@ -1,31 +1,21 @@
 @php
     $societe = auth()->user()->getSociete();
 @endphp
-
-<div class="modal fade" id="kt_modal_create_api_key" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="action_modal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered mw-650px">
         <div class="modal-content">
-
-            <div class="modal-header" id="kt_modal_create_api_key_header">
+            <div class="modal-header" id="action_modal_header">
                 <h2>Ajouter une action</h2>
-                <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
-                    <span class="svg-icon svg-icon-1">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24">
-                            <rect opacity="0.5" x="6" y="17.3" width="16" height="2" rx="1" transform="rotate(-45 6 17.3)" fill="black" />
-                            <rect x="7.4" y="6" width="16" height="2" rx="1" transform="rotate(45 7.4 6)" fill="black" />
-                        </svg>
-                    </span>
-                </div>
+                <button type="button" class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal"
+                        aria-label="Fermer">✕</button>
             </div>
 
-            <form id="kt_modal_create_api_key_form" class="form" method="POST" action="{{ route('actions.store') }}">
+            <form id="action_modal_form" class="form" method="POST" action="{{ route('actions.store') }}">
                 @csrf
-
-                <!-- ID APPAREIL -->
                 <input type="hidden" name="appareil_id" id="appareil_id" value="{{ old('appareil_id') }}">
 
                 <div class="modal-body py-10 px-lg-17">
-                    <div class="scroll-y me-n7 pe-7" id="kt_modal_create_api_key_scroll" data-kt-scroll="true">
+                    <div class="scroll-y me-n7 pe-7" id="action_modal_scroll" data-kt-scroll="true">
 
                         <!-- Notice -->
                         <div class="notice d-flex bg-light-warning rounded border-warning border border-dashed mb-10 p-6">
@@ -34,8 +24,6 @@
                                 <div class="fs-6 text-gray-700">Enregistrer les actions réalisées sur l’appareil</div>
                             </div>
                         </div>
-
-                        <!-- Deux champs par ligne -->
                         <div class="row gx-5">
 
                             <div class="col-md-6 mb-5 fv-row">
@@ -50,8 +38,8 @@
                                     <option value="Non-conformité détectée" {{ old('categorie') == 'Non-conformité détectée' ? 'selected' : '' }}>Non-conformité détectée</option>
                                     <option value="Mise en quarantaine" {{ old('categorie') == 'Mise en quarantaine' ? 'selected' : '' }}>Mise en quarantaine</option>
                                     <option value="Mise au rebut" {{ old('categorie') == 'Mise au rebut' ? 'selected' : '' }}>Mise au rebut</option>
-                                    <option value="Prêter" {{ old('categorie') == 'Prêter' ? 'selected' : '' }}>Prêter</option>
-                                    <option value="Rendre / Rembourser" {{ old('categorie') == 'Rendre / Rembourser' ? 'selected' : '' }}>Rendre / Rembourser</option>
+                                    <option value="Prêter" {{ old('categorie') == 'Prêter' ? 'selected' : '' }}>Prêt</option>
+                                    <option value="Rendre / Rembourser" {{ old('categorie') == 'Rendre / Rembourser' ? 'selected' : '' }}>Emprunt</option>
                                     <option value="autre" {{ old('categorie') == 'autre' ? 'selected' : '' }}>Autre</option>
                                 </select>
                                 @error('categorie')
@@ -60,7 +48,7 @@
                             </div>
 
                             <div class="col-md-6 mb-5 fv-row" id="autre_container" style="display:none;">
-                                <label class="fs-5 fw-bold mb-2">Préciser</label>
+                                <label class="fs-5 fw-bold mb-2 required">Préciser</label>
                                 <input type="text" name="autre" value="{{ old('autre') }}"
                                        class="form-control form-control-solid @error('autre') is-invalid @enderror">
                                 @error('autre')

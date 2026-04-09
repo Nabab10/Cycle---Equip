@@ -52,11 +52,9 @@
                                         fill="black"></rect>
                                 </svg>
                             </span>
-                            <!--end::Svg Icon-->Ajouter un appareil</button>
-              
+                            Ajouter</button>
                         <button type="button" class="btn btn-light-primary me-3" data-kt-menu-trigger="click"
                             data-kt-menu-placement="bottom-end">
-                            <!--begin::Svg Icon | path: icons/duotune/general/gen031.svg-->
                             <span class="svg-icon svg-icon-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
                                     fill="none">
@@ -65,19 +63,15 @@
                                         fill="black"></path>
                                 </svg>
                             </span>
-                            <!--end::Svg Icon-->Filter</button>
-                        <!--begin::Menu 1-->
+                          Filter</button>
+                    
                         <div class="menu menu-sub menu-sub-dropdown w-300px w-md-325px" data-kt-menu="true">
                             <form method="GET" action="{{ route('appareils.index') }}" class="px-7 py-5" id="filterForm">
                                 <input type="hidden" name="search" value="{{ request('search') }}">
                                 <div class="px-7 py-5">
                                     <div class="fs-5 text-dark fw-bolder">Option de filtrage</div>
                                 </div>
-                                <!--end::Header-->
-                                <!--begin::Separator-->
                                 <div class="separator border-gray-200"></div>
-                                <!--end::Separator-->
-                                <!--begin::Content-->
                                 <div class="px-7 py-5" data-kt-user-table-filter="form">
                                     <!--begin::Input group-->
                                     <div class="mb-10">
@@ -112,10 +106,6 @@
 
                             </form>
                         </div>
-             
-                    <!--end::Menu 1-->
-                    <!--end::Filter-->
-                    <!--begin::Export-->
                     <button type="button" class="btn btn-light-primary me-3" data-bs-toggle="modal"
                         data-bs-target="#export_liste">
                         <!--begin::Svg Icon | path: icons/duotune/arrows/arr078.svg-->
@@ -132,22 +122,10 @@
                                     fill="#C4C4C4"></path>
                             </svg>
                         </span>
-                        <!--end::Svg Icon-->Export</button>
-                    <!--end::Export-->
-                    <!--begin::Add user-->
-
-                    <!--end::Add user-->
+                      Export</button>
                 </div>
-
-
-
-                <!--end::Toolbar-->
             </div>
-
-            <!--end::Card toolbar-->
         </div>
-        <!--end::Card header-->
-        <!--begin::Card body-->
         <div class="card-body pt-0">
             <!-- BODY : TABLE OU MESSAGE "Aucun appareil" -->
             <div class="card-body py-4">
@@ -175,45 +153,14 @@
                     @endif
                 @endif
             </div>
-            @include('pages.appareils.modal.add_appareil')
-        </div>
-        <!--end::Card body-->
-    </div>
-
-    <!-- MODAL ADD DEVICE -->
-
-
-    <!-- MODAL EXPORT -->
-    <div class="modal fade" id="export_liste" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered mw-500px">
-            <div class="modal-content">
-
-                <div class="modal-header">
-                    <h2 class="fw-bold">Exporter la liste des appareils</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-
-                <div class="modal-body">
-                    <form method="POST" action="{{ route('appareils.export') }}">
-                        @csrf
-                        <input type="hidden" name="search" value="{{ request('search') }}">
-                        <input type="hidden" name="societe" value="{{ request('societe') }}">
-
-                        <select name="format" class="form-select form-select-solid mb-5" required>
-                            <option value="">Sélectionner un format</option>
-                            <option value="excel">Excel</option>
-                            <option value="pdf">PDF</option>
-                        </select>
-
-                        <div class="text-center">
-                            <button type="submit" class="btn btn-primary">Exporter</button>
-                        </div>
-                    </form>
-                </div>
-
-            </div>
+          
         </div>
     </div>
+    @include('pages.appareils.modal.add_appareil')
+     @include('pages.appareils.modal.export')
+     @include('pages.appareils.modal.action')
+     @include('pages.appareils.modal.edit')
+     @include('pages.appareils.modal.delete')
 @endsection
 
 @section('scripts')

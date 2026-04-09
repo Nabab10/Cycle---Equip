@@ -27,7 +27,6 @@ Route::middleware('auth')->group(function () {
 
     Route::resource('appareils', AppareilController::class);
 
-  
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('dashboard');
         Route::post('/societes', [SocieteController::class, 'store'])->name('societes.store');
