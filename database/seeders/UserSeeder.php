@@ -35,7 +35,7 @@ class UserSeeder extends Seeder
             [
                 'nom' => 'DOSSOU',
                 'prenom' => 'Michel',
-                'email' => 'dossoumichel@gmail.com',
+                'email' => 'michel.dossou@delcomgroup-tech.com',
                 'Poste' => 'Admin',
                 'role' => 'tout',
             ],
