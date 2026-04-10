@@ -52,10 +52,10 @@
                             @forelse($actions as $action)
                                 <tr>
                                     <td>
-                                        {{ \Carbon\Carbon::parse($action->date_action)->format('d M Y') }}
+                                        {{ \Carbon\Carbon::parse($action->date_action)->translatedFormat('d M Y') }}
                                     </td>
                                     <td>
-                                        {{ \Carbon\Carbon::parse($action->created_at)->format('d M Y H:i') }}
+                                        {{ \Carbon\Carbon::parse($action->created_at)->translatedFormat('d M Y H:i') }}
                                     </td>
                                     <td>
                                         <span class="badge badge-light-primary fw-bold px-4 py-3">

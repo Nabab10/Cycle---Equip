@@ -180,13 +180,9 @@ table + table {
 <table>
 <tr>
     <th>N°</th>
-    <th>Date</th>
-    <th>Type d’intervention</th>
-    <th>DDescription / objet</th>
-    <th>Intervenant(interne / externe)</th>
-    <th>Résultat / constat</th>
-    <th>Décision / Statut</th>
-    <th>Pièces</th>
+    <th>Date de l’action</th>
+    <th>Action</th>
+    <th>Description</th>
 </tr>
 @forelse($appareil->actions as $index => $action)
 <tr>
@@ -194,14 +190,10 @@ table + table {
     <td>{{ $action->date_action ?? '-' }}</td>
     <td>{{ $action->categorie ?? '-' }}</td>
     <td>{{ $action->description ?? '-' }}</td>
-    <td>{{ $action->intervenant ?? '-' }}</td>
-    <td>{{ $action->resultat ?? '-' }}</td>
-    <td>{{ $action->decision ?? '-' }}</td>
-    <td>{{ $action->piece ?? '-' }}</td>
 </tr>
 @empty
 <tr>
-    <td colspan="8" class="center">Aucune intervention</td>
+    <td colspan="4" class="center">Aucune action</td>
 </tr>
 @endforelse
 </table>
