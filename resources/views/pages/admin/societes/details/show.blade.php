@@ -56,14 +56,6 @@
                     {{ $societe->telephone ?? '-' }}
                 </div>
             </div>
-
-            <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
-                <div class="text-gray-500">Email</div>
-                <div class="ms-auto text-gray-700">
-                    {{ $societe->email ?? '-' }}
-                </div>
-            </div>
-
             <div class="d-flex fs-6 fw-semibold align-items-center">
                 <div class="text-gray-500">Nombre de personnels</div>
                 <div class="ms-auto">

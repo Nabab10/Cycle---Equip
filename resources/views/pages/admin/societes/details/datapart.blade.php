@@ -64,7 +64,7 @@
                                         {{ $user->poste }}
                                     </td>
                                     <td>
-                                        @if($user->status == 'active')
+                                        @if($user->status == 1)
                                             <span class="badge badge-light-success fw-bold">
                                                 Actif
                                             </span>
