@@ -1,15 +1,12 @@
-   <!-- MODAL EDIT DEVICE -->
-   <div class="modal fade" id="kt_modal_edit_address" tabindex="-1" aria-hidden="true">
+
+   <div class="modal fade" id="kt_appareil_edit" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered mw-650px">
         <div class="modal-content">
 
-            <form class="form" id="kt_modal_edit_address_form" method="POST">
+            <form class="form" id="kt_appareil_edit_form" method="POST">
                 @csrf
-                @method('PUT')
-
                 <div class="modal-header">
                     <h2>Modifier un appareil</h2>
-
                     <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
                         <span class="svg-icon svg-icon-1">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
@@ -24,9 +21,7 @@
                 </div>
 
                 <div class="modal-body py-10 px-lg-17">
-
                     <div class="row mb-5">
-
                         <div class="col-md-6">
                             <label class="required fs-5 fw-bold mb-2">Nom de l'appareil</label>
                             <input type="text" class="form-control form-control-solid" name="nom" id="edit_nom"
@@ -122,13 +117,24 @@
                                 id="edit_date_mise_service" />
                         </div>
 
+                        <div class="col-12">
+                            <label class="fw-bold mb-2">Photos existantes</label>
+                            <div id="edit_existing_photos" class="d-flex flex-wrap gap-2"></div>
+                            <div id="edit_existing_photos_inputs"></div>
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <label class="fw-bold mb-2">Ajouter des photos</label>
+                            <input type="file" name="photos[]" id="edit_photo_input" class="form-control" accept="image/*" multiple>
+                            <div id="edit_new_photos_preview" class="d-flex flex-wrap gap-2 mt-3"></div>
+                        </div>
+
                     </div>
 
                 </div>
 
                 <div class="modal-footer flex-center">
                     <button type="reset" class="btn btn-light me-3" data-bs-dismiss="modal">Annuler</button>
-
                     <button type="submit" class="btn btn-primary">
                         Mettre à jour
                     </button>

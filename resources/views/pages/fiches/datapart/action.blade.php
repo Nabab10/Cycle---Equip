@@ -11,11 +11,11 @@
                     class="w-125px form-select form-select-solid form-select-sm select2-hidden-accessible"
                     data-select2-id="select2-data-kt_filter_year" tabindex="-1" aria-hidden="true"
                     data-kt-initialized="1">
-                    <option value="All" selected="" data-select2-id="select2-data-34-vmwg">All time</option>
-                    <option value="thisyear">This year</option>
-                    <option value="thismonth">This month</option>
-                    <option value="lastmonth">Last month</option>
-                    <option value="last90days">Last 90 days</option>
+                    <option value="All" selected="" data-select2-id="select2-data-34-vmwg">Tout le temps</option>
+                    <option value="thisyear">Cette année</option>
+                    <option value="thismonth">Ce mois-ci</option>
+                    <option value="lastmonth">Le mois dernier</option>
+                    <option value="last90days">Les 90 derniers jours</option>
                 </select>
             </div>
             <div class="d-flex align-items-center position-relative my-1">

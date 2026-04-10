@@ -136,17 +136,15 @@
 
                     </div>
 
-                    <!-- PHOTOS MULTIPLES -->
                     <div class="mb-5">
                         <label class="fw-bold mb-2">Photos</label>
-
-                        <div id="photos-container">
-                            <div class="d-flex mb-2">
-                                <input type="file" name="photos[]" class="form-control" accept="image/*">
-                                <button type="button" class="btn btn-success ms-2 photo-btn">+</button>
-                            </div>
-                        </div>
-
+                    
+                        <input type="file" id="photo-input" name="photos[]" 
+                               class="form-control" accept="image/*" multiple>
+                    
+                        <!-- Galerie preview -->
+                        <div id="preview-container" class="d-flex flex-wrap mt-3"></div>
+                    
                         @error('photos.*')
                             <div class="text-danger">{{ $message }}</div>
                         @enderror

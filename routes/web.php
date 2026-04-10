@@ -17,6 +17,7 @@ Route::post('/', [LoginController::class, 'authenticate'])->name('login.post');
 
 
 Route::middleware('auth')->group(function () {
+
     Route::post('/deconnexion', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [HomeController::class, 'index'])->name('home');
     Route::get('/equipements/recherche', [AppareilController::class, 'search'])->name('appareils.search');
@@ -25,8 +26,13 @@ Route::middleware('auth')->group(function () {
     Route::get('/equipements/{id}/fiche-de-vie', [FicheController::class, 'show'])->name('fiche.show');
     Route::get('/equipements/{id}/fiche-de-vie/telechargement', [FicheController::class, 'download'])->name('fiche.download');
 
-    Route::resource('equipements', AppareilController::class)->names('appareils');
-    
+
+    Route::get('/equipements', [AppareilController::class, 'index'])->name('appareils.index');
+    Route::post('/equipements', [AppareilController::class, 'store'])->name('appareils.store');
+    Route::post('/equipements/edit/{id}', [AppareilController::class, 'update'])->name('appareils.update');
+    Route::delete('/equipements/{id}', [AppareilController::class, 'destroy'])->name('appareils.destroy');
+    Route::get('/equipements/{id}', [AppareilController::class, 'show'])->name('appareils.show');
+
     Route::prefix('admin')->name('admin.')->middleware('role:tout')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
         Route::post('/societes', [SocieteController::class, 'store'])->name('societes.store');

@@ -114,6 +114,14 @@ class AppareilController extends Controller
         ]);
 
         $this->activityLogService->log("Ajoute appareil: {$appareil->nom}", $societe->nom);
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Appareil ajouté avec succès',
+                'data' => [
+                    'id' => $appareil->id,
+                ],
+            ], 201);
+        }
 
         return back()->with('success', 'Appareil ajouté avec succès');
     }
@@ -137,9 +145,30 @@ class AppareilController extends Controller
             'periodicite' => 'nullable|integer',
             'date_reception' => 'nullable|date',
             'date_mise_service' => 'nullable|date',
+            'existing_photos' => 'nullable|array',
+            'existing_photos.*' => 'string',
+            'photos.*' => 'nullable|image|max:5120',
         ], [
             'nom.required' => 'Le nom de l’appareil est obligatoire.',
+            'photos.*.image' => 'Chaque fichier doit être une image (jpg, jpeg, png, etc.).',
+            'photos.*.max' => 'Chaque image ne peut dépasser 5 Mo.',
         ]);
+
+        $keptPhotos = $request->input('existing_photos', []);
+        if (!is_array($keptPhotos)) {
+            $keptPhotos = [];
+        }
+
+        $newPhotosPaths = [];
+        if ($request->hasFile('photos')) {
+            foreach ($request->file('photos') as $photo) {
+                if ($photo && $photo->isValid()) {
+                    $newPhotosPaths[] = $photo->store('appareils', 'public');
+                }
+            }
+        }
+
+        $finalPhotos = array_values(array_filter(array_merge($keptPhotos, $newPhotosPaths)));
 
         $appareil->update([
             'nom' => $request->nom,
@@ -158,12 +187,22 @@ class AppareilController extends Controller
             'periodicite' => $request->periodicite,
             'date_reception' => $request->date_reception,
             'date_mise_service' => $request->date_mise_service,
+            'photos' => !empty($finalPhotos) ? $finalPhotos : null,
         ]);
 
         $user = Auth::user();
         abort_if($user === null, 401);
 
         $this->activityLogService->log("Modifie appareil: {$appareil->nom}", $user->societe?->nom ?? '-');
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Appareil modifié avec succès',
+                'data' => [
+                    'id' => $appareil->id,
+                ],
+            ]);
+        }
 
         return back()->with('success', 'Appareil modifié avec succès');
     }

@@ -81,7 +81,6 @@
                                 </div>
                                 <div class="separator border-gray-200"></div>
                                 <div class="px-7 py-5" data-kt-user-table-filter="form">
-                                    <!--begin::Input group-->
                                     <div class="mb-10">
                                         <label class="form-label fs-6 fw-bold">Société:</label>
                                         <select class="form-select form-select-solid fw-bolder select2-hidden-accessible"

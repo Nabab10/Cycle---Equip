@@ -28,7 +28,25 @@
             <tbody id="appareilsTableBody" class="text-gray-600 fw-bold">
                 @forelse($appareils->where('status', 1) as $appareil)
                     <tr class="odd">
-                        <td>{{ $appareil->nom }}</td>
+                        <td class="d-flex align-items-center">
+                            @if(!empty($appareil->photos) && count($appareil->photos) > 0)
+                                <img 
+                                    src="{{ asset('storage/' . $appareil->photos[0]) }}" 
+                                    alt="photo"
+                                    class="rounded-circle me-2"
+                                    width="40" 
+                                    height="40"
+                                    style="object-fit: cover;"
+                                >
+                            @else
+                                <div class="rounded-circle bg-secondary me-2 d-flex align-items-center justify-content-center"
+                                     style="width:40px; height:40px; color:white;">
+                                    {{ strtoupper(substr($appareil->nom, 0, 1)) }}
+                                </div>
+                            @endif
+                        
+                            <span>{{ $appareil->nom }}</span>
+                        </td>
                         <td>{{ $appareil->nom }}</td>
                         <td>{{ $appareil->marque ?? '-' }}</td>
                         <td>{{ $appareil->type ?? '-' }}</td>
@@ -79,7 +97,7 @@
                                     </div>
 
                                     <div class="menu-item px-3">
-                                        <a href="#" data-bs-toggle="modal" data-bs-target="#kt_modal_edit_address"
+                                        <a href="#" data-bs-toggle="modal" data-bs-target="#kt_appareil_edit"
                                             data-id="{{ $appareil->id }}" data-nom="{{ $appareil->nom }}"
                                             data-marque="{{ $appareil->marque }}" data-type="{{ $appareil->type }}"
                                             data-fournisseur="{{ $appareil->fournisseur }}"
@@ -124,7 +142,9 @@
             </tbody>
         </table>
         <div class="mt-5">
-            {{ $appareils->links('components.pagination') }}
+            @if (is_object($appareils) && method_exists($appareils, 'links'))
+                {{ $appareils->links('components.pagination') }}
+            @endif
         </div>
     </div>
 </div>
@@ -142,12 +162,11 @@
     text-overflow: ellipsis;
 }
 
-/* Hauteur fixe des lignes pour garder le design */
 .table tr {
     height: 50px;
 }
 
-/* Scroll bar discrète */
+
 .custom-table-responsive::-webkit-scrollbar {
     height: 6px;
 }
@@ -155,8 +174,6 @@
     background: rgba(0,0,0,0.2);
     border-radius: 3px;
 }
-
-/* Sticky header si tu veux qu’il reste visible */
 .table thead th {
     position: sticky;
     top: 0;
@@ -164,7 +181,6 @@
     z-index: 10;
 }
 
-/* Pagination centrée */
 .mt-5 {
     display: flex;
     justify-content: center;
