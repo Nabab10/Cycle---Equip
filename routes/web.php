@@ -16,6 +16,7 @@ Route::get('/', [LoginController::class, 'login'])->name('login');
 Route::post('/', [LoginController::class, 'authenticate'])->name('login.post');
 
 
+
 Route::middleware('auth')->group(function () {
 
     Route::post('/deconnexion', [LoginController::class, 'logout'])->name('logout');
@@ -29,9 +30,9 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/equipements', [AppareilController::class, 'index'])->name('appareils.index');
     Route::post('/equipements', [AppareilController::class, 'store'])->name('appareils.store');
-    Route::post('/equipements/edit/{id}', [AppareilController::class, 'update'])->name('appareils.update');
-    Route::delete('/equipements/{id}', [AppareilController::class, 'destroy'])->name('appareils.destroy');
-    Route::get('/equipements/{id}', [AppareilController::class, 'show'])->name('appareils.show');
+    Route::post('/equipements/edit/{appareil}', [AppareilController::class, 'update'])->name('appareils.update');
+    Route::delete('/equipements/{appareil}', [AppareilController::class, 'destroy'])->name('appareils.destroy');
+    Route::get('/equipements/{appareil}', [AppareilController::class, 'show'])->name('appareils.show');
 
     Route::prefix('admin')->name('admin.')->middleware('role:tout')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');

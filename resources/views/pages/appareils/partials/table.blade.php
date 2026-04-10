@@ -44,8 +44,6 @@
                                     {{ strtoupper(substr($appareil->nom, 0, 1)) }}
                                 </div>
                             @endif
-                        
-                            <span>{{ $appareil->nom }}</span>
                         </td>
                         <td>{{ $appareil->nom }}</td>
                         <td>{{ $appareil->marque ?? '-' }}</td>

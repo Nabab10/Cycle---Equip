@@ -188,7 +188,7 @@
         $existingWrap.empty();
         $existingInputs.empty();
 
-        const showUrlTemplate = @json(route('appareils.show', ['id' => '__ID__']));
+        const showUrlTemplate = @json(route('appareils.show', ['appareil' => '__ID__']));
         const showUrl = showUrlTemplate.replace('__ID__', id);
         const storageBase = @json(asset('storage'));
 
@@ -250,7 +250,7 @@
 
         const id = $(this).data('id');
         const formData = new FormData(this);
-        const updateUrlTemplate = @json(route('appareils.update', ['id' => '__ID__']));
+        const updateUrlTemplate = @json(route('appareils.update', ['appareil' => '__ID__']));
         const updateUrl = updateUrlTemplate.replace('__ID__', id);
 
         $.ajax({
