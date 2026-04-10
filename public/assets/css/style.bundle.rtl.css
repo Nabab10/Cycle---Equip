@@ -2410,7 +2410,7 @@ progress {
 }
 @media (max-width: 991.98px) {
   .table-responsive-lg {
-    overflow-x: auto;
+     overflow: visible !important;
     -webkit-overflow-scrolling: touch;
   }
 }
