@@ -21,30 +21,34 @@ class UserController extends Controller
     {
         $users = User::whereHas('societe')
             ->with('societe')
-            ->get();
+            ->paginate(10);
         $societes = Societe::orderBy('nom')->get();
         return view('pages.admin.users.index', compact('users', 'societes'));
     }
     public function search(Request $request)
-    {
-        $query = User::with('societe')
-            ->whereHas('societe');
-        if ($request->search) {
-            $search = strtolower($request->search);
+{
+    $query = User::with('societe')
+        ->whereHas('societe');
 
-            $query->where(function ($q) use ($search) {
-                $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-                    ->orWhereRaw('LOWER(prenom) LIKE ?', ["%{$search}%"])
-                    ->orWhereRaw('LOWER(email) LIKE ?', ["%{$search}%"]);
-            });
-        }
+    if ($request->search) {
+        $search = strtolower($request->search);
 
-        if ($request->societe) {
-            $query->where('societe_id', $request->societe);
-        }
-        $users = $query->get();
-        return response()->json($users);
+        $query->where(function ($q) use ($search) {
+            $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+              ->orWhereRaw('LOWER(prenom) LIKE ?', ["%{$search}%"])
+              ->orWhereRaw('LOWER(email) LIKE ?', ["%{$search}%"]);
+        });
     }
+
+    if ($request->societe) {
+        $query->where('societe_id', $request->societe);
+    }
+
+    //  PAGINATION
+    $users = $query->paginate(10)->appends($request->all());
+
+    return response()->json($users);
+}
     private function generateStrongPassword($length = 12)
     {
         $lower = 'abcdefghijklmnopqrstuvwxyz';

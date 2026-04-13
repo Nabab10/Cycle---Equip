@@ -53,7 +53,7 @@
             </tbody>
           
         </table>
-        <div class="mt-5">
+        <div id="paginationContainer" class="mt-5">
             {{ $logs->links('components.pagination') }}
         </div>
     </div>

@@ -290,4 +290,219 @@
     });
 
 });
+
+//Recherche
+
+$(function () {
+
+    const usersSearchUrl = @json(route('admin.users.search'));
+    const $searchInput = $('#searchInput');
+    const $societeFilter = $('#societeFilter');
+    const $tableBody = $('#appareilsTableBody');
+    const $filterForm = $('#filterForm');
+    const $paginationContainer = $('.mt-5'); // IMPORTANT
+
+    let timer = null;
+    let currentPage = 1;
+
+    function showToast(message, type = 'success') {
+        Toastify({
+            text: message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: type === 'success' ? "#17a2b8" : "#dc3545",
+        }).showToast();
+    }
+
+    // TABLE
+    function renderTable(data) {
+        let html = '';
+
+        if (data.length > 0) {
+            data.forEach(user => {
+
+                let statusBadge = user.status == 1
+                    ? `<span class="badge badge-light-success">Actif</span>`
+                    : `<span class="badge badge-light-danger">Inactif</span>`;
+
+                let actions = `
+                    <div class="menu-item px-3">
+                        <a class="menu-link px-3"
+                           data-bs-toggle="modal"
+                           data-bs-target="#modalDeleteUser"
+                           data-id="${user.id}"
+                           data-nom="${user.nom}"
+                           data-status="${user.status}">
+                           ${user.status == 1
+                                ? `<i class="bi bi-person-x text-danger me-2"></i> Désactiver`
+                                : `<i class="bi bi-person-check text-success me-2"></i> Activer`
+                           }
+                        </a>
+                    </div>
+                `;
+
+                if (user.status == 1) {
+                    actions = `
+                        <div class="menu-item px-3">
+                            <a class="menu-link px-3"
+                               data-bs-toggle="modal"
+                               data-bs-target="#modalResetPassword"
+                               data-id="${user.id}"
+                               data-nom="${user.nom}">
+                               <i class="bi bi-key text-info me-2"></i>
+                               Réinitialiser
+                            </a>
+                        </div>
+
+                        <div class="menu-item px-3">
+                            <a class="menu-link px-3"
+                               data-bs-toggle="modal"
+                               data-bs-target="#modalEditUser"
+                               data-id="${user.id}"
+                               data-nom="${user.nom}"
+                               data-prenom="${user.prenom}"
+                               data-email="${user.email}"
+                               data-poste="${user.poste ?? ''}"
+                               data-societe-id="${user.societe_id ?? ''}">
+                               <i class="bi bi-pencil-square text-warning me-2"></i>
+                               Modifier
+                            </a>
+                        </div>
+                    ` + actions;
+                }
+
+                html += `
+                <tr>
+                    <td>${user.nom}</td>
+                    <td>${user.prenom}</td>
+                    <td>${user.email}</td>
+                    <td>${user.poste ?? '-'}</td>
+                    <td>${user.societe ? user.societe.nom : '-'}</td>
+                    <td>${statusBadge}</td>
+                    <td class="text-end">
+                        <a href="#" class="btn btn-light btn-active-light-primary btn-sm"
+                           data-kt-menu-trigger="click"
+                           data-kt-menu-placement="bottom-end">
+                            Actions
+                        </a>
+                        <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 fw-bold fs-7 w-150px py-4"
+                             data-kt-menu="true">
+                            ${actions}
+                        </div>
+                    </td>
+                </tr>`;
+            });
+        } else {
+            html = `
+            <tr>
+                <td colspan="7" class="text-center">
+                    Aucun utilisateur trouvé
+                </td>
+            </tr>`;
+        }
+
+        $tableBody.html(html);
+        KTMenu.createInstances();
+    }
+
+    // PAGINATION
+   function renderPagination(meta) {
+
+    //  PAS DE PAGINATION SI 1 SEULE PAGE
+    if (!meta.links || meta.last_page <= 1) {
+        $('#paginationContainer').html('');
+        return;
+    }
+
+    let html = `<ul class="pagination">`;
+
+    meta.links.forEach(link => {
+        let label = link.label;
+
+        if (label.includes('Previous')) label = '«';
+        if (label.includes('Next')) label = '»';
+
+        html += `
+            <li class="page-item ${link.active ? 'active' : ''} ${!link.url ? 'disabled' : ''}">
+                <a href="#" class="page-link"
+                   data-page="${link.url ? new URL(link.url).searchParams.get('page') : ''}">
+                    ${label}
+                </a>
+            </li>
+        `;
+    });
+
+    html += `</ul>`;
+
+    $('#paginationContainer').html(html);
+}
+
+    // Filtrage.....
+    function fetchUsers(page = 1) {
+        currentPage = page;
+
+        const search = $searchInput.val().trim();
+        const societe = $societeFilter.val();
+
+        $.ajax({
+            url: usersSearchUrl,
+            method: 'GET',
+            data: {
+                search: search,
+                societe: societe,
+                page: page
+            },
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            beforeSend: function () {
+                $tableBody.html(`
+                    <tr>
+                        <td colspan="7" class="text-center">
+                            Chargement...
+                        </td>
+                    </tr>
+                `);
+            }
+        })
+        .done(function (response) {
+            renderTable(response.data);
+            renderPagination(response);
+        })
+        .fail(function () {
+            showToast('Erreur lors du chargement', 'error');
+        });
+    }
+
+    // DEBOUNCE
+    function debounceFetch() {
+        clearTimeout(timer);
+        timer = setTimeout(() => fetchUsers(1), 400); // reset page
+    }
+
+    // EVENTS
+
+    $searchInput.on('keyup', debounceFetch);
+    $societeFilter.on('change', () => fetchUsers(1));
+
+    if ($filterForm.length) {
+        $filterForm.on('submit', function (e) {
+            e.preventDefault();
+            fetchUsers(1);
+        });
+    }
+
+    // CLICK PAGINATION (IMPORTANT)
+    $(document).on('click', '.page-link', function (e) {
+        e.preventDefault();
+
+        const page = $(this).data('page');
+        if (page) {
+            fetchUsers(page);
+        }
+    });
+
+});
 </script>

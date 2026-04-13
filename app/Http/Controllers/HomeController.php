@@ -16,7 +16,7 @@ public function index(Request $request)
     $user = Auth::user();
 
     if ($user->hasRole('tout')) {
-        $appareils = Appareil::with('societe')->latest()->get();
+        $appareils = Appareil::with('societe')->latest()->paginate(10);
     } else {
         $societe = $user->getSociete();
 
@@ -26,7 +26,7 @@ public function index(Request $request)
             $appareils = Appareil::with('societe')
                 ->where('societe_id', $societe->id)
                 ->latest()
-                ->get();
+                ->paginate(10);
         }
     }
 

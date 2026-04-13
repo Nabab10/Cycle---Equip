@@ -118,11 +118,16 @@
                                     </div>
 
                                     <div class="menu-item px-3">
-                                        <form action="{{ route('appareils.destroy', $appareil->id) }}" method="POST"
-                                            onsubmit="return confirm('Voulez-vous vraiment archiver cet appareil ?');">
+                                        <form action="{{ route('appareils.destroy', $appareil->id) }}" method="POST" class="archive-form">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="menu-link px-3 border-0 bg-transparent w-100 text-start">
+
+                                            <button type="button"
+                                                class="menu-link px-3 border-0 bg-transparent w-100 text-start btn-archive"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteModal"
+                                                data-action="{{ route('appareils.destroy', $appareil->id) }}">
+                                                
                                                 <i class="bi bi-archive me-2 text-danger"></i>
                                                 Archiver
                                             </button>
@@ -139,13 +144,13 @@
                 @endforelse
             </tbody>
         </table>
-        <div class="mt-5">
-            @if (is_object($appareils) && method_exists($appareils, 'links'))
-                {{ $appareils->links('components.pagination') }}
-            @endif
+        <div class="mt-5" id="paginationContainer">
+           {{ $appareils->links('components.pagination') }}
         </div>
     </div>
 </div>
+
+
 <style>
 
 .custom-table-responsive {
@@ -184,3 +189,4 @@
     justify-content: center;
 }
 </style>
+@include('pages.appareils.modal.delete')

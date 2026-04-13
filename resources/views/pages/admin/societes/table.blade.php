@@ -19,7 +19,7 @@
                 </tr>
                 <!--end::Table row-->
             </thead>
-            <tbody id="appareilsTableBody" class="text-gray-600 fw-bold">
+            <tbody id="societesTableBody" class="text-gray-600 fw-bold">
                 @forelse ($societes as $societe)
                     <tr class="odd">
                         <td class="d-flex align-items-center">
@@ -87,6 +87,9 @@
                 @endforelse
             </tbody>
         </table>
+        <div id="paginationContainer" class="mt-5">
+            {{ $societes->links('components.pagination') }}
+        </div>
     </div>
 
     @include('pages.admin.societes.modal.edit')

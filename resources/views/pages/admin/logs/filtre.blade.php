@@ -35,7 +35,7 @@
 
                         <select name="log" id="logFilter"
                             data-control="select2"
-                            data-placeholder="Choisir un type de log"
+                            
                             data-hide-search="false"
                             class="form-select form-select-solid fw-bold w-100">
 
@@ -57,7 +57,7 @@
                         </select>
                     </div>
 
-                    <!-- Actions -->
+                    {{-- <!-- Actions -->
                     <div class="d-flex justify-content-end">
                         <button type="reset"
                             class="btn btn-light btn-active-light-primary fw-bold me-2 px-6"
@@ -70,7 +70,7 @@
                             data-kt-menu-dismiss="true">
                             Appliquer
                         </button>
-                    </div>
+                    </div> --}}
                 </div>
             </form>
         </div>

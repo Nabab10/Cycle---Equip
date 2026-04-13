@@ -34,11 +34,16 @@ Route::middleware('auth')->group(function () {
     Route::delete('/equipements/{appareil}', [AppareilController::class, 'destroy'])->name('appareils.destroy');
     Route::get('/equipements/{appareil}', [AppareilController::class, 'show'])->name('appareils.show');
 
+    Route::get('/equipements/{id}/actions/recherche',[FicheController::class, 'searchAction'])->name('fiches.datapart.searchAction');
+
     Route::prefix('admin')->name('admin.')->middleware('role:tout')->group(function () {
         Route::get('/dashboard', [AdminController::class, 'index'])->name('dashboard');
         Route::post('/societes', [SocieteController::class, 'store'])->name('societes.store');
         Route::post('/societes/{id}', [SocieteController::class, 'update'])->name('societes.update');
         Route::get('/societes/{id}', [SocieteController::class, 'show'])->name('societes.show');
+        Route::get('/search', [SocieteController::class, 'search'])->name('search');
+
+        Route::get('/societes/{id}/utilisateurs/recherche', [SocieteController::class, 'searchDetails'])->name('societes.details.searchDetails');
 
         Route::get('/utilisateurs', [UserController::class, 'index'])->name('users.index');
         Route::get('/utilisateurs/recherche', [UserController::class, 'search'])->name('users.search');

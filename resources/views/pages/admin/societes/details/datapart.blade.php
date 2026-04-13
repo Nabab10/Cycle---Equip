@@ -17,7 +17,7 @@
             </div>
             <div class="d-flex align-items-center position-relative my-1">
                 <i class="ki-outline ki-magnifier fs-3 position-absolute ms-3"></i> <input type="text"
-                    id="kt_filter_search" class="form-control form-control-solid form-select-sm w-150px ps-9"
+                    id="searchDetails" class="form-control form-control-solid form-select-sm w-150px ps-9"
                     placeholder="Recherche ...">
             </div>
         </div>
@@ -27,7 +27,7 @@
         <div class="table-responsive">
             <div id="kt_profile_overview_table_wrapper" class="dt-container dt-bootstrap5 dt-empty-footer">
                 <div id="" class="table-responsive">
-                    <table id="kt_profile_overview_table"
+                    <table id="societeUsersTable"
                         class="table table-row-bordered table-row-dashed gy-4 align-middle fw-bold dataTable"
                         style="width: 100%;">
                         <colgroup>
@@ -46,7 +46,7 @@
                                 <th class="min-w-90px">Statut</th>
                             </tr>
                         </thead>
-                        <tbody class="fs-6">
+                        <tbody id="societeUsersTableBody" class="fs-6">
                             @forelse ($societe->users as $user)
                                 <tr>
                                     <td>
@@ -84,7 +84,7 @@
                             @endforelse
                         </tbody>
                     </table>
-                    <div class="mt-5">
+                    <div id="societePagination" class="mt-5">
                         {{ $users->links('components.pagination') }}
                     </div>
                 </div>

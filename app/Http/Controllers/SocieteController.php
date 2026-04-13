@@ -129,4 +129,71 @@ class SocieteController extends Controller
         $users = $societe->users()->paginate(10);
         return view('pages.admin.societes.details.show', compact('societe', 'users'));
     }
+
+    public function search(Request $request)
+{
+    $query = Societe::query();
+
+    if ($request->search) {
+        $query->when($request->search, function ($q) use ($request) {
+    $search = strtolower($request->search);
+
+    $q->where(function ($sub) use ($search) {
+        $sub->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+            ->orWhereRaw('LOWER(adresse) LIKE ?', ["%{$search}%"])
+            ->orWhereRaw('LOWER(telephone) LIKE ?', ["%{$search}%"]);
+    });
+});
+    }
+
+    $societes = $query->paginate(10);
+
+    return response()->json($societes);
+}
+
+public function searchDetails(Request $request, $id)
+{
+    $societe = Societe::findOrFail($id);
+
+    $query = $societe->users()->with('societe');
+
+    //  SEARCH
+    if ($request->filled('search')) {
+        $search = $request->search;
+
+        $query->where(function ($q) use ($search) {
+            $q->where('nom', 'like', "%{$search}%")
+              ->orWhere('prenom', 'like', "%{$search}%")
+              ->orWhere('email', 'like', "%{$search}%")
+              ->orWhere('poste', 'like', "%{$search}%");
+        });
+    }
+
+    // 🟢 /  STATUS FILTER
+    if ($request->filled('status') && $request->status !== 'All') {
+
+        if ($request->status == 'thisyear') {
+            $query->where('status', 1);
+        }
+
+        if ($request->status == 'thismonth') {
+            $query->where('status', 0);
+        }
+    }
+
+    //  PAGINATION
+    $users = $query->orderBy('created_at', 'desc')
+                   ->paginate(10)
+                   ->withQueryString();
+
+    // RESPONSE JSON POUR TON JS
+    return response()->json([
+        'data' => $users->items(),
+        'links' => $users->toArray()['links'],
+        'current_page' => $users->currentPage(),
+        'last_page' => $users->lastPage(),
+        'total' => $users->total(),
+    ]);
+}
+    
 }

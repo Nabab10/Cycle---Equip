@@ -75,12 +75,12 @@
 
                                     </select>
                                 </div>
-                                <div class="d-flex justify-content-end">
+                                {{-- <div class="d-flex justify-content-end">
                                     <button type="reset" class="btn btn-light btn-active-light-primary fw-bold me-2 px-6"
                                         data-kt-menu-dismiss="true" data-kt-user-table-filter="reset">Annuler</button>
                                     <button type="submit" class="btn btn-primary fw-bold px-6" data-kt-menu-dismiss="true"
                                         data-kt-user-table-filter="filter">Appliquer</button>
-                                </div>
+                                </div> --}}
                                 <!--end::Actions-->
                             </div>
 
@@ -109,146 +109,6 @@
     @include('pages.admin.users.modals.delete_user')
     @include('pages.admin.users.modals.reset_mot_passe')
 @endsection
-
-{{-- <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const usersSearchUrl = @json(route('admin.users.search'));
-        const searchInput = document.getElementById('searchInput');
-        const societeFilter = document.getElementById('societeFilter');
-        const tableBody = document.getElementById('appareilsTableBody');
-        let timer;
-        function renderTable(data) {
-            let html = '';
-
-            if (data.length > 0) {
-                data.forEach(user => {
-                    html += `
-            <tr>
-                <td>${user.nom}</td>
-                <td>${user.prenom}</td>
-                <td>${user.email}</td>
-                <td>${user.poste ?? '-'}</td>
-                <td>${user.societe ? user.societe.nom : '-'}</td>
-                <td class="text-end">
-
-                    <a href="#" 
-                       class="btn btn-light btn-active-light-primary btn-sm"
-                       data-kt-menu-trigger="click"
-                       data-kt-menu-placement="bottom-end">
-                        Actions
-                    </a>
-
-                    <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-150px py-4"
-                         data-kt-menu="true">
-
-                        <div class="menu-item px-3">
-                            <a class="menu-link px-3"
-                               data-bs-toggle="modal"
-                               data-bs-target="#modalResetPassword"
-                               data-id="${user.id}"
-                               data-nom="${user.nom}">
-                               Réinitialiser
-                            </a>
-                        </div>
-
-                        <div class="menu-item px-3">
-                            <a class="menu-link px-3"
-                               data-bs-toggle="modal"
-                               data-bs-target="#modalEditUser"
-                               data-id="${user.id}"
-                               data-nom="${user.nom}"
-                               data-prenom="${user.prenom}"
-                               data-email="${user.email}"
-                               data-poste="${user.poste}">
-                               Modifier
-                            </a>
-                        </div>
-
-                        <div class="menu-item px-3">
-                            <a class="menu-link px-3"
-                               data-bs-toggle="modal"
-                               data-bs-target="#modalDeleteUser"
-                               data-id="${user.id}"
-                               data-nom="${user.nom}">
-                               Supprimer
-                            </a>
-                        </div>
-
-                    </div>
-
-                </td>
-            </tr>`;
-                });
-            } else {
-                html = `
-        <tr>
-            <td colspan="6" class="text-center">
-                Aucun utilisateur trouvé
-            </td>
-        </tr>`;
-            }
-
-            tableBody.innerHTML = html;
-
-            // 🔥 IMPORTANT : réinitialiser les menus KT
-            KTMenu.createInstances();
-        }
-
-        function fetchUsers() {
-            const search = searchInput.value.trim();
-            const societe = societeFilter.value;
-
-            console.log("SOC:", societe);
-
-            let url = `${usersSearchUrl}?`;
-
-            if (search !== '') {
-                url += `search=${encodeURIComponent(search)}&`;
-            }
-
-            if (societe !== '') {
-                url += `societe=${societe}`;
-            }
-
-            console.log(url);
-
-            fetch(url, {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-                .then(res => res.json())
-                .then(data => renderTable(data))
-                .catch(err => console.error(err));
-        }
-
-        // 🔍 Recherche dynamique
-        searchInput.addEventListener('keyup', function () {
-            clearTimeout(timer);
-            timer = setTimeout(fetchUsers, 300);
-        });
-
-        // 🎯 Filtre société
-        societeFilter.addEventListener('change', fetchUsers);
-
-        const filterForm = document.getElementById('filterForm');
-
-        if (filterForm) {
-            filterForm.addEventListener('submit', function (e) {
-                e.preventDefault();
-                fetchUsers();
-            });
-        }
-
-    });
-
-    const filterContainer = document.querySelector('[data-kt-user-table-filter="form"]');
-    const parentForm = filterContainer ? filterContainer.closest('form') : null;
-    if (parentForm) {
-        parentForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            fetchUsers();
-        });
-    }
-</script> --}}
 
 @section('scripts')
 @include('pages.admin.users.scripts')

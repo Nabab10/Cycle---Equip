@@ -20,7 +20,7 @@
             </div>
             <div class="d-flex align-items-center position-relative my-1">
                 <i class="ki-outline ki-magnifier fs-3 position-absolute ms-3"></i> <input type="text"
-                    id="kt_filter_search" class="form-control form-control-solid form-select-sm w-150px ps-9"
+                    id="searchAction" class="form-control form-control-solid form-select-sm w-150px ps-9"
                     placeholder="Recherche ...">
             </div>
         </div>
@@ -75,7 +75,7 @@
                             @endforelse
                         </tbody>
                     </table>
-                    <div class="mt-5">
+                    <div id="actionsPagination" class="mt-5">
                         {{ $actions->links('components.pagination') }}
                     </div>
                 </div>
@@ -83,3 +83,4 @@
         </div>
     </div>
 </div>
+@include('pages.fiches.datapart.scripts')

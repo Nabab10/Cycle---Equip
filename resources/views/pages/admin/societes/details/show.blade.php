@@ -68,4 +68,5 @@
         </div>
     </div>
     @include('pages.admin.societes.details.datapart')
+    @include('pages.admin.societes.details.scripts')
 @endsection

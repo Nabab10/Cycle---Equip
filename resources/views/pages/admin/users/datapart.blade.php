@@ -101,4 +101,7 @@
                 @endforelse
             </tbody>
         </table>
+        <div id="paginationContainer" class="mt-5">
+                {{ $users->links('components.pagination') }}
+        </div>
     </div>
