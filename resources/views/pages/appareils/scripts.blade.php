@@ -383,16 +383,13 @@
     });
  
 //Archiver
-
 $(function () {
-
     const $form = $('#deleteForm');
     const $submitBtn = $form.find('button[type="submit"]');
     let actionUrl = null;
 
     // OPEN MODAL
     $(document).on('click', '.btn-archive', function () {
-
         actionUrl = $(this).data('action');
         $form.attr('action', actionUrl);
 
