@@ -84,7 +84,6 @@
                                         Voir la fiche technique
                                     </a>
                                 </div>
-
                                 @if(!auth()->user()->hasRole('tout'))
                                     <div class="menu-item px-3">
                                         <a data-bs-toggle="modal" data-bs-target="#action_modal"
@@ -93,7 +92,6 @@
                                             Ajouter une action
                                         </a>
                                     </div>
-
                                     <div class="menu-item px-3">
                                         <a href="#" data-bs-toggle="modal" data-bs-target="#kt_appareil_edit"
                                             data-id="{{ $appareil->id }}" data-nom="{{ $appareil->nom }}"
