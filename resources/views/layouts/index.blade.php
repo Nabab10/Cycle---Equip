@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 @include('components.head')
+@php
+    $logo = auth()->user()->societe->logo ?? null;
+@endphp
 
 <body id="kt_body"
     class="header-fixed header-tablet-and-mobile-fixed toolbar-enabled toolbar-fixed aside-enabled aside-fixed"
@@ -11,32 +14,24 @@
                 data-kt-drawer-name="aside" data-kt-drawer-activate="{default: true, lg: false}"
                 data-kt-drawer-overlay="true" data-kt-drawer-width="{default:'200px', '300px': '250px'}"
                 data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_aside_mobile_toggle">
-
                 <!--begin::Brand-->
                 <div class="aside-logo flex-column-auto" id="kt_aside_logo">
                     <a href="{{ route('home') }}">
-                        <img alt="Logo" src="{{ asset('assets/logo_dark.png') }}" class="h-35px logo" />
+                        @if($logo)
+                            <img alt="Logo" src="{{ asset('storage/' . $logo) }}" class="h-35px logo" />
+                        @endif
                     </a>
-
                     <div id="kt_aside_toggle" class="btn btn-icon w-auto px-0 btn-active-color-primary aside-toggle"
                         data-kt-toggle="true" data-kt-toggle-state="active" data-kt-toggle-target="body"
                         data-kt-toggle-name="aside-minimize">
-
                         <span class="svg-icon svg-icon-1 rotate-180">
-                            <!-- SVG -->
                         </span>
                     </div>
                 </div>
-                <!--end::Brand-->
-
-                <!--begin::Aside menu-->
                 <div class="aside-menu flex-column-fluid">
                     <div class="hover-scroll-overlay-y my-5 my-lg-5" id="kt_aside_menu_wrapper" data-kt-scroll="true">
-
                         <div class="menu menu-column menu-title-gray-800 menu-state-title-primary" id="kt_aside_menu"
                             data-kt-menu="true">
-
-                            <!-- SECTION -->
                             <div class="menu-item">
                                 <div class="menu-content pb-2">
                                     <span class="menu-section text-muted text-uppercase fs-8 ls-1">
@@ -44,7 +39,6 @@
                                     </span>
                                 </div>
                             </div>
-
                             <div data-kt-menu-trigger="click" class="menu-item menu-accordion hover show">
                                 <span class="menu-link">
                                     <span class="menu-icon">
@@ -78,13 +72,10 @@
 
                                 </div>
                             </div>
-
-
                             @hasrole('tout')
                             <div data-kt-menu-trigger="click" class="menu-item menu-accordion hover show">
                                 <span class="menu-link">
                                     <span class="menu-icon">
-                                        <!--begin::Svg Icon | path: icons/duotune/general/gen022.svg-->
                                         <span class="svg-icon svg-icon-2">
                                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
                                                 viewBox="0 0 24 24" fill="none">
@@ -102,7 +93,6 @@
                                                     fill="black"></path>
                                             </svg>
                                         </span>
-                                        <!--end::Svg Icon-->
                                     </span>
                                     <span class="menu-title">Administration</span>
                                     <span class="menu-arrow"></span>
@@ -203,14 +193,14 @@
     </div>
     <script>
         window.showToast = function (message, type = 'success') {
-    Toastify({
-        text: message,
-        duration: 3000,
-        gravity: "top",
-        position: "right",
-        backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
-    }).showToast();
-};
+            Toastify({
+                text: message,
+                duration: 3000,
+                gravity: "top",
+                position: "right",
+                backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
+            }).showToast();
+        };
     </script>
     <script src="{{ asset('assets/plugins/global/plugins.bundle.js') }}"></script>
     <script src="{{ asset('assets/js/scripts.bundle.js') }}"></script>

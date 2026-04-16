@@ -9,14 +9,11 @@
                 <button type="button" class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal"
                         aria-label="Fermer">✕</button>
             </div>
-
             <form id="action_modal_form" class="form" method="POST" action="{{ route('actions.store') }}">
                 @csrf
                 <input type="hidden" name="appareil_id" id="appareil_id" value="{{ old('appareil_id') }}">
-
                 <div class="modal-body py-10 px-lg-17">
                     <div class="scroll-y me-n7 pe-7" id="action_modal_scroll" data-kt-scroll="true">
-
                         <!-- Notice -->
                         <div class="notice d-flex bg-light-warning rounded border-warning border border-dashed mb-10 p-6">
                             <div class="fw-bold">
@@ -25,7 +22,6 @@
                             </div>
                         </div>
                         <div class="row gx-5">
-
                             <div class="col-md-6 mb-5 fv-row">
                                 <label class="required fs-5 fw-bold mb-2">Action réalisée</label>
                                 <select name="categorie" id="categorie" data-control="select2"
@@ -66,7 +62,8 @@
                             </div>
 
                             <div class="col-md-6 mb-5 fv-row">
-                                <label class="fs-5 fw-bold mb-2">Résultat / Constat</label>
+                                <label class="fs-5 fw-bold mb-2">Résultat / Constat </label>
+                                <span class="badge badge-light">(max 255 caractère)</span>
                                 <input type="text" name="resultat" value="{{ old('resultat') }}"
                                        class="form-control form-control-solid @error('resultat') is-invalid @enderror">
                                 @error('resultat')
@@ -76,6 +73,7 @@
 
                             <div class="col-md-6 mb-5 fv-row">
                                 <label class="fs-5 fw-bold mb-2">Décision / Statut</label>
+                                <span class="badge badge-light">(max 255 caractère)</span>
                                 <input type="text" name="decision" value="{{ old('decision') }}"
                                        class="form-control form-control-solid @error('decision') is-invalid @enderror">
                                 @error('decision')

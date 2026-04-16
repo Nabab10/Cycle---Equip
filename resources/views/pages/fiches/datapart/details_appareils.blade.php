@@ -9,8 +9,8 @@
         <div class="card card-flush h-lg-100">
             <div class="card-header mt-6">
                 <div class="card-title flex-column">
-                    <h3 class="fw-bold mb-1">Informations generales</h3>
-                    <div class="fs-6 fw-semibold text-gray-500">Details de l'appareil</div>
+                    <h3 class="fw-bold mb-1">Informations générales</h3>
+                    <div class="fs-6 fw-semibold text-gray-500">Détails de l'appareil</div>
                 </div>
                 <div class="card-toolbar">
                     <button type="button" id="downloadFicheBtn" class="btn btn-danger btn-sm">
@@ -37,23 +37,23 @@
                     </div>
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
-                    <div class="text-gray-500">Marque / Modele</div>
+                    <div class="text-gray-500">Marque / Modèle</div>
                     <div class="ms-auto text-gray-700">{{ $appareil->marque ?? '-' }}</div>
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
-                    <div class="text-gray-500">Type d'equipement</div>
+                    <div class="text-gray-500">Type d'équipement</div>
                     <div class="ms-auto text-gray-700">{{ $appareil->type ?? '-' }}</div>
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
-                    <div class="text-gray-500">Numero de serie</div>
+                    <div class="text-gray-500">Numero de série</div>
                     <div class="ms-auto text-gray-700">{{ $appareil->numero_serie ?? '-' }}</div>
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
-                    <div class="text-gray-500">Code equipement</div>
+                    <div class="text-gray-500">Code équipement</div>
                     <div class="ms-auto text-gray-700">{{ $appareil->code_equipement ?? '-' }}</div>
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
-                    <div class="text-gray-500">Designation</div>
+                    <div class="text-gray-500">Désignation</div>
                     <div class="ms-auto text-gray-700">{{ $appareil->designation ?? '-' }}</div>
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
@@ -77,7 +77,7 @@
                     <div class="ms-auto text-gray-700">{{ $appareil->laboratoire ?? '-' }}</div>
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
-                    <div class="text-gray-500">N degre certificat</div>
+                    <div class="text-gray-500">N certificat</div>
                     <div class="ms-auto text-gray-700">{{ $appareil->certificat_numero ?? '-' }}</div>
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
@@ -85,11 +85,11 @@
                     <div class="ms-auto text-gray-700">{{ $formatDate($appareil->date_certificat) }}</div>
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
-                    <div class="text-gray-500">Periodicite (mois)</div>
+                    <div class="text-gray-500">Périodicite (mois)</div>
                     <div class="ms-auto text-gray-700">{{ $appareil->periodicite ?? '-' }}</div>
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center mb-3">
-                    <div class="text-gray-500">Date reception</div>
+                    <div class="text-gray-500">Date réception</div>
                     <div class="ms-auto text-gray-700">{{ $formatDate($appareil->date_reception) }}</div>
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center">
@@ -105,7 +105,7 @@
             <div class="card-header mt-6">
                 <div class="card-title flex-column">
                     <h3 class="fw-bold mb-1">Entreprise et photos</h3>
-                    <div class="fs-6 fw-semibold text-gray-500">Structure rattachee a l'appareil</div>
+                    <div class="fs-6 fw-semibold text-gray-500">Structure rattachée à l'appareil</div>
                 </div>
             </div>
 
@@ -136,7 +136,7 @@
                             <button class="carousel-control-prev" type="button" data-bs-target="#appareilCarousel"
                                 data-bs-slide="prev">
                                 <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                                <span class="visually-hidden">Precedent</span>
+                                <span class="visually-hidden">Précedent</span>
                             </button>
                             <button class="carousel-control-next" type="button" data-bs-target="#appareilCarousel"
                                 data-bs-slide="next">

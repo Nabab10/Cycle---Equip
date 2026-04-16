@@ -32,7 +32,10 @@ class SocieteController extends Controller
                 'adresse.max' => 'L’adresse ne doit pas dépasser 255 caractères.',
                 'telephone.required' => 'Le numéro de téléphone est obligatoire.',
                 'telephone.max' => 'Le téléphone ne doit pas dépasser 20 caractères.',
-                'logo.max' => "La taille du logo n'est pas correcte",
+                'logo.image' => "Le fichier doit être une image.",
+                'logo.mimes' => "Le logo doit être au format jpeg, png, jpg ou svg.",
+                'logo.max' => "La taille du logo ne doit pas dépasser 2 Mo.",
+
             ]);
 
             $logoPath = null;

@@ -90,8 +90,8 @@ class UserController extends Controller
                 'email.required' => 'L’adresse e-mail est obligatoire.',
                 'email.email' => 'L’adresse e-mail doit être valide.',
                 'email.unique' => 'Cet e-mail est déjà utilisé.',
-                'societe_id.required' => 'La société est obligatoire.',
-                'societe_id.exists' => 'La société sélectionnée est invalide.',
+                'societe_id.required' => 'La structure est obligatoire.',
+                'societe_id.exists' => 'La structure sélectionnée est invalide.',
             ]);
 
             $password = $this->generateStrongPassword(12);

@@ -6,6 +6,8 @@
                 <tr class="text-start text-muted fw-bolder fs-7 text-uppercase gs-0">
                     <th class="min-w-125px">Image</th>
                     <th class="min-w-125px">Nom</th>
+                    <th class="min-w-125px">Entrepot</th>
+                    <th class="min-w-125px">Provenance</th>
                     <th class="min-w-125px">Marque</th>
                     <th class="min-w-125px">Type</th>
                     <th class="min-w-125px">Serie</th>
@@ -45,6 +47,9 @@
                                 </div>
                             @endif
                         </td>
+                        <td>{{ $appareil->nom }}</td>
+                        <td>{{ $appareil->entrepot ?? '-' }}</td>
+                        <td>{{ $appareil->provenance ?? '-' }}</td>
                         <td>{{ $appareil->nom }}</td>
                         <td>{{ $appareil->marque ?? '-' }}</td>
                         <td>{{ $appareil->type ?? '-' }}</td>

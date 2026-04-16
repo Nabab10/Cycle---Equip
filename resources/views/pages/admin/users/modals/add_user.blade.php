@@ -54,9 +54,9 @@
                             <label class="fw-bold mb-2 required">Structure</label>
                             <select name="societe_id"
                                 class="form-select form-select-solid fw-bolder @error('societe_id') is-invalid @enderror"
-                                data-kt-select2="true" data-placeholder="Sélectionnez une société"
+                                data-kt-select2="true" data-placeholder="Sélectionnez une structure"
                                 data-allow-clear="true" data-hide-search="false">
-                                <option value="">Sélectionnez une société</option>
+                                <option value="">Sélectionnez une structure</option>
                                 @foreach($societes as $societe)
                                     <option value="{{ $societe->id }}" {{ (string) old('societe_id') === (string) $societe->id ? 'selected' : '' }}>
                                         {{ $societe->nom }}

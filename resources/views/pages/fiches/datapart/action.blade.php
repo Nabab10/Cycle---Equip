@@ -19,9 +19,8 @@
                 </select>
             </div>
             <div class="d-flex align-items-center position-relative my-1">
-                <i class="ki-outline ki-magnifier fs-3 position-absolute ms-3"></i> <input type="text"
-                    id="searchAction" class="form-control form-control-solid form-select-sm w-150px ps-9"
-                    placeholder="Recherche ...">
+                <i class="ki-outline ki-magnifier fs-3 position-absolute ms-3"></i> <input type="text" id="searchAction"
+                    class="form-control form-control-solid form-select-sm w-150px ps-9" placeholder="Recherche ...">
             </div>
         </div>
     </div>
@@ -51,24 +50,27 @@
                         <tbody class="fs-6">
                             @forelse($actions as $action)
                                 <tr>
-                                    <td>
+                                    <td style="width: 15%;">
                                         {{ \Carbon\Carbon::parse($action->date_action)->translatedFormat('d M Y') }}
                                     </td>
-                                    <td>
+
+                                    <td style="width: 20%;">
                                         {{ \Carbon\Carbon::parse($action->created_at)->translatedFormat('d M Y H:i') }}
                                     </td>
-                                    <td>
+
+                                    <td style="width: 15%;">
                                         <span class="badge badge-light-primary fw-bold px-4 py-3">
                                             {{ $action->categorie }}
                                         </span>
                                     </td>
-                                    <td>
+
+                                    <td style="width: 50%;">
                                         {{ $action->description ?? 'Aucune description' }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center">
+                                    <td colspan="4" class="text-center">
                                         Aucune action enregistrée
                                     </td>
                                 </tr>

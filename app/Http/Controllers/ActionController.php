@@ -11,64 +11,78 @@ use Illuminate\Support\Facades\Log;
 
 class ActionController extends Controller
 {
-    public function __construct(private ActivityLogService $activityLogService)
-    {
-    }
+    public function __construct(private ActivityLogService $activityLogService) {}
 
     public function store(Request $request)
-{
-    $validated = $request->validate([
-        'appareil_id' => 'required|exists:appareils,id',
-        'categorie' => 'required|string',
-        'autre' => 'required_if:categorie,autre|nullable|string',
-        'date_action' => 'required|date',
-        'intervenant' => 'nullable|string',
-        'resultat' => 'nullable|string',
-        'decision' => 'nullable|string',
-        'piece' => 'nullable|string',
-        'description' => 'nullable|string',
-    ], [
-        'categorie.required' => 'Veuillez sélectionner une action.',
-        'autre.required_if' => 'Veuillez préciser l’action.',
-        'date_action.required' => 'Veuillez préciser la date de l’action.',
-    ]);
+    {
+        $validated = $request->validate([
+            'appareil_id' => 'required|exists:appareils,id',
+            'categorie' => 'required|string',
+            'autre' => 'required_if:categorie,autre|nullable|string',
+            'date_action' => 'required|date',
+            'intervenant' => 'nullable|string',
+            'resultat' => 'nullable|string|max:255',
+            'decision' => 'nullable|string|max:255',
+            'piece' => 'nullable|string',
+            'description' => 'nullable|string',
+        ], [
+          
+            'appareil_id.required' => "L'appareil est obligatoire.",
+            'appareil_id.exists' => "L'appareil sélectionné est invalide.",
+            'categorie.required' => 'Veuillez sélectionner une action.',
+            'categorie.string' => 'La catégorie doit être une chaîne de caractères.',
+            'autre.required_if' => 'Veuillez préciser l’action.',
+            'autre.string' => 'Le champ autre doit être une chaîne de caractères.',
+       
+            'date_action.required' => 'Veuillez préciser la date de l’action.',
+            'date_action.date' => 'La date de l’action est invalide.',
 
-    try {
-        $categorie = $validated['categorie'] === 'autre'
-            ? ($validated['autre'] ?? null)
-            : $validated['categorie'];
+            'intervenant.string' => "Le nom de l'intervenant doit être un texte.",
+            'resultat.max' => 'Le contenu ne doit pas dépasser 255 caractères.',
 
-        $appareil = Appareil::with('societe')->findOrFail($validated['appareil_id']);
+            'decision.string' => 'La décision doit être un texte.',
+            'decision.max' => 'Le contenu de la décision ne doit pas dépasser 255 caractères.',
 
-        Action::create([
-            'appareil_id' => $validated['appareil_id'],
-            'categorie' => $categorie,
-            'intervenant' => $validated['intervenant'] ?? null,
-            'resultat' => $validated['resultat'] ?? null,
-            'decision' => $validated['decision'] ?? null,
-            'piece' => $validated['piece'] ?? null,
-            'description' => $validated['description'] ?? null,
-            'date_action' => $validated['date_action'],
+            'piece.string' => 'La pièce doit être un texte.',
+
+            'description.string' => 'La description doit être un texte.',
         ]);
 
-        $this->activityLogService->log(
-            "Ajout action ({$categorie}) sur appareil: {$appareil->nom}",
-            $appareil->societe?->nom ?? '-'
-        );
+        try {
+            $categorie = $validated['categorie'] === 'autre'
+                ? ($validated['autre'] ?? null)
+                : $validated['categorie'];
 
-        return response()->json([
-            'message' => 'Action enregistrée avec succès'
-        ]);
+            $appareil = Appareil::with('societe')->findOrFail($validated['appareil_id']);
 
-    } catch (Exception $e) {
-        Log::error('Erreur ajout action', [
-            'message' => $e->getMessage(),
-            'trace' => $e->getTraceAsString(),
-        ]);
+            Action::create([
+                'appareil_id' => $validated['appareil_id'],
+                'categorie' => $categorie,
+                'intervenant' => $validated['intervenant'] ?? null,
+                'resultat' => $validated['resultat'] ?? null,
+                'decision' => $validated['decision'] ?? null,
+                'piece' => $validated['piece'] ?? null,
+                'description' => $validated['description'] ?? null,
+                'date_action' => $validated['date_action'],
+            ]);
 
-        return response()->json([
-            'message' => 'Une erreur serveur est survenue'
-        ], 500);
+            $this->activityLogService->log(
+                "Ajout action ({$categorie}) sur appareil: {$appareil->nom}",
+                $appareil->societe?->nom ?? '-'
+            );
+
+            return response()->json([
+                'message' => 'Action enregistrée avec succès'
+            ]);
+        } catch (Exception $e) {
+            Log::error('Erreur ajout action', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response()->json([
+                'message' => 'Une erreur serveur est survenue'
+            ], 500);
+        }
     }
-}
 }

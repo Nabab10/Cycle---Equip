@@ -36,7 +36,7 @@
 
                         <div class="mb-5 fv-row position-relative">
                             <label class="fs-5 fw-bold mb-2">Logo</label>
-                            <input type="file" name="logo" accept="image/*"
+                            <input type="file" name="logo"    accept=".jpg,.jpeg,.png,.svg"
                                 class="form-control form-control-solid @error('logo', 'societeErrors') is-invalid @enderror">
                             <span class="text-muted fs-8 mt-1 d-block">
                                 Formats acceptés : JPG, JPEG, PNG, SVG - Taille max : 2 Mo

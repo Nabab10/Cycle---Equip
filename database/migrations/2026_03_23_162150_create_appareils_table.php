@@ -16,6 +16,8 @@ return new class extends Migration
             $table->foreignUuid('societe_id')->constrained()->cascadeOnDelete();
             $table->string('nom');
             $table->string('marque')->nullable();
+            $table->string('provenance')->nullable();
+            $table->string('entrepot')->nullable();
             $table->string('type')->nullable();
             $table->string('numero_serie')->nullable();
             $table->string('code_equipement')->nullable();
