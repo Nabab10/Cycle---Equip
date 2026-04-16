@@ -9,6 +9,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\AppareilsExport;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Societe;
+use Illuminate\Validation\Rule;
 
 class AppareilController extends Controller
 {
@@ -46,9 +47,24 @@ public function index(Request $request)
 
    public function store(Request $request)
 {
+
+$user = Auth::user();
+    $societe = $user->getSociete();
+
+    if (!$societe) {
+        return back()->withErrors(['Aucune société associée'], 'appareilErrors');
+    }
     // ✅ VALIDATION
     $request->validate([
-        'nom' => 'required|string|max:255',
+        'nom' => [
+        'required',
+        'string',
+        'max:255',
+        Rule::unique('appareils', 'nom')
+            ->where(function ($query) use ($societe) {
+                return $query->where('societe_id', $societe->id);
+            }),
+    ],
         'marque' => 'nullable|string|max:255',
         'type' => 'nullable|string|max:255',
         'fournisseur' => 'nullable|string|max:255',
@@ -67,6 +83,7 @@ public function index(Request $request)
         'photos.*' => 'nullable|image|max:5120',
     ], [
         'nom.required' => 'Le nom de l’appareil est obligatoire.',
+        'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
         'marque.string' => 'La marque doit être une chaîne de caractères.',
         'type.string' => 'Le type doit être une chaîne de caractères.',
         'numero_serie.string' => 'Le numéro de série doit être une chaîne.',
@@ -129,7 +146,14 @@ public function index(Request $request)
 public function update(Request $request, Appareil $appareil)
 {
     $request->validate([
-        'nom' => 'required|string|max:255',
+        'nom' => [
+        'required',
+        'string',
+        'max:255',
+        Rule::unique('appareils', 'nom')
+            ->where(fn ($query) => $query->where('societe_id', $appareil->societe_id))
+            ->ignore($appareil->id),
+    ],
         'marque' => 'nullable|string|max:255',
         'type' => 'nullable|string|max:255',
         'fournisseur' => 'nullable|string|max:255',
@@ -147,6 +171,7 @@ public function update(Request $request, Appareil $appareil)
         'date_mise_service' => 'nullable|date',
     ], [
         'nom.required' => 'Le nom de l’appareil est obligatoire.',
+        'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
     ]);
 
     $appareil->update([

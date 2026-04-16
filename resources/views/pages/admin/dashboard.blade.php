@@ -6,9 +6,9 @@
 
 @section('toolbar')
 	<h1 class="d-flex align-items-center text-dark fw-bolder fs-3 my-1">
-		Adminisatration
+		Administration
 		<span class="h-20px border-gray-200 border-start ms-3 mx-2"></span>
-		<small class="text-muted fs-7 fw-bold my-1 ms-1">Liste des sociétés</small>
+		<small class="text-muted fs-7 fw-bold my-1 ms-1">Liste des structures</small>
 	</h1>
 @endsection
 
@@ -44,7 +44,7 @@
 								<rect x="4.36396" y="11.364" width="16" height="2" rx="1" fill="black"></rect>
 							</svg>
 						</span>
-						Ajouter une société</button>
+						Ajouter une structure</button>
 				</div>
 			</div>
 		</div>

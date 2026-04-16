@@ -6,7 +6,7 @@
 
 @section('toolbar')
     <h1 class="d-flex align-items-center text-dark fw-bolder fs-3 my-1">
-        Adminisatration
+        Administration
         <span class="h-20px border-gray-200 border-start ms-3 mx-2"></span>
         <small class="text-muted fs-7 fw-bold my-1 ms-1">Liste des utilisateurs</small>
     </h1>
@@ -62,7 +62,7 @@
                             <div class="px-7 py-5" data-kt-user-table-filter="form">
                                 <!--begin::Input group-->
                                 <div class="mb-10">
-                                    <label class="form-label fs-6 fw-bold">Société:</label>
+                                    <label class="form-label fs-6 fw-bold">Structure :</label>
                                     <select class="form-select form-select-solid fw-bolder select2-hidden-accessible"
                                         data-kt-select2="true" data-placeholder="Selectionnez une option"
                                         data-allow-clear="true" data-kt-user-table-filter="role" data-hide-search="true"

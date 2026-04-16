@@ -149,4 +149,59 @@ $(function () {
     });
 
 });
+
+
+
+$(function () {
+
+    const $btn = $('#downloadFicheBtn');
+    const url = $('#download_url').val();
+
+    let isLoading = false;
+
+    function setLoading(state) {
+        $btn.prop('disabled', state);
+
+        $btn.find('.indicator-label').toggle(!state);
+        $btn.find('.indicator-progress').toggle(state);
+    }
+
+    function showToast(message, type = 'success') {
+        Toastify({
+            text: message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
+        }).showToast();
+    }
+
+    $btn.on('click', function () {
+
+        if (isLoading) return;
+
+        isLoading = true;
+        setLoading(true);
+
+        //  création d'un iframe invisible pour download
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = url;
+
+        document.body.appendChild(iframe);
+
+        // fallback reset après 2 sec
+        setTimeout(() => {
+
+            setLoading(false);
+            isLoading = false;
+
+            // showToast('Téléchargement lancé', 'success');
+
+            document.body.removeChild(iframe);
+
+        }, 2000);
+    });
+
+});
 </script>

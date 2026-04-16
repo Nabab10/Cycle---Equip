@@ -13,10 +13,20 @@
                     <div class="fs-6 fw-semibold text-gray-500">Details de l'appareil</div>
                 </div>
                 <div class="card-toolbar">
-                    <a href="{{ route('fiche.download', ['id' => $appareil->id]) }}" class="btn btn-danger btn-sm">
-                        <i class="bi bi-download me-1"></i>
-                        Télécharger
-                    </a>
+                    <button type="button" id="downloadFicheBtn" class="btn btn-danger btn-sm">
+                        <span class="indicator-label">
+                            <i class="bi bi-download me-1"></i>
+                            Télécharger
+                        </span>
+
+                        <span class="indicator-progress" style="display:none;">
+                            Chargement...
+                            <span class="spinner-border spinner-border-sm ms-2"></span>
+                        </span>
+                    </button>
+
+                    <input type="hidden" id="download_url"
+                        value="{{ route('fiche.download', ['id' => $appareil->id]) }}">
                 </div>
             </div>
             <div class="card-body p-9 pt-5">
@@ -95,14 +105,14 @@
             <div class="card-header mt-6">
                 <div class="card-title flex-column">
                     <h3 class="fw-bold mb-1">Entreprise et photos</h3>
-                    <div class="fs-6 fw-semibold text-gray-500">Societe rattachee a l'appareil</div>
+                    <div class="fs-6 fw-semibold text-gray-500">Structure rattachee a l'appareil</div>
                 </div>
             </div>
 
             <div class="card-body p-9 pt-5">
                 <div class="notice d-flex bg-light-warning rounded border-warning border border-dashed mb-6 p-6">
                     <div class="fw-semibold">
-                        <div class="fs-6 text-gray-500">Societe</div>
+                        <div class="fs-6 text-gray-500">Structure</div>
                         <div class="fs-4 fw-bold text-gray-900">{{ $appareil->societe->nom ?? '-' }}</div>
                         <div class="fs-7 text-gray-700 mt-2">
                             Adresse: {{ $appareil->societe->adresse ?? 'Abomey-Calavi, Benin' }}

@@ -15,9 +15,9 @@
 
                     <div class="notice d-flex bg-light-warning rounded border-warning border border-dashed mb-9 p-6">
                         <div class="fw-bold">
-                            <h4 class="text-gray-900 fw-bolder" id="modalSocieteName">Société</h4>
+                            <h4 class="text-gray-900 fw-bolder" id="modalSocieteName">Structure</h4>
                             <div class="fs-6 text-gray-700">
-                                Ajouter un utilisateur pour cette société
+                                Ajouter un utilisateur pour cette structure
                             </div>
                         </div>
                     </div>
@@ -60,7 +60,13 @@
 
                 <div class="modal-footer flex-center">
                     <button type="reset" class="btn btn-light me-3" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-primary">Ajouter</button>
+                    <button type="submit" id="user_submit" class="btn btn-primary">
+                        <span class="indicator-label">Ajouter</span>
+                        <span class="indicator-progress" style="display:none;">
+                            Chargement...
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
+                    </button>
                 </div>
 
             </form>

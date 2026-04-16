@@ -25,14 +25,14 @@ class SocieteController extends Controller
                 'telephone' => 'required|string|max:20',
                 'logo' => 'nullable|image|mimes:jpeg,png,jpg,svg|max:2048', 
             ], [
-                'nom.required' => 'Le nom de la société est obligatoire.',
-                'nom.unique' => 'Cette société exite déjà',
+                'nom.required' => 'Le nom de la structure est obligatoire.',
+                'nom.unique' => 'Cette structure exite déjà',
                 'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
                 'adresse.required' => 'L’adresse est obligatoire.',
                 'adresse.max' => 'L’adresse ne doit pas dépasser 255 caractères.',
                 'telephone.required' => 'Le numéro de téléphone est obligatoire.',
                 'telephone.max' => 'Le téléphone ne doit pas dépasser 20 caractères.',
-                'log.max' => "La taille du logo n'est pas correcte",
+                'logo.max' => "La taille du logo n'est pas correcte",
             ]);
 
             $logoPath = null;
@@ -46,12 +46,12 @@ class SocieteController extends Controller
                 'telephone' => $request->telephone,
                 'logo' => $logoPath,
             ]);
-            $this->activityLogService->log("Ajoute societe: {$societe->nom}", $societe->nom);
+            $this->activityLogService->log("Ajoute structure: {$societe->nom}", $societe->nom);
 
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
                     'status' => true,
-                    'message' => 'Société ajoutée avec succès',
+                    'message' => 'Structure ajoutée avec succès',
                     'societe' => $societe,
                 ], 201);
             }
@@ -63,7 +63,7 @@ class SocieteController extends Controller
                 ], 422);
             }
         } catch (Exception $e) {
-            Log::error('Erreur création société : ' . $e->getMessage());
+            Log::error('Erreur création structure : ' . $e->getMessage());
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
                     'status' => false,
@@ -83,7 +83,7 @@ class SocieteController extends Controller
                 'logo' => 'nullable|image|mimes:jpeg,png,jpg,svg|max:2048',
             ], [
                 'nom.required' => 'Le nom est obligatoire.',
-                'nom.unique' => 'Cette société existe déjà.',
+                'nom.unique' => 'Cette structure existe déjà.',
                 'adresse.required' => 'L’adresse est obligatoire.',
                 'telephone.required' => 'Le téléphone est obligatoire.',
                 'logo.max' => "La taille du logo n'est pas correcte.",
@@ -96,12 +96,12 @@ class SocieteController extends Controller
                 $validated['logo'] = $request->file('logo')->store('logos', 'public');
             }
             $societe->update($validated);
-            $this->activityLogService->log("Modifie societe: {$societe->nom}", $societe->nom);
+            $this->activityLogService->log("Modifie structure: {$societe->nom}", $societe->nom);
 
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
                     'status' => true,
-                    'message' => 'Société modifiée avec succès',
+                    'message' => 'Structure modifiée avec succès',
                     'societe' => $societe
                 ]);
             }

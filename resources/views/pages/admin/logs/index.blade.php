@@ -4,7 +4,7 @@
 @endsection
 @section('toolbar')
     <h1 class="d-flex align-items-center text-dark fw-bolder fs-3 my-1">
-        Adminisatration
+        Administration
         <span class="h-20px border-gray-200 border-start ms-3 mx-2"></span>
         <small class="text-muted fs-7 fw-bold my-1 ms-1">Liste des logs</small>
     </h1>

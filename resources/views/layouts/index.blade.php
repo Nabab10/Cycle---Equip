@@ -115,7 +115,7 @@
                                             <span class="menu-bullet">
                                                 <span class="bullet bullet-dot"></span>
                                             </span>
-                                            <span class="menu-title">Gestion des sociétés</span>
+                                            <span class="menu-title">Gestion des structures</span>
                                         </a>
                                     </div>
                                     <div class="menu-item">

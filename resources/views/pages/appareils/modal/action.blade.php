@@ -118,10 +118,10 @@
 
                 <div class="modal-footer flex-center">
                     <button type="reset" class="btn btn-light me-3" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" id="appareil_submit" class="btn btn-primary">
                         <span class="indicator-label">Enregistrer</span>
-                        <span class="indicator-progress">
-                            Please wait...
+                        <span class="indicator-progress" style="display:none;">
+                            Chargement...
                             <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
                         </span>
                     </button>

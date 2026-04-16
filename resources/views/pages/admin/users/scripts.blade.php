@@ -1,235 +1,321 @@
 <script>
+
+    //Ajouter un user
     $(function () {
-        const $form = $('#userForm');
-        const $submitBtn = $form.find('button[type="submit"]');
 
-        function showToast(message, type = 'success') {
-            Toastify({
-                text: message,
-                duration: 3000,
-                gravity: "top",
-                position: "right",
-                backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
-            }).showToast();
-        }
+    const $form = $('#userForm');
+    const $modal = $('#kt_modal_new_user');
+    const $submitBtn = $form.find('#user_submit');
 
-        function clearErrors() {
-            $form.find('.is-invalid').removeClass('is-invalid');
-            $form.find('.invalid-feedback').remove();
-        }
+    function showToast(message, type = 'success') {
+        Toastify({
+            text: message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
+        }).showToast();
+    }
 
-        function showFieldErrors(errors) {
-            Object.keys(errors).forEach(function (field) {
-                const messages = errors[field];
-                const $field = $form.find('[name="' + field + '"]');
-                if ($field.length) {
-                    $field.addClass('is-invalid');
-                    $field.after('<div class="invalid-feedback">' + messages[0] + '</div>');
-                }
-            });
-        }
-        $form.on('submit', function (e) {
-            e.preventDefault();
-            clearErrors();
-            $submitBtn.prop('disabled', true);
+    function clearErrors() {
+        $form.find('.is-invalid').removeClass('is-invalid');
+        $form.find('.invalid-feedback').remove();
+    }
 
-            $.ajax({
-                url: $form.attr('action'),
-                method: 'POST',
-                data: $form.serialize(),
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-                .done(function (response) {
-                    showToast(response.message || 'Utilisateur ajouté avec succès', 'success');
-                    $form[0].reset();
-                    const modalInstance = bootstrap.Modal.getInstance(document.getElementById('kt_modal_new_user'));
-                    if (modalInstance) modalInstance.hide();
-                    setTimeout(() => location.reload(), 500);
-                })
-                .fail(function (xhr) {
-                    if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
-                        showFieldErrors(xhr.responseJSON.errors);
-                        showToast('Veuillez corriger les erreurs du formulaire.', 'error');
-                    } else {
-                        showToast('Une erreur est survenue, veuillez réessayer.', 'error');
-                    }
-                })
-                .always(function () {
-                    $submitBtn.prop('disabled', false);
-                });
+    function showFieldErrors(errors) {
+        Object.keys(errors).forEach(function (field) {
+            const messages = errors[field];
+            const $field = $form.find('[name="' + field + '"]');
+
+            if ($field.length) {
+                $field.addClass('is-invalid');
+                $field.after('<div class="invalid-feedback">' + messages[0] + '</div>');
+            }
+        });
+    }
+
+    // 🔥 LOADER START
+    function startLoading() {
+        $submitBtn.prop('disabled', true);
+        $submitBtn.find('.indicator-label').hide();
+        $submitBtn.find('.indicator-progress').show();
+    }
+
+    // 🔥 LOADER STOP
+    function stopLoading() {
+        $submitBtn.prop('disabled', false);
+        $submitBtn.find('.indicator-label').show();
+        $submitBtn.find('.indicator-progress').hide();
+    }
+
+    $form.on('submit', function (e) {
+        e.preventDefault();
+
+        // anti double submit
+        if ($submitBtn.prop('disabled')) return;
+
+        clearErrors();
+        startLoading();
+
+        $.ajax({
+            url: $form.attr('action'),
+            method: 'POST',
+            data: $form.serialize(),
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+
+        .done(function (response) {
+            stopLoading();
+
+            showToast(response.message || 'Utilisateur ajouté avec succès', 'success');
+
+            $form[0].reset();
+
+            const modalInstance = bootstrap.Modal.getInstance($modal[0]);
+            if (modalInstance) modalInstance.hide();
+
+            setTimeout(() => location.reload(), 500);
+        })
+
+        .fail(function (xhr) {
+            stopLoading();
+
+            if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
+                showFieldErrors(xhr.responseJSON.errors);
+                showToast('Veuillez corriger les erreurs du formulaire.', 'error');
+            } else {
+                showToast('Une erreur est survenue, veuillez réessayer.', 'error');
+            }
         });
     });
+
+});
 
     //Edit 
     $(function () {
-        const $editForm = $('#editUserForm');
-        const $editSubmitBtn = $editForm.find('button[type="submit"]');
 
-        function showToast(message, type = 'success') {
-            Toastify({
-                text: message,
-                duration: 3000,
-                gravity: "top",
-                position: "right",
-                backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
-            }).showToast();
-        }
+    const $editForm = $('#editUserForm');
+    const $modal = $('#modalEditUser');
+    const $submitBtn = $('#edit_user_submit');
 
-        function clearErrors() {
-            $editForm.find('.is-invalid').removeClass('is-invalid');
-            $editForm.find('.invalid-feedback').remove();
-        }
+    function showToast(message, type = 'success') {
+        Toastify({
+            text: message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
+        }).showToast();
+    }
 
-        function showFieldErrors(errors) {
-            Object.keys(errors).forEach(function (field) {
-                const messages = errors[field];
-                const $field = $editForm.find('[name="' + field + '"]');
-                if ($field.length) {
-                    $field.addClass('is-invalid');
-                    $field.after('<div class="invalid-feedback">' + messages[0] + '</div>');
-                }
-            });
-        }
+    function clearErrors() {
+        $editForm.find('.is-invalid').removeClass('is-invalid');
+        $editForm.find('.invalid-feedback').remove();
+    }
 
-        $('#modalEditUser').on('show.bs.modal', function (event) {
-            const button = $(event.relatedTarget);
-            const id = button.data('id');
-            const nom = button.data('nom');
-            const prenom = button.data('prenom');
-            const email = button.data('email');
-            const poste = button.data('poste');
-            const societeId = button.data('societe-id');
-
-            const modal = $(this);
-            modal.find('#edit_user_id').val(id);
-            modal.find('#edit_user_nom').val(nom);
-            modal.find('#edit_user_prenom').val(prenom);
-            modal.find('#edit_user_email').val(email);
-            modal.find('#edit_user_poste').val(poste);
-            modal.find('#edit_user_societe').val(societeId).trigger('change');
+    function showFieldErrors(errors) {
+        $.each(errors, function (field, messages) {
+            const $field = $editForm.find('[name="' + field + '"]');
+            if ($field.length) {
+                $field.addClass('is-invalid');
+                $field.after(`<div class="invalid-feedback">${messages[0]}</div>`);
+            }
         });
+    }
 
-        $editForm.on('submit', function (e) {
-            e.preventDefault();
-            clearErrors();
-            $editSubmitBtn.prop('disabled', true);
+    function startLoading() {
+        $submitBtn.prop('disabled', true);
+        $submitBtn.find('.indicator-label').hide();
+        $submitBtn.find('.indicator-progress').show();
+    }
 
-            const id = $editForm.find('#edit_user_id').val();
-            const url = `/admin/utilisateurs/edit/${id}`;
+    function stopLoading() {
+        $submitBtn.prop('disabled', false);
+        $submitBtn.find('.indicator-label').show();
+        $submitBtn.find('.indicator-progress').hide();
+    }
 
-            $.ajax({
-                url: url,
-                method: 'POST',
-                data: $editForm.serialize(),
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-                .done(function (response) {
-                    showToast(response.message || 'Utilisateur modifié avec succès', 'success');
-                    const modalEl = document.getElementById('modalEditUser');
-                    const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-                    modal.hide();
-                    setTimeout(() => location.reload(), 500);
-                })
-                .fail(function (xhr) {
-                    if (xhr.status === 422 && xhr.responseJSON && xhr.responseJSON.errors) {
-                        showFieldErrors(xhr.responseJSON.errors);
-                        showToast('Veuillez corriger les erreurs du formulaire.', 'error');
-                    } else {
-                        showToast('Une erreur est survenue, veuillez réessayer.', 'error');
-                    }
-                })
-                .always(function () {
-                    $editSubmitBtn.prop('disabled', false);
-                });
+    // ======================
+    // FILL MODAL
+    // ======================
+    $('#modalEditUser').on('show.bs.modal', function (event) {
+
+        const button = $(event.relatedTarget);
+
+        $('#edit_user_id').val(button.data('id'));
+        $('#edit_user_nom').val(button.data('nom'));
+        $('#edit_user_prenom').val(button.data('prenom'));
+        $('#edit_user_email').val(button.data('email'));
+        $('#edit_user_poste').val(button.data('poste'));
+        $('#edit_user_societe').val(button.data('societe-id')).trigger('change');
+    });
+
+    // ======================
+    // SUBMIT AJAX
+    // ======================
+    $editForm.on('submit', function (e) {
+        e.preventDefault();
+
+        clearErrors();
+        startLoading();
+
+        const id = $('#edit_user_id').val();
+
+        $.ajax({
+            url: `/admin/utilisateurs/edit/${id}`,
+            method: 'POST',
+            data: $editForm.serialize(),
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'Accept': 'application/json'
+            }
+        })
+
+        .done(function (response) {
+
+            showToast(response.message || 'Utilisateur modifié avec succès');
+
+            const modalInstance = bootstrap.Modal.getInstance($modal[0]);
+            if (modalInstance) modalInstance.hide();
+
+            setTimeout(() => location.reload(), 500);
+        })
+
+        .fail(function (xhr) {
+
+            if (xhr.status === 422) {
+                showFieldErrors(xhr.responseJSON.errors);
+                showToast('Veuillez corriger les erreurs du formulaire.', 'error');
+            } else {
+                showToast('Une erreur est survenue.', 'error');
+            }
+        })
+
+        .always(function () {
+            stopLoading();
         });
     });
+
+});
 
     //Delete 
     $(function () {
 
-        const $deleteForm = $('#deleteUserForm');
-        const $submitBtn = $deleteForm.find('button[type="submit"]');
-        let deleteId = null;
-        let currentStatus = 1;
+    const $deleteForm = $('#deleteUserForm');
+    const $submitBtn = $('#toggleUserSubmitBtn');
 
-        function showToast(message, type = 'success') {
-            Toastify({
-                text: message,
-                duration: 3000,
-                gravity: "top",
-                position: "right",
-                backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
-            }).showToast();
-        }
-       
-        $('#modalDeleteUser').on('show.bs.modal', function (event) {
-            const button = $(event.relatedTarget);
-            deleteId = button.data('id');
-            const nom = button.data('nom');
-            currentStatus = Number(button.data('status')) || 0;
+    let deleteId = null;
+    let currentStatus = 1;
 
-            $('#delete_user_name').text(nom);
-            const isActive = currentStatus === 1;
+    function showToast(message, type = 'success') {
+        Toastify({
+            text: message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
+        }).showToast();
+    }
 
-            $('#toggle_user_title').text(isActive ? 'Confirmer la désactivation' : 'Confirmer l\'activation');
-            $('#toggle_user_message').html(
-                (isActive ? 'Voulez-vous vraiment désactiver l\'utilisateur ' : 'Voulez-vous vraiment activer l\'utilisateur ')
-                + '<strong>' + nom + '</strong> ?'
-            );
+    function startLoading() {
+        $submitBtn.prop('disabled', true);
+        $submitBtn.find('.indicator-label').hide();
+        $submitBtn.find('.indicator-progress').show();
+    }
 
-            $submitBtn
-                .text(isActive ? 'Désactiver' : 'Activer')
-                .removeClass('btn-danger btn-success')
-                .addClass(isActive ? 'btn-danger' : 'btn-success');
-        });
+    function stopLoading() {
+        $submitBtn.prop('disabled', false);
+        $submitBtn.find('.indicator-label').show();
+        $submitBtn.find('.indicator-progress').hide();
+    }
 
-        $deleteForm.on('submit', function (e) {
-            e.preventDefault();
-            if (!deleteId) return;
+    // ======================
+    // OPEN MODAL
+    // ======================
+    $('#modalDeleteUser').on('show.bs.modal', function (event) {
 
-            $submitBtn.prop('disabled', true);
-            const url = `/admin/utilisateurs/${deleteId}`;
-            $.ajax({
-                url: url,
-                method: 'POST', 
-                data: {
-                    _token: $('meta[name="csrf-token"]').attr('content'),
-                },
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-                .done(function (response) {
-                    showToast(response.message || 'Statut utilisateur mis à jour avec succès', 'success');
-                    const modalEl = document.getElementById('modalDeleteUser');
-                    const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-                    modal.hide();
-                   
-                    setTimeout(() => location.reload(), 500);
-                })
-                .fail(function () {
-                    showToast('Une erreur est survenue lors de la mise à jour du statut.', 'error');
-                })
-                .always(function () {
-                    $submitBtn.prop('disabled', false);
-                });
-        });
+        const button = $(event.relatedTarget);
 
+        deleteId = button.data('id');
+        const nom = button.data('nom');
+        currentStatus = Number(button.data('status')) || 0;
+
+        const isActive = currentStatus === 1;
+
+        $('#delete_user_name').text(nom);
+
+        $('#toggle_user_title').text(
+            isActive ? 'Confirmer la désactivation' : 'Confirmer l\'activation'
+        );
+
+        $('#toggle_user_message').html(
+            (isActive ? 'Voulez-vous vraiment désactiver l\'utilisateur ' : 'Voulez-vous vraiment activer l\'utilisateur ')
+            + '<strong>' + nom + '</strong> ?'
+        );
+
+        $submitBtn
+            .removeClass('btn-danger btn-success')
+            .addClass(isActive ? 'btn-danger' : 'btn-success');
+
+        $submitBtn.find('.indicator-label').text(
+            isActive ? 'Désactiver' : 'Activer'
+        );
     });
+
+    // ======================
+    // SUBMIT AJAX
+    // ======================
+    $deleteForm.on('submit', function (e) {
+        e.preventDefault();
+
+        if (!deleteId) return;
+
+        startLoading();
+
+        $.ajax({
+            url: `/admin/utilisateurs/${deleteId}`,
+            method: 'POST',
+            data: {
+                _token: $('meta[name="csrf-token"]').attr('content')
+            },
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+
+        .done(function (response) {
+
+            showToast(response.message || 'Statut utilisateur mis à jour avec succès');
+
+            const modalEl = document.getElementById('modalDeleteUser');
+            const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+            modal.hide();
+
+            setTimeout(() => location.reload(), 500);
+        })
+
+        .fail(function () {
+            showToast('Une erreur est survenue lors de la mise à jour du statut.', 'error');
+        })
+
+        .always(function () {
+            stopLoading();
+        });
+    });
+
+});
 
     //reset password
     $(function () {
+
     const $form = $('#resetPasswordForm');
-    const $submitBtn = $form.find('button[type="submit"]');
+    const $submitBtn = $('#resetPasswordSubmitBtn');
+
     let userId = null;
 
     function showToast(message, type = 'success') {
@@ -242,21 +328,43 @@
         }).showToast();
     }
 
+    function startLoading() {
+        $submitBtn.prop('disabled', true);
+        $submitBtn.find('.indicator-label').hide();
+        $submitBtn.find('.indicator-progress').show();
+    }
+
+    function stopLoading() {
+        $submitBtn.prop('disabled', false);
+        $submitBtn.find('.indicator-label').show();
+        $submitBtn.find('.indicator-progress').hide();
+    }
+
+    // ======================
+    // OPEN MODAL
+    // ======================
     $('#modalResetPassword').on('show.bs.modal', function (event) {
+
         const button = $(event.relatedTarget);
+
         userId = button.data('id');
         const nom = button.data('nom');
 
         $('#reset_user_name').text(nom);
     });
 
+    // ======================
+    // SUBMIT AJAX
+    // ======================
     $form.on('submit', function (e) {
         e.preventDefault();
 
         if (!userId) return;
 
-        $submitBtn.prop('disabled', true);
+        startLoading();
+
         const url = `/admin/utilisateurs/${userId}/reinitialiser-mot-de-passe`;
+
         $.ajax({
             url: url,
             method: 'POST',
@@ -268,14 +376,20 @@
                 'Accept': 'application/json'
             }
         })
+
         .done(function (response) {
-            showToast(response.message || 'Mot de passe réinitialisé avec succès', 'success');
+
+            showToast(response.message || 'Mot de passe réinitialisé avec succès');
+
             const modalEl = document.getElementById('modalResetPassword');
             const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
             modal.hide();
+
             setTimeout(() => location.reload(), 500);
         })
+
         .fail(function (xhr) {
+
             let message = 'Une erreur est survenue';
 
             if (xhr.responseJSON && xhr.responseJSON.message) {
@@ -284,8 +398,9 @@
 
             showToast(message, 'error');
         })
+
         .always(function () {
-            $submitBtn.prop('disabled', false);
+            stopLoading();
         });
     });
 

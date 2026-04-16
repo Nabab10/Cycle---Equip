@@ -15,7 +15,13 @@
                 </div>
                 <div class="modal-footer flex-center">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-danger" id="toggleUserSubmitBtn">Confirmer</button>
+                    <button type="submit" class="btn btn-danger" id="toggleUserSubmitBtn">
+                        <span class="indicator-label">Confirmer</span>
+                        <span class="indicator-progress" style="display:none;">
+                            Chargement...
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
+                    </button>
                 </div>
             </form>
         </div>

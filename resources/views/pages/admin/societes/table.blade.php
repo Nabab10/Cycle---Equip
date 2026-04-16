@@ -8,7 +8,7 @@
                         aria-label="User: activate to sort column ascending" style="width: 225.008px;">Logo
                     </th>
                     <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1"
-                        aria-label="User: activate to sort column ascending" style="width: 225.008px;">Nom de la société
+                        aria-label="User: activate to sort column ascending" style="width: 225.008px;">Nom de la structure
                     </th>
                     <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1" colspan="1"
                         aria-label="Role: activate to sort column ascending" style="width: 125px;">Adresse</th>
@@ -81,7 +81,7 @@
                 @empty
                     <tr>
                         <td colspan="4" class="text-center text-muted">
-                            Aucune société enregistrée
+                            Aucune structure enregistrée
                         </td>
                     </tr>
                 @endforelse

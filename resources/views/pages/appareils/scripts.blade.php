@@ -1,169 +1,261 @@
 <script>
     $(function () {
 
-        const $form = $('#appareilForm');
-        const $submitBtn = $form.find('button[type="submit"]');
+    const $form = $('#appareilForm');
+    const $submitBtn = $('#appareil_submit');
 
-        function showToast(message, type = 'success') {
-            Toastify({
-                text: message,
-                duration: 3000,
-                gravity: "top",
-                position: "right",
-                backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
-            }).showToast();
-        }
+    let filesArray = [];
 
+    function showToast(message, type = 'success') {
+        Toastify({
+            text: message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
+        }).showToast();
+    }
 
-        function clearErrors() {
-            $form.find('.is-invalid').removeClass('is-invalid');
-            $form.find('.invalid-feedback').remove();
-        }
+    function startLoading() {
+        $submitBtn.prop('disabled', true);
+        $submitBtn.find('.indicator-label').hide();
+        $submitBtn.find('.indicator-progress').show();
+    }
 
-        function showFieldErrors(errors) {
+    function stopLoading() {
+        $submitBtn.prop('disabled', false);
+        $submitBtn.find('.indicator-label').show();
+        $submitBtn.find('.indicator-progress').hide();
+    }
 
-            Object.keys(errors).forEach(function (field) {
-                const messages = errors[field];
+    function clearErrors() {
+        $form.find('.is-invalid').removeClass('is-invalid');
+        $form.find('.invalid-feedback').remove();
+    }
 
-                let $field;
-                if (field.indexOf('.') === -1) {
-                    $field = $form.find('[name="' + field + '"]');
-                }
-                else {
-                    const baseField = field.split('.')[0];
-                    $field = $form.find('[name="' + baseField + '[]"]');
-                }
-                if ($field.length) {
-                    $field.addClass('is-invalid');
-                    if (!$field.next('.invalid-feedback').length) {
-                        $field.after('<div class="invalid-feedback">' + messages[0] + '</div>');
-                    }
-                }
-            });
-        }
-        let filesArray = [];
+    function showFieldErrors(errors) {
 
-        const input = document.getElementById('photo-input');
-        const previewContainer = document.getElementById('preview-container');
+        Object.keys(errors).forEach(function (field) {
 
-        if (input) {
-            input.addEventListener('change', function (e) {
-                const files = Array.from(e.target.files);
-                files.forEach(file => filesArray.push(file));
-                renderPreview();
-            });
-        }
+            const messages = errors[field];
 
-        function renderPreview() {
-            if (!previewContainer) return;
+            let $field;
 
-            previewContainer.innerHTML = '';
-
-            filesArray.forEach((file, index) => {
-                const reader = new FileReader();
-
-                reader.onload = function (e) {
-                    const div = document.createElement('div');
-                    div.classList.add('position-relative', 'me-2', 'mb-2');
-
-                    div.innerHTML = `
-                <img src="${e.target.result}" 
-                     class="img-thumbnail" 
-                     style="width:120px; height:120px; object-fit:cover;">
-                
-                <button type="button" 
-                    class="btn btn-danger btn-sm position-absolute top-0 end-0 remove-img"
-                    data-index="${index}">
-                    ✕
-                </button>
-            `;
-
-                    previewContainer.appendChild(div);
-                };
-
-                reader.readAsDataURL(file);
-            });
-
-            updateInputFiles();
-        }
-
-        if (previewContainer) {
-            previewContainer.addEventListener('click', function (e) {
-                if (e.target.classList.contains('remove-img')) {
-                    const index = e.target.getAttribute('data-index');
-                    filesArray.splice(index, 1);
-                    renderPreview();
-                }
-            });
-        }
-
-        function updateInputFiles() {
-            const dataTransfer = new DataTransfer();
-
-            filesArray.forEach(file => {
-                dataTransfer.items.add(file);
-            });
-
-            if (input) {
-                input.files = dataTransfer.files;
+            if (field.indexOf('.') === -1) {
+                $field = $form.find('[name="' + field + '"]');
+            } else {
+                const baseField = field.split('.')[0];
+                $field = $form.find('[name="' + baseField + '[]"]');
             }
-        }
 
-        $form.on('submit', function (e) {
-            e.preventDefault();
-            clearErrors();
-
-            $submitBtn.prop('disabled', true);
-
-            const formData = new FormData(this);
-            $.ajax({
-                url: $form.attr('action'),
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
+            if ($field.length) {
+                $field.addClass('is-invalid');
+                if (!$field.next('.invalid-feedback').length) {
+                    $field.after('<div class="invalid-feedback">' + messages[0] + '</div>');
                 }
-            })
-                .done(function (response) {
-                    showToast(response.message || 'Appareil ajouté avec succès');
+            }
+        });
+    }
 
-                    $form[0].reset();
-                    filesArray = [];
-                    renderPreview();
+    // ======================
+    // FILE PREVIEW SYSTEM
+    // ======================
+    const input = document.getElementById('photo-input');
+    const previewContainer = document.getElementById('preview-container');
 
-                    const modalEl = document.getElementById('kt_modal_new_address');
-                    const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-                    modal.hide();
+    if (input) {
+        input.addEventListener('change', function (e) {
+            const files = Array.from(e.target.files);
+            files.forEach(file => filesArray.push(file));
+            renderPreview();
+        });
+    }
 
-                    $('#kt_modal_new_address')
-                        .off('hidden.bs.modal.appareilReload')
-                        .on('hidden.bs.modal.appareilReload', function () {
-                            location.reload();
-                        });
-                })
-                .fail(function (xhr) {
-                    if (xhr.status === 422 && xhr.responseJSON.errors) {
-                        showFieldErrors(xhr.responseJSON.errors);
-                        showToast('Veuillez corriger les erreurs.', 'error');
-                    } else {
-                        showToast('Erreur lors de l\'ajout.', 'error');
-                    }
-                })
-                .always(function () {
-                    $submitBtn.prop('disabled', false);
-                });
+    function renderPreview() {
+
+        if (!previewContainer) return;
+
+        previewContainer.innerHTML = '';
+
+        filesArray.forEach((file, index) => {
+
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+
+                const div = document.createElement('div');
+                div.classList.add('position-relative', 'me-2', 'mb-2');
+
+                div.innerHTML = `
+                    <img src="${e.target.result}" 
+                         class="img-thumbnail" 
+                         style="width:120px; height:120px; object-fit:cover;">
+
+                    <button type="button" 
+                        class="btn btn-danger btn-sm position-absolute top-0 end-0 remove-img"
+                        data-index="${index}">
+                        ✕
+                    </button>
+                `;
+
+                previewContainer.appendChild(div);
+            };
+
+            reader.readAsDataURL(file);
         });
 
+        updateInputFiles();
+    }
+
+    if (previewContainer) {
+        previewContainer.addEventListener('click', function (e) {
+            if (e.target.classList.contains('remove-img')) {
+                const index = e.target.getAttribute('data-index');
+                filesArray.splice(index, 1);
+                renderPreview();
+            }
+        });
+    }
+
+    function updateInputFiles() {
+        const dataTransfer = new DataTransfer();
+
+        filesArray.forEach(file => {
+            dataTransfer.items.add(file);
+        });
+
+        if (input) {
+            input.files = dataTransfer.files;
+        }
+    }
+
+    // ======================
+    // SUBMIT AJAX
+    // ======================
+    $form.on('submit', function (e) {
+        e.preventDefault();
+
+        clearErrors();
+        startLoading();
+
+        const formData = new FormData(this);
+
+        $.ajax({
+            url: $form.attr('action'),
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+
+        .done(function (response) {
+
+            showToast(response.message || 'Appareil ajouté avec succès');
+
+            $form[0].reset();
+            filesArray = [];
+            renderPreview();
+
+            const modalEl = document.getElementById('kt_modal_new_address');
+            const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+            modal.hide();
+
+            $('#kt_modal_new_address')
+                .off('hidden.bs.modal.appareilReload')
+                .on('hidden.bs.modal.appareilReload', function () {
+                    location.reload();
+                });
+        })
+
+        .fail(function (xhr) {
+
+            if (xhr.status === 422 && xhr.responseJSON.errors) {
+                showFieldErrors(xhr.responseJSON.errors);
+                showToast('Veuillez corriger les erreurs.', 'error');
+            } else {
+                showToast('Erreur lors de l\'ajout.', 'error');
+            }
+        })
+
+        .always(function () {
+            stopLoading();
+        });
     });
 
+});
+
     //Modifier un appareil
+    $(function () {
+
+    const $form = $('#kt_appareil_edit_form');
+    const $submitBtn = $form.find('button[type="submit"]');
+
+    let appareilId = null;
+
+    // =====================
+    // TOAST GLOBAL
+    // =====================
+    function showToast(message, type = 'success') {
+        Toastify({
+            text: message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
+        }).showToast();
+    }
+
+    // =====================
+    // ERREURS
+    // =====================
+    function clearErrors() {
+        $form.find('.is-invalid').removeClass('is-invalid');
+        $form.find('.invalid-feedback').remove();
+    }
+
+    function showFieldErrors(errors) {
+        Object.keys(errors).forEach(field => {
+            const messages = errors[field];
+            const $field = $form.find('[name="' + field + '"]');
+
+            if ($field.length) {
+                $field.addClass('is-invalid');
+
+                if (!$field.next('.invalid-feedback').length) {
+                    $field.after(`<div class="invalid-feedback">${messages[0]}</div>`);
+                }
+            }
+        });
+    }
+
+    // =====================
+    // LOADING BUTTON
+    // =====================
+    function startLoading() {
+        $submitBtn.prop('disabled', true);
+        $submitBtn.data('old-text', $submitBtn.text());
+        $submitBtn.text('Chargement...');
+    }
+
+    function stopLoading() {
+        $submitBtn.prop('disabled', false);
+        $submitBtn.text($submitBtn.data('old-text') || 'Mettre à jour');
+    }
+
+    // =====================
+    // OUVERTURE MODAL
+    // =====================
     $(document).on('click', '[data-bs-target="#kt_appareil_edit"]', function () {
+
         const $btn = $(this);
-        const id = $btn.data('id');
+        appareilId = $btn.data('id');
+
+        // champs simples
         $('#edit_nom').val($btn.data('nom'));
         $('#edit_marque').val($btn.data('marque'));
         $('#edit_type').val($btn.data('type'));
@@ -181,17 +273,18 @@
         $('#edit_date_reception').val($btn.data('date_reception'));
         $('#edit_date_mise_service').val($btn.data('date_mise_service'));
 
-        $('#kt_appareil_edit_form').data('id', id);
+        // reset previews
+        $('#edit_existing_photos').empty();
+        $('#edit_existing_photos_inputs').empty();
+        $('#edit_new_photos_preview').empty();
+        $('#edit_photo_input').val('');
 
-        const $existingWrap = $('#edit_existing_photos');
-        const $existingInputs = $('#edit_existing_photos_inputs');
-        $existingWrap.empty();
-        $existingInputs.empty();
-
+        // URL show
         const showUrlTemplate = @json(route('appareils.show', ['appareil' => '__ID__']));
-        const showUrl = showUrlTemplate.replace('__ID__', id);
+        const showUrl = showUrlTemplate.replace('__ID__', appareilId);
         const storageBase = @json(asset('storage'));
 
+        // charger photos existantes
         $.ajax({
             url: showUrl,
             method: 'GET',
@@ -200,58 +293,90 @@
                 'Accept': 'application/json'
             }
         }).done(function (appareil) {
+
             const photos = Array.isArray(appareil?.photos) ? appareil.photos : [];
+
+            const $wrap = $('#edit_existing_photos');
+            const $inputs = $('#edit_existing_photos_inputs');
+
             if (!photos.length) {
-                $existingWrap.append('<div class="text-muted">Aucune photo</div>');
+                $wrap.html('<div class="text-muted">Aucune photo</div>');
                 return;
             }
 
             photos.forEach((path, idx) => {
-                const safeId = `existing_photo_${id}_${idx}`;
+
+                const inputId = `existing_photo_${appareilId}_${idx}`;
                 const src = `${storageBase}/${path}`;
 
-                const item = $(`
-                    <div class="position-relative" style="width:120px;">
-                        <img src="${src}" class="img-thumbnail" style="width:120px; height:120px; object-fit:cover;">
-                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 js-remove-existing-photo" data-target="${safeId}">✕</button>
+                $wrap.append(`
+                    <div class="position-relative me-2 mb-2" style="width:120px;">
+                        <img src="${src}" class="img-thumbnail"
+                            style="width:120px;height:120px;object-fit:cover;">
+                        <button type="button"
+                            class="btn btn-danger btn-sm position-absolute top-0 end-0 js-remove-existing-photo"
+                            data-target="${inputId}">
+                            ✕
+                        </button>
                     </div>
                 `);
 
-                $existingWrap.append(item);
-                $existingInputs.append(`<input type="hidden" id="${safeId}" name="existing_photos[]" value="${path}">`);
+                $inputs.append(`
+                    <input type="hidden" id="${inputId}" name="existing_photos[]" value="${path}">
+                `);
             });
+
         });
+
     });
 
+    // =====================
+    // SUPPRESSION PHOTO EXISTANTE
+    // =====================
     $(document).on('click', '.js-remove-existing-photo', function () {
-        const targetId = $(this).data('target');
-        $('#' + targetId).remove();
-        $(this).closest('div.position-relative').remove();
+        const id = $(this).data('target');
+        $('#' + id).remove();
+        $(this).closest('.position-relative').remove();
     });
 
-    // Preview nouvelles photos dans le modal edit
+    // =====================
+    // PREVIEW NOUVELLES PHOTOS
+    // =====================
     $('#edit_photo_input').on('change', function () {
+
         const $preview = $('#edit_new_photos_preview');
         $preview.empty();
+
         const files = Array.from(this.files || []);
+
         files.forEach(file => {
             const reader = new FileReader();
+
             reader.onload = function (e) {
                 $preview.append(`
-                    <img src="${e.target.result}" class="img-thumbnail" style="width:120px; height:120px; object-fit:cover;">
+                    <img src="${e.target.result}"
+                        class="img-thumbnail me-2 mb-2"
+                        style="width:120px;height:120px;object-fit:cover;">
                 `);
             };
+
             reader.readAsDataURL(file);
         });
     });
 
-    $('#kt_appareil_edit_form').on('submit', function (e) {
+    // =====================
+    // SUBMIT UPDATE
+    // =====================
+    $form.on('submit', function (e) {
         e.preventDefault();
 
-        const id = $(this).data('id');
+        clearErrors();
+        startLoading();
+
         const formData = new FormData(this);
+
         const updateUrlTemplate = @json(route('appareils.update', ['appareil' => '__ID__']));
-        const updateUrl = updateUrlTemplate.replace('__ID__', id);
+        const updateUrl = updateUrlTemplate.replace('__ID__', appareilId);
 
         $.ajax({
             url: updateUrl,
@@ -265,143 +390,220 @@
                 'Accept': 'application/json'
             }
         })
-            .done(function (response) {
-                Toastify({
-                    text: response.message || "Appareil modifié avec succès",
-                    duration: 3000,
-                    gravity: "top",
-                    position: "right",
-                    backgroundColor: "#28a745",
-                }).showToast();
+        .done(function (response) {
 
-                const modalEl = document.getElementById('kt_appareil_edit');
-                const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-                modal.hide();
+            showToast(response.message || "Appareil modifié avec succès");
 
-                setTimeout(() => location.reload(), 500);
-            })
-            .fail(function (xhr) {
-                if (xhr.status === 422) {
-                    Toastify({
-                        text: "Veuillez corriger les erreurs",
-                        duration: 3000,
-                        backgroundColor: "#dc3545",
-                    }).showToast();
-                } else {
-                    Toastify({
-                        text: "Erreur lors de la modification",
-                        duration: 3000,
-                        backgroundColor: "#dc3545",
-                    }).showToast();
-                }
-            });
+            const modalEl = document.getElementById('kt_appareil_edit');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+
+            setTimeout(() => location.reload(), 500);
+        })
+        .fail(function (xhr) {
+
+            if (xhr.status === 422) {
+                showFieldErrors(xhr.responseJSON.errors);
+                showToast("Veuillez corriger les erreurs", "error");
+            } else {
+                showToast("Erreur lors de la modification", "error");
+            }
+        })
+        .always(function () {
+            stopLoading();
+        });
     });
+
+});
 
 
     //Ajouter une action 
+
     $(function () {
-        const $form = $('#action_modal_form');
-        const $submitBtn = $form.find('button[type="submit"]');
 
-        function showToast(message, type = 'success') {
-            Toastify({
-                text: message,
-                duration: 3000,
-                gravity: "top",
-                position: "right",
-                backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
-            }).showToast();
-        }
-        function clearErrors() {
-            $form.find('.is-invalid').removeClass('is-invalid');
-            $form.find('.invalid-feedback').remove();
-        }
-        function showFieldErrors(errors) {
-            Object.keys(errors).forEach(function (field) {
-                const messages = errors[field];
-                const $field = $form.find('[name="' + field + '"]');
+    const $modal = $('#action_modal');
+    const $form = $('#action_modal_form');
+    const $submitBtn = $form.find('#appareil_submit'); // ⚠️ important (ton bouton a un ID)
 
-                if ($field.length) {
-                    $field.addClass('is-invalid');
-                    $field.after('<div class="invalid-feedback">' + messages[0] + '</div>');
+    let isSubmitting = false;
+
+    // =====================
+    // TOAST
+    // =====================
+    function showToast(message, type = 'success') {
+        Toastify({
+            text: message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
+        }).showToast();
+    }
+
+    // =====================
+    // ERRORS
+    // =====================
+    function clearErrors() {
+        $form.find('.is-invalid').removeClass('is-invalid');
+        $form.find('.invalid-feedback').remove();
+    }
+
+    function showFieldErrors(errors) {
+        Object.keys(errors).forEach(field => {
+            const messages = errors[field];
+            const $field = $form.find('[name="' + field + '"]');
+
+            if ($field.length) {
+                $field.addClass('is-invalid');
+
+                if (!$field.next('.invalid-feedback').length) {
+                    $field.after(`<div class="invalid-feedback">${messages[0]}</div>`);
                 }
-            });
-        }
-        $('#categorie').on('change', function () {
-            if ($(this).val() === 'autre') {
-                $('#autre_container').fadeIn(200);
-            } else {
-                $('#autre_container').fadeOut(200);
             }
         });
-        $('#action_modal').on('show.bs.modal', function (event) {
-            const button = $(event.relatedTarget);
-            const appareilId = button.data('appareil-id');
+    }
 
-            $('#appareil_id').val(appareilId);
-        });
-        $form.on('submit', function (e) {
-            e.preventDefault();
+    // =====================
+    // LOADING STATE (IMPORTANT)
+    // =====================
+    function setLoading(state) {
+        $submitBtn.prop('disabled', state);
 
-            clearErrors();
-            $submitBtn.prop('disabled', true);
+        $submitBtn.find('.indicator-label').toggle(!state);
+        $submitBtn.find('.indicator-progress').toggle(state);
+    }
 
-            $.ajax({
-                url: $form.attr('action'),
-                method: 'POST',
-                data: $form.serialize(),
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-                .done(function (response) {
-                    showToast(response.message || 'Action ajoutée avec succès', 'success');
-                    $form[0].reset();
-                    $('#autre_container').hide();
-
-                    const modalEl = document.getElementById('action_modal');
-                    const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
-                    if (modal) modal.hide();
-                    setTimeout(() => location.reload(), 500);
-                })
-                .fail(function (xhr) {
-
-                    if (xhr.status === 422 && xhr.responseJSON?.errors) {
-                        showFieldErrors(xhr.responseJSON.errors);
-                        showToast('Veuillez corriger les erreurs.', 'error');
-                    } else {
-                        showToast(xhr.responseJSON?.message || 'Erreur serveur.', 'error');
-                    }
-                })
-                .always(function () {
-                    $submitBtn.prop('disabled', false);
-                });
-        });
-
+    // =====================
+    // CATEGORIE
+    // =====================
+    $(document).on('change', '#categorie', function () {
+        if ($(this).val() === 'autre') {
+            $('#autre_container').stop(true, true).fadeIn(200);
+        } else {
+            $('#autre_container').stop(true, true).fadeOut(200);
+        }
     });
- 
-//Archiver
-$(function () {
-    const $form = $('#deleteForm');
-    const $submitBtn = $form.find('button[type="submit"]');
-    let actionUrl = null;
 
+    // =====================
     // OPEN MODAL
-    $(document).on('click', '.btn-archive', function () {
-        actionUrl = $(this).data('action');
-        $form.attr('action', actionUrl);
+    // =====================
+    $modal.on('show.bs.modal', function (event) {
 
-        $('#deleteModal').modal('show');
+        const button = $(event.relatedTarget);
+        const appareilId = button?.data('appareil-id') || null;
+
+        $('#appareil_id').val(appareilId);
+
+        clearErrors();
+        $form[0].reset();
+
+        $('#autre_container').hide();
+        $('#categorie').val('').trigger('change');
     });
 
-
-    // SUBMIT DELETE
+    // =====================
+    // SUBMIT
+    // =====================
     $form.on('submit', function (e) {
         e.preventDefault();
 
-        $submitBtn.prop('disabled', true);
+        if (isSubmitting) return;
+
+        clearErrors();
+        isSubmitting = true;
+
+        setLoading(true);
+
+        $.ajax({
+            url: $form.attr('action'),
+            method: 'POST',
+            data: $form.serialize(),
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .done(function (response) {
+
+            showToast(response.message || 'Action ajoutée avec succès');
+
+            $form[0].reset();
+            $('#autre_container').hide();
+            $('#categorie').val('').trigger('change');
+
+            const modalEl = document.getElementById('action_modal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+
+            if (modal) modal.hide();
+
+            setTimeout(() => location.reload(), 500);
+        })
+        .fail(function (xhr) {
+
+            if (xhr.status === 422 && xhr.responseJSON?.errors) {
+                showFieldErrors(xhr.responseJSON.errors);
+                showToast('Veuillez corriger les erreurs.', 'error');
+            } else {
+                showToast(xhr.responseJSON?.message || 'Erreur serveur.', 'error');
+            }
+        })
+        .always(function () {
+            isSubmitting = false;
+            setLoading(false);
+        });
+    });
+
+});
+ 
+//Archiver
+$(function () {
+
+    const $modalEl = document.getElementById('deleteModal');
+    const $modal = bootstrap.Modal.getOrCreateInstance($modalEl);
+
+    const $form = $('#deleteForm');
+    const $submitBtn = $form.find('button[type="submit"]');
+
+    let actionUrl = null;
+    let isSubmitting = false;
+
+    function showToast(message, type = 'success') {
+        if (window.showToast) {
+            window.showToast(message, type);
+            return;
+        }
+
+        Toastify({
+            text: message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
+        }).showToast();
+    }
+
+    function setLoading(state) {
+        $submitBtn.prop('disabled', state);
+
+        // ⚠️ IMPORTANT : on manipule les spans, PAS le texte du bouton
+        $submitBtn.find('.indicator-label').toggle(!state);
+        $submitBtn.find('.indicator-progress').toggle(state);
+    }
+
+    $(document).on('click', '.btn-archive', function () {
+        actionUrl = $(this).data('action');
+        $form.attr('action', actionUrl);
+        $modal.show();
+    });
+
+    $form.on('submit', function (e) {
+        e.preventDefault();
+
+        if (isSubmitting) return;
+
+        isSubmitting = true;
+        setLoading(true);
 
         $.ajax({
             url: actionUrl,
@@ -415,39 +617,25 @@ $(function () {
                 'Accept': 'application/json'
             }
         })
-
         .done(function (response) {
 
-            console.log(response);
+            showToast(response.message || 'Archivé avec succès', 'success');
 
-            // 🔥 TOAST GARANTI
-            window.showToast(
-                response.message || 'Supprimé avec succès',
-                'success'
-            );
+            $modal.hide();
 
-            // fermer modal
-            const modalEl = document.getElementById('deleteModal');
-            const modal = bootstrap.Modal.getInstance(modalEl);
-            if (modal) modal.hide();
-
-            // refresh
-            setTimeout(() => {
-                location.reload();
-            }, 500);
-
+            setTimeout(() => location.reload(), 500);
         })
-
         .fail(function (xhr) {
 
-            window.showToast(
+            showToast(
                 xhr.responseJSON?.message || 'Erreur lors de l’archivage',
                 'error'
             );
         })
-
         .always(function () {
-            $submitBtn.prop('disabled', false);
+
+            isSubmitting = false;
+            setLoading(false);
         });
     });
 
@@ -801,6 +989,46 @@ if (link.url) {
 
     $(document).on('click', '[data-bs-target="#action_modal"]', function () {
         $('#action_appareil_id').val($(this).data('appareil-id'));
+    });
+
+});
+
+
+//Chargement du bouton Export
+$(function () {
+
+    const $form = $('#export_liste form');
+    const $submitBtn = $('#export_submit');
+
+    function startLoading() {
+        $submitBtn.prop('disabled', true);
+        $submitBtn.find('.indicator-label').hide();
+        $submitBtn.find('.indicator-progress').show();
+    }
+
+    function stopLoading() {
+        $submitBtn.prop('disabled', false);
+        $submitBtn.find('.indicator-label').show();
+        $submitBtn.find('.indicator-progress').hide();
+    }
+
+    $form.on('submit', function () {
+
+        // démarre loader immédiatement
+        startLoading();
+
+        // IMPORTANT :
+        // on ne bloque pas le submit sinon le fichier ne télécharge pas
+
+        // sécurité : réactiver après 5-10 sec (cas erreur ou download long)
+        setTimeout(function () {
+            stopLoading();
+        }, 800);
+    });
+
+    // optionnel : reset quand modal se ferme
+    $('#export_liste').on('hidden.bs.modal', function () {
+        stopLoading();
     });
 
 });

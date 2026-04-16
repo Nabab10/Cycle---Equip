@@ -51,7 +51,7 @@
                             @enderror
                         </div>
                         <div class="col-md-12 mb-5">
-                            <label class="fw-bold mb-2 required">Société</label>
+                            <label class="fw-bold mb-2 required">Structure</label>
                             <select name="societe_id"
                                 class="form-select form-select-solid fw-bolder @error('societe_id') is-invalid @enderror"
                                 data-kt-select2="true" data-placeholder="Sélectionnez une société"
@@ -72,7 +72,13 @@
 
                 <div class="modal-footer flex-center">
                     <button type="reset" class="btn btn-light me-3" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-primary">Ajouter</button>
+                    <button type="submit" id="user_submit" class="btn btn-primary">
+                        <span class="indicator-label">Ajouter</span>
+                        <span class="indicator-progress" style="display:none;">
+                            Chargement...
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
+                    </button>
                 </div>
             </form>
         </div>

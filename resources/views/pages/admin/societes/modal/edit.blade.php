@@ -42,8 +42,12 @@
                 </div>
                 <div class="modal-footer">
                     <button type="reset" class="btn btn-light me-3" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-sm btn-primary">
-                        Modifier
+                    <button type="submit" id="societe_submit" class="btn btn-primary">
+                        <span class="indicator-label">Modifier</span>
+                        <span class="indicator-progress" style="display:none;">
+                            Chargement...
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
                     </button>
                 </div>
             </form>

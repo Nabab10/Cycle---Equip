@@ -22,8 +22,11 @@
                     @csrf
                     @method('DELETE')
 
-                    <button type="submit" class="btn btn-danger">
-                        Oui, archiver
+                    <button class="btn btn-danger" type="submit">
+                        <span class="indicator-label">Oui, archiver</span>
+                        <span class="indicator-progress" style="display:none;">
+                            Chargement...
+                        </span>
                     </button>
                 </form>
             </div>

@@ -1,5 +1,5 @@
   <!-- MODAL EXPORT -->
-  <div class="modal fade" id="export_liste" tabindex="-1" aria-hidden="true">
+  <div class="modal fade" id="export_liste" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered mw-500px">
         <div class="modal-content">
 
@@ -21,7 +21,13 @@
                     </select>
 
                     <div class="text-center">
-                        <button type="submit" class="btn btn-primary">Exporter</button>
+                        <button type="submit" id="export_submit" class="btn btn-primary">
+                            <span class="indicator-label">Exporter</span>
+                            <span class="indicator-progress" style="display:none;">
+                                Exportation...
+                                <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                            </span>
+                        </button>
                     </div>
                 </form>
             </div>

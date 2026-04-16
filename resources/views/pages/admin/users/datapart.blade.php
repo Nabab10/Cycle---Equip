@@ -20,7 +20,7 @@
                         Poste</th>
                     <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1"
                         colspan="1" aria-label="Last login: activate to sort column ascending" style="width: 125px;">
-                        Société</th>
+                        Structure</th>
                     <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1"
                         colspan="1" aria-label="Status: activate to sort column ascending" style="width: 125px;">
                         Status</th>

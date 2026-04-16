@@ -135,8 +135,12 @@
 
                 <div class="modal-footer flex-center">
                     <button type="reset" class="btn btn-light me-3" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-primary">
-                        Mettre à jour
+                    <button type="submit" id="edit_user_submit" class="btn btn-primary">
+                        <span class="indicator-label">Mettre à jour</span>
+                        <span class="indicator-progress" style="display:none;">
+                            Chargement...
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
                     </button>
                 </div>
 

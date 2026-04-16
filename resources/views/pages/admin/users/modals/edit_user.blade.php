@@ -36,7 +36,7 @@
                         <input type="text" name="poste" id="edit_user_poste" class="form-control form-control-solid">
                     </div>
                     <div class="mb-5">
-                        <label class="fw-bold mb-2">Société</label>
+                        <label class="fw-bold mb-2">Structure</label>
                         <select name="societe_id" id="edit_user_societe"
                             class="form-select form-select-solid fw-bolder @error('societe_id') is-invalid @enderror"
                             data-kt-select2="true" data-placeholder="Sélectionnez une société" data-allow-clear="true"
@@ -51,7 +51,13 @@
                 <!-- Footer -->
                 <div class="modal-footer flex-center">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-                    <button type="submit" class="btn btn-primary">Modifier</button>
+                    <button type="submit" id="edit_user_submit" class="btn btn-primary">
+                        <span class="indicator-label">Modifier</span>
+                        <span class="indicator-progress" style="display:none;">
+                            Chargement...
+                            <span class="spinner-border spinner-border-sm align-middle ms-2"></span>
+                        </span>
+                    </button>
                 </div>
             </form>
         </div>
