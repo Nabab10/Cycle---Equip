@@ -1,11 +1,8 @@
 <script>
     $(function () {
-
         const $form = $('#appareilForm');
         const $submitBtn = $('#appareil_submit');
-
         let filesArray = [];
-
         function showToast(message, type = 'success') {
             Toastify({
                 text: message,
@@ -15,28 +12,22 @@
                 backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
             }).showToast();
         }
-
         function startLoading() {
             $submitBtn.prop('disabled', true);
             $submitBtn.find('.indicator-label').hide();
             $submitBtn.find('.indicator-progress').show();
         }
-
         function stopLoading() {
             $submitBtn.prop('disabled', false);
             $submitBtn.find('.indicator-label').show();
             $submitBtn.find('.indicator-progress').hide();
         }
-
         function clearErrors() {
             $form.find('.is-invalid').removeClass('is-invalid');
             $form.find('.invalid-feedback').remove();
         }
-
         function showFieldErrors(errors) {
-
             Object.keys(errors).forEach(function (field) {
-
                 const messages = errors[field];
 
                 let $field;
@@ -56,10 +47,7 @@
                 }
             });
         }
-
-        // ======================
-        // FILE PREVIEW SYSTEM
-        // ======================
+  
         const input = document.getElementById('photo-input');
         const previewContainer = document.getElementById('preview-container');
 
@@ -70,9 +58,7 @@
                 renderPreview();
             });
         }
-
         function renderPreview() {
-
             if (!previewContainer) return;
 
             previewContainer.innerHTML = '';
@@ -106,7 +92,6 @@
 
             updateInputFiles();
         }
-
         if (previewContainer) {
             previewContainer.addEventListener('click', function (e) {
                 if (e.target.classList.contains('remove-img')) {
@@ -129,9 +114,6 @@
             }
         }
 
-        // ======================
-        // SUBMIT AJAX
-        // ======================
         $form.on('submit', function (e) {
             e.preventDefault();
 
@@ -194,12 +176,7 @@
 
         const $form = $('#kt_appareil_edit_form');
         const $submitBtn = $form.find('button[type="submit"]');
-
         let appareilId = null;
-
-        // =====================
-        // TOAST GLOBAL
-        // =====================
         function showToast(message, type = 'success') {
             Toastify({
                 text: message,
@@ -209,10 +186,6 @@
                 backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
             }).showToast();
         }
-
-        // =====================
-        // ERREURS
-        // =====================
         function clearErrors() {
             $form.find('.is-invalid').removeClass('is-invalid');
             $form.find('.invalid-feedback').remove();
@@ -232,10 +205,6 @@
                 }
             });
         }
-
-        // =====================
-        // LOADING BUTTON
-        // =====================
         function startLoading() {
             $submitBtn.prop('disabled', true);
             $submitBtn.data('old-text', $submitBtn.text());
@@ -247,9 +216,6 @@
             $submitBtn.text($submitBtn.data('old-text') || 'Mettre à jour');
         }
 
-        // =====================
-        // OUVERTURE MODAL
-        // =====================
         $(document).on('click', '[data-bs-target="#kt_appareil_edit"]', function () {
 
             const $btn = $(this);
@@ -258,6 +224,8 @@
             // champs simples
             $('#edit_nom').val($btn.data('nom'));
             $('#edit_marque').val($btn.data('marque'));
+            $('#edit_provenance').val($btn.data('provenance'));
+            $('#edit_entrepot').val($btn.data('entrepot'));
             $('#edit_type').val($btn.data('type'));
             $('#edit_numero_serie').val($btn.data('numero_serie'));
             $('#edit_code_equipement').val($btn.data('code_equipement'));
@@ -284,7 +252,7 @@
             const showUrl = showUrlTemplate.replace('__ID__', appareilId);
             const storageBase = @json(asset('storage'));
 
-            // charger photos existantes
+
             $.ajax({
                 url: showUrl,
                 method: 'GET',
@@ -320,7 +288,6 @@
                         </button>
                     </div>
                 `);
-
                     $inputs.append(`
                     <input type="hidden" id="${inputId}" name="existing_photos[]" value="${path}">
                 `);
@@ -329,19 +296,12 @@
             });
 
         });
-
-        // =====================
-        // SUPPRESSION PHOTO EXISTANTE
-        // =====================
         $(document).on('click', '.js-remove-existing-photo', function () {
             const id = $(this).data('target');
             $('#' + id).remove();
             $(this).closest('.position-relative').remove();
         });
 
-        // =====================
-        // PREVIEW NOUVELLES PHOTOS
-        // =====================
         $('#edit_photo_input').on('change', function () {
 
             const $preview = $('#edit_new_photos_preview');
@@ -364,20 +324,13 @@
             });
         });
 
-        // =====================
-        // SUBMIT UPDATE
-        // =====================
         $form.on('submit', function (e) {
             e.preventDefault();
-
             clearErrors();
             startLoading();
-
             const formData = new FormData(this);
-
             const updateUrlTemplate = @json(route('appareils.update', ['appareil' => '__ID__']));
             const updateUrl = updateUrlTemplate.replace('__ID__', appareilId);
-
             $.ajax({
                 url: updateUrl,
                 method: 'POST',
@@ -416,7 +369,6 @@
 
     });
 
-
     //Ajouter une action 
     $(function () {
         const $modal = $('#action_modal');
@@ -424,6 +376,37 @@
         const $submitBtn = $form.find('#appareil_submit');
 
         let isSubmitting = false;
+
+        function countWords(text) {
+            const t = (text || '').trim();
+            if (!t) return 0;
+            return t.split(/\s+/).filter(Boolean).length;
+        }
+
+        function clampWords(text, maxWords) {
+            const t = (text || '').trim();
+            if (!t) return '';
+            const words = t.split(/\s+/).filter(Boolean);
+            if (words.length <= maxWords) return text;
+            return words.slice(0, maxWords).join(' ');
+        }
+
+        function updateCounters() {
+            const intervenant = String($form.find('[name="intervenant"]').val() || '');
+            const resultat = String($form.find('[name="resultat"]').val() || '');
+            const decision = String($form.find('[name="decision"]').val() || '');
+            const piece = String($form.find('[name="piece"]').val() || '');
+            const description = String($form.find('[name="description"]').val() || '');
+
+            $('#intervenant_counter').text(`${intervenant.length}/255`);
+            $('#resultat_counter').text(`${resultat.length}/255`);
+            $('#decision_counter').text(`${decision.length}/255`);
+            $('#piece_counter').text(`${piece.length}/255`);
+
+            const words = countWords(description);
+            $('#description_counter').text(`${words}/1000 mots`);
+        }
+
         function showToast(message, type = 'success') {
             Toastify({
                 text: message,
@@ -478,11 +461,33 @@
 
             $('#autre_container').hide();
             $('#categorie').val('').trigger('change');
+            setTimeout(updateCounters, 0);
         });
+        $(document).on(
+            'input',
+            '#action_modal_form [name="intervenant"], #action_modal_form [name="resultat"], #action_modal_form [name="decision"], #action_modal_form [name="piece"]',
+            function () {
+            updateCounters();
+        });
+        $(document).on('input', '#action_modal_form [name="description"]', function () {
+            const current = String($(this).val() || '');
+            const clamped = clampWords(current, 1000);
+            if (clamped !== current) {
+                $(this).val(clamped);
+            }
+            updateCounters();
+        });
+
         $form.on('submit', function (e) {
             console.log('envoyé');
             e.preventDefault();
             if (isSubmitting) return;
+            const description = String($form.find('[name="description"]').val() || '');
+            if (countWords(description) > 1000) {
+                showToast('La description est limitée à 1000 mots.', 'error');
+                updateCounters();
+                return;
+            }
             clearErrors();
             isSubmitting = true;
             setLoading(true);
@@ -497,9 +502,7 @@
                 }
             })
                 .done(function (response) {
-
                     showToast(response.message || 'Action ajoutée avec succès');
-
                     $form[0].reset();
                     $('#autre_container').hide();
                     $('#categorie').val('').trigger('change');
@@ -527,7 +530,6 @@
         });
 
     });
-
     //Archiver
     $(function () {
         const $modalEl = document.getElementById('deleteModal');
@@ -557,7 +559,7 @@
         function setLoading(state) {
             $submitBtn.prop('disabled', state);
 
-            // ⚠️ IMPORTANT : on manipule les spans, PAS le texte du bouton
+          
             $submitBtn.find('.indicator-label').toggle(!state);
             $submitBtn.find('.indicator-progress').toggle(state);
         }
@@ -612,20 +614,92 @@
 
     });
 
+    //Désarchiver
+    $(function () {
+        const $modalEl = document.getElementById('restoreModal');
+        if (!$modalEl) return;
+        const $modal = bootstrap.Modal.getOrCreateInstance($modalEl);
+        const $form = $('#restoreForm');
+        const $submitBtn = $form.find('button[type="submit"]');
 
+        let actionUrl = null;
+        let isSubmitting = false;
 
+        function showToast(message, type = 'success') {
+            if (window.showToast) {
+                window.showToast(message, type);
+                return;
+            }
+
+            Toastify({
+                text: message,
+                duration: 3000,
+                gravity: "top",
+                position: "right",
+                backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
+            }).showToast();
+        }
+
+        function setLoading(state) {
+            $submitBtn.prop('disabled', state);
+            $submitBtn.find('.indicator-label').toggle(!state);
+            $submitBtn.find('.indicator-progress').toggle(state);
+        }
+
+        $(document).on('click', '.btn-restore', function () {
+            actionUrl = $(this).data('action');
+            $form.attr('action', actionUrl);
+            $modal.show();
+        });
+
+        $form.on('submit', function (e) {
+            e.preventDefault();
+            if (isSubmitting) return;
+
+            isSubmitting = true;
+            setLoading(true);
+
+            $.ajax({
+                url: actionUrl,
+                method: 'POST',
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content'),
+                    _method: 'PATCH'
+                },
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+                .done(function (response) {
+                    showToast(response.message || 'Désarchivé avec succès', 'success');
+                    $modal.hide();
+                    setTimeout(() => location.reload(), 500);
+                })
+                .fail(function (xhr) {
+                    showToast(
+                        xhr.responseJSON?.message || 'Erreur lors du désarchivage',
+                        'error'
+                    );
+                })
+                .always(function () {
+                    isSubmitting = false;
+                    setLoading(false);
+                });
+        });
+    });
+    
     //Recherche...
     $(function () {
         const appareilsSearchUrl = @json(route('appareils.search'));
         const $searchInput = $('#searchInput');
         const $societeFilter = $('#societeFilter');
-        const $tableBody = $('#appareilsTableBody');
         const $filterForm = $('#filterForm');
-        const $paginationContainer = $('#paginationContainer');
+        const $statusFilter = $('#statusFilter');
+        const $datapart = $('#datapart-container');
 
         let timer = null;
         let currentPage = 1;
-
         function showToast(message, type = 'success') {
             Toastify({
                 text: message,
@@ -635,235 +709,6 @@
                 backgroundColor: type === 'success' ? "#17a2b8" : "#dc3545",
             }).showToast();
         }
-
-        // ======================
-        // TABLE RENDER
-        // ======================
-        function renderAppareilsTable(data) {
-
-            if (!data || data.length === 0) {
-                $tableBody.html(`
-                <tr>
-                    <td colspan="19" class="text-center">
-                        Aucun appareil trouvé
-                    </td>
-                </tr>
-            `);
-                return;
-            }
-
-            let html = '';
-
-            data.forEach(appareil => {
-
-                // ======================
-                // IMAGE
-                // ======================
-                let imageTd = '';
-
-                if (appareil.photos && appareil.photos.length > 0) {
-                    imageTd = `
-                    <img src="/storage/${appareil.photos[0]}"
-                        class="rounded-circle me-2"
-                        width="40"
-                        height="40"
-                        style="object-fit: cover;">
-                `;
-                } else {
-                    let initiale = (appareil.nom ?? '?').charAt(0).toUpperCase();
-
-                    imageTd = `
-                    <div class="rounded-circle bg-secondary me-2 d-flex align-items-center justify-content-center"
-                         style="width:40px; height:40px; color:white;">
-                        ${initiale}
-                    </div>
-                `;
-                }
-
-                // ======================
-                // ACTIONS CONDITIONNELLES
-                // ======================
-                let actionsHtml = '';
-
-                if (!window.userHasRoleTout) {
-
-                    actionsHtml = `
-                    <div class="menu-item px-3">
-                        <a href="#"
-                           data-bs-toggle="modal"
-                           data-bs-target="#action_modal"
-                           data-appareil-id="${appareil.id}"
-                           class="menu-link px-3">
-                            <i class="bi bi-plus-circle me-2 text-success"></i>
-                            Ajouter une action
-                        </a>
-                    </div>
-
-                    <div class="menu-item px-3">
-                        <a href="#"
-                           data-bs-toggle="modal"
-                           data-bs-target="#kt_appareil_edit"
-                           data-id="${appareil.id}"
-                           data-nom="${appareil.nom ?? ''}"
-                           data-marque="${appareil.marque ?? ''}"
-                           data-type="${appareil.type ?? ''}"
-                           data-fournisseur="${appareil.fournisseur ?? ''}"
-                           data-numero_serie="${appareil.numero_serie ?? ''}"
-                           data-code_equipement="${appareil.code_equipement ?? ''}"
-                           data-designation="${appareil.designation ?? ''}"
-                           data-domaine_mesure="${appareil.domaine_mesure ?? ''}"
-                           data-plage_mesure="${appareil.plage_mesure ?? ''}"
-                           data-bon_commande="${appareil.bon_commande ?? ''}"
-                           data-laboratoire="${appareil.laboratoire ?? ''}"
-                           data-certificat_numero="${appareil.certificat_numero ?? ''}"
-                           data-date_certificat="${appareil.date_certificat ?? ''}"
-                           data-periodicite="${appareil.periodicite ?? ''}"
-                           data-date_reception="${appareil.date_reception ?? ''}"
-                           data-date_mise_service="${appareil.date_mise_service ?? ''}"
-                           class="menu-link px-3">
-                            <i class="bi bi-pencil-square me-2 text-warning"></i>
-                            Modifier
-                        </a>
-                    </div>
-
-                    <div class="menu-item px-3">
-                        <form method="POST" action="/appareils/${appareil.id}" class="archive-form">
-
-                            <input type="hidden" name="_token" value="${window.csrf_token}">
-                            <input type="hidden" name="_method" value="DELETE">
-
-                            <button type="button"
-                                class="menu-link px-3 border-0 bg-transparent w-100 text-start btn-archive"
-                                data-bs-toggle="modal"
-                                data-bs-target="#deleteModal"
-                                data-action="/equipements/${appareil.id}">
-
-                                <i class="bi bi-archive me-2 text-danger"></i>
-                                Archiver
-                            </button>
-
-                        </form>
-                    </div>
-                `;
-                }
-
-                // ======================
-                // FICHE URL
-                // ======================
-                let ficheUrl = window.routes.fiche.replace('__ID__', appareil.id);
-
-                // ======================
-                // ROW
-                // ======================
-                html += `
-            <tr>
-
-                <td class="d-flex align-items-center">
-                    ${imageTd}
-                </td>
-
-                <td>${appareil.nom ?? '-'}</td>
-                <td>${appareil.marque ?? '-'}</td>
-                <td>${appareil.type ?? '-'}</td>
-                <td>${appareil.numero_serie ?? '-'}</td>
-                <td>${appareil.domaine_mesure ?? '-'}</td>
-                <td>${appareil.code_equipement ?? '-'}</td>
-                <td>${appareil.designation ?? '-'}</td>
-                <td>${appareil.plage_mesure ?? '-'}</td>
-                <td>${appareil.fournisseur ?? '-'}</td>
-                <td>${appareil.bon_commande ?? '-'}</td>
-                <td>${appareil.laboratoire ?? '-'}</td>
-                <td>${appareil.certificat_numero ?? '-'}</td>
-                <td>${appareil.date_certificat ?? '-'}</td>
-                <td>${appareil.periodicite ?? '-'}</td>
-                <td>${appareil.date_reception ?? '-'}</td>
-                <td>${appareil.date_mise_service ?? '-'}</td>
-                <td>${appareil.societe?.nom ?? '-'}</td>
-
-                <td class="text-end">
-                    <a href="#"
-                       class="btn btn-light btn-active-light-primary btn-sm"
-                       data-kt-menu-trigger="click"
-                       data-kt-menu-placement="bottom-end">
-
-                        Actions
-                        <span class="svg-icon svg-icon-5 m-0">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
-                                 viewBox="0 0 24 24" fill="none">
-                                <path d="M11.4343 12.7344L7.25 8.55005C6.83579 8.13583 6.16421 8.13584 5.75 8.55005C5.33579 8.96426 5.33579 9.63583 5.75 10.05L11.2929 15.5929C11.6834 15.9835 12.3166 15.9835 12.7071 15.5929L18.25 10.05C18.6642 9.63584 18.6642 8.96426 18.25 8.55005C17.8358 8.13584 17.1642 8.13584 16.75 8.55005L12.5657 12.7344C12.2533 13.0468 11.7467 13.0468 11.4343 12.7344Z"
-                                      fill="black"/>
-                            </svg>
-                        </span>
-                    </a>
-
-                    <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 fw-bold fs-7 w-200px py-4"
-                         data-kt-menu="true">
-
-                        <div class="menu-item px-3">
-                            <a href="${ficheUrl}" class="menu-link px-3">
-                                <i class="bi bi-file-earmark-text me-2 text-primary"></i>
-                                Voir la fiche technique
-                            </a>
-                        </div>
-
-                        ${actionsHtml}
-
-                    </div>
-                </td>
-
-            </tr>
-            `;
-            });
-
-            $tableBody.html(html);
-
-            // REINIT METRONIC MENU
-            if (window.KTMenu) {
-                KTMenu.createInstances();
-            }
-        }
-
-        // ======================
-        // PAGINATION
-        // ======================
-        function renderAppareilsPagination(meta) {
-
-            if (!meta || meta.last_page <= 1 || meta.total <= meta.per_page) {
-                $paginationContainer.html('');
-                return;
-            }
-
-            let html = `<ul class="pagination">`;
-
-            meta.links.forEach(link => {
-
-                let label = link.label;
-                if (label.includes('Previous')) label = '«';
-                if (label.includes('Next')) label = '»';
-
-                let page = null;
-
-                if (link.url) {
-                    const url = new URL(link.url, window.location.origin);
-                    page = url.searchParams.get('page');
-                }
-
-                html += `
-                <li class="page-item ${link.active ? 'active' : ''} ${!link.url ? 'disabled' : ''}">
-                    <a href="#" class="page-link" data-page="${page}">
-                        ${label}
-                    </a>
-                </li>
-            `;
-            });
-
-            html += `</ul>`;
-            $paginationContainer.html(html);
-
-
-        }
-
-
         // ======================
         // FETCH
         // ======================
@@ -877,6 +722,7 @@
                 data: {
                     search: $searchInput.val().trim(),
                     societe: $societeFilter.val(),
+                    status: $statusFilter.val(),
                     page
                 },
                 headers: {
@@ -884,22 +730,22 @@
                     'Accept': 'application/json'
                 },
                 beforeSend: function () {
-                    $tableBody.html(`<tr><td colspan="19" class="text-center">Chargement...</td></tr>`);
+                    $datapart.html(`<div class="text-center py-10">Chargement...</div>`);
                 }
             })
 
                 .done(function (response) {
-                    renderAppareilsTable(response.data);
-                    renderAppareilsPagination(response);
+                    $datapart.html(response.html || '');
+                    if (window.KTMenu) {
+                        KTMenu.createInstances();
+                    }
                 })
                 .fail(function () {
                     showToast('Erreur lors du chargement', 'error');
                 });
         }
 
-        // ======================
-        // DEBOUNCE
-        // ======================
+  
         function debounceFetch() {
             clearTimeout(timer);
             timer = setTimeout(() => fetchAppareils(1), 400);
@@ -910,6 +756,7 @@
         // ======================
         $searchInput.on('keyup', debounceFetch);
         $societeFilter.on('change', () => fetchAppareils(1));
+        $statusFilter.on('change', () => fetchAppareils(1));
 
         if ($filterForm.length) {
             $filterForm.on('submit', function (e) {
@@ -918,13 +765,13 @@
             });
         }
 
-        $(document).on('click', '.page-link', function (e) {
+        $(document).on('click', '#datapart-container .pagination a', function (e) {
             e.preventDefault();
-
-            const page = $(this).data('page');
-
-            if (!page || page === "null" || page === "undefined") return;
-
+            const href = $(this).attr('href');
+            if (!href || href === '#') return;
+            const url = new URL(href, window.location.origin);
+            const page = url.searchParams.get('page');
+            if (!page) return;
             fetchAppareils(page);
         });
 
@@ -961,10 +808,8 @@
 
     });
 
-
     //Chargement du bouton Export
     $(function () {
-
         const $form = $('#export_liste form');
         const $submitBtn = $('#export_submit');
 
@@ -981,20 +826,11 @@
         }
 
         $form.on('submit', function () {
-
-            // démarre loader immédiatement
             startLoading();
-
-            // IMPORTANT :
-            // on ne bloque pas le submit sinon le fichier ne télécharge pas
-
-            // sécurité : réactiver après 5-10 sec (cas erreur ou download long)
             setTimeout(function () {
                 stopLoading();
             }, 800);
         });
-
-        // optionnel : reset quand modal se ferme
         $('#export_liste').on('hidden.bs.modal', function () {
             stopLoading();
         });

@@ -38,6 +38,25 @@ class LoginController extends Controller
                 $request->session()->regenerate();
 
                 $user = Auth::user();
+                if ($user && (int) $user->status !== 1) {
+                    Auth::logout();
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+
+                    $message = 'Votre compte a été désactivé. Veuillez contacter votre administrateur.';
+                    if ($wantsJson) {
+                        return response()->json([
+                            'message' => $message,
+                            'errors' => [
+                                'email' => [$message],
+                            ],
+                        ], 403);
+                    }
+                    return back()
+                        ->withErrors(['email' => $message])
+                        ->withInput($request->except('password'))
+                        ->with('error', $message);
+                }
                 $this->activityLogService->log('Connexion utilisateur', $user?->societe->nom ?? '-');
                 if ($wantsJson) {
                     return response()->json([

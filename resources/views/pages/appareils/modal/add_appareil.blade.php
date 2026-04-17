@@ -55,13 +55,23 @@
                             <input type="text" name="type" class="form-control form-control-solid"
                                 value="{{ old('type') }}">
                         </div>
+                        
+                        <div class="col-md-6">
+                            <label class="fw-bold mb-2">Provenance</label>
+                            <input type="text" name="provenance" class="form-control form-control-solid"
+                                value="{{ old('provenance') }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="fw-bold mb-2">Entrepôt<span class="text-danger">*</span></label>
+                            <input type="text" name="entrepot" class="form-control form-control-solid"
+                                value="{{ old('entrepot') }}">
+                        </div>
 
                         <div class="col-md-6">
                             <label class="fw-bold mb-2">Numéro de série</label>
                             <input type="text" name="numero_serie" class="form-control form-control-solid"
                                 value="{{ old('numero_serie') }}">
                         </div>
-
                         <!-- NOUVEAUX CHAMPS -->
                         <div class="col-md-6">
                             <label class="fw-bold mb-2">Code équipement</label>
@@ -137,10 +147,12 @@
                     </div>
 
                     <div class="mb-5">
-                        <label class="fw-bold mb-2">Photos</label>
+                        <label class="fw-bold mb-2">Photos     <span class="text-muted d-block mb-2">
+                            Formats acceptés : JPG, JPEG, PNG, SVG - Taille max : 5 Mo
+                        </span> </label>
                     
                         <input type="file" id="photo-input" name="photos[]" 
-                               class="form-control" accept="image/*" multiple>
+                               class="form-control" accept=".jpg,.jpeg,.png," multiple>
                     
                         <!-- Galerie preview -->
                         <div id="preview-container" class="d-flex flex-wrap mt-3"></div>

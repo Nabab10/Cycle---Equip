@@ -1,6 +1,13 @@
 <!-- TABLE CONTAINER -->
 <div id="kt_table_users_wrapper" class="dataTables_wrapper dt-bootstrap4 no-footer">
     <div class="table-responsive custom-table-responsive">
+        <div class="scroll-hint" aria-hidden="true">
+            <span class="scroll-hint__fade"></span>
+            <span class="scroll-hint__badge">
+                <i class="bi bi-chevron-double-right me-1"></i>
+                Scroll
+            </span>
+        </div>
         <table class="table align-middle table-row-dashed fs-6 gy-5 dataTable no-footer" id="kt_table_users">
             <thead>
                 <tr class="text-start text-muted fw-bolder fs-7 text-uppercase gs-0">
@@ -24,12 +31,13 @@
                     <th class="min-w-125px">Date de reception</th>
                     <th class="min-w-150px">Date de mise en service</th>
                     <th class="min-w-125px">Société</th>
+                    <th class="min-w-125px">Statut</th>
                     <th class="text-end min-w-100px">Actions</th>
                 </tr>
             </thead>
             <tbody id="appareilsTableBody" class="text-gray-600 fw-bold">
-                @forelse($appareils->where('status', 1) as $appareil)
-                    <tr class="odd">
+                @forelse($appareils as $appareil)
+                    <tr class="odd {{ (int) $appareil->status !== 1 ? 'appareil-inactif' : '' }}">
                         <td class="d-flex align-items-center">
                             @if(!empty($appareil->photos) && count($appareil->photos) > 0)
                                 <img 
@@ -50,7 +58,6 @@
                         <td>{{ $appareil->nom }}</td>
                         <td>{{ $appareil->entrepot ?? '-' }}</td>
                         <td>{{ $appareil->provenance ?? '-' }}</td>
-                        <td>{{ $appareil->nom }}</td>
                         <td>{{ $appareil->marque ?? '-' }}</td>
                         <td>{{ $appareil->type ?? '-' }}</td>
                         <td>{{ $appareil->numero_serie ?? '-' }}</td>
@@ -67,6 +74,13 @@
                         <td>{{ $appareil->date_reception ?? '-' }}</td>
                         <td>{{ $appareil->date_mise_service ?? '-' }}</td>
                         <td>{{ $appareil->societe->nom ?? '-' }}</td>
+                        <td>
+                            @if($appareil->status == 1)
+                                <span class="badge badge-light-success">Actif</span>
+                            @else
+                                <span class="badge badge-light-danger">Inactif</span>
+                            @endif
+                        </td>
                         <td class="text-end">
                             <a href="#" class="btn btn-light btn-active-light-primary btn-sm"
                                 data-kt-menu-trigger="click" data-kt-menu-placement="bottom-end">
@@ -89,53 +103,64 @@
                                         Voir la fiche technique
                                     </a>
                                 </div>
-                                @if(!auth()->user()->hasRole('tout'))
+                                @if((int) $appareil->status !== 1)
                                     <div class="menu-item px-3">
-                                        <a data-bs-toggle="modal" data-bs-target="#action_modal"
-                                            data-appareil-id="{{ $appareil->id }}" class="menu-link px-3">
-                                            <i class="bi bi-plus-circle me-2 text-success"></i>
-                                            Ajouter une action
-                                        </a>
+                                        <button type="button"
+                                            class="menu-link px-3 border-0 bg-transparent w-100 text-start btn-restore"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#restoreModal"
+                                            data-action="{{ route('appareils.restore', $appareil->id) }}">
+                                            <i class="bi bi-arrow-counterclockwise me-2 text-success"></i>
+                                            Désarchiver
+                                        </button>
                                     </div>
-                                    <div class="menu-item px-3">
-                                        <a href="#" data-bs-toggle="modal" data-bs-target="#kt_appareil_edit"
-                                            data-id="{{ $appareil->id }}" data-nom="{{ $appareil->nom }}"
-                                            data-marque="{{ $appareil->marque }}" data-type="{{ $appareil->type }}"
-                                            data-fournisseur="{{ $appareil->fournisseur }}"
-                                            data-numero_serie="{{ $appareil->numero_serie }}"
-                                            data-code_equipement="{{ $appareil->code_equipement }}"
-                                            data-designation="{{ $appareil->designation }}"
-                                            data-domaine_mesure="{{ $appareil->domaine_mesure }}"
-                                            data-plage_mesure="{{ $appareil->plage_mesure }}"
-                                            data-bon_commande="{{ $appareil->bon_commande }}"
-                                            data-laboratoire="{{ $appareil->laboratoire }}"
-                                            data-certificat_numero="{{ $appareil->certificat_numero }}"
-                                            data-date_certificat="{{ $appareil->date_certificat }}"
-                                            data-periodicite="{{ $appareil->periodicite }}"
-                                            data-date_reception="{{ $appareil->date_reception }}"
-                                            data-date_mise_service="{{ $appareil->date_mise_service }}"
-                                            class="menu-link px-3">
-                                            <i class="bi bi-pencil-square me-2 text-warning"></i>
-                                            Modifier
-                                        </a>
-                                    </div>
-
-                                    <div class="menu-item px-3">
-                                        <form action="{{ route('appareils.destroy', $appareil->id) }}" method="POST" class="archive-form">
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="button"
-                                                class="menu-link px-3 border-0 bg-transparent w-100 text-start btn-archive"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#deleteModal"
-                                                data-action="{{ route('appareils.destroy', $appareil->id) }}">
-                                                
-                                                <i class="bi bi-archive me-2 text-danger"></i>
-                                                Archiver
-                                            </button>
-                                        </form>
-                                    </div>
+                                @else
+                                    @if(!auth()->user()->hasRole('tout'))
+                                        <div class="menu-item px-3">
+                                            <a data-bs-toggle="modal" data-bs-target="#action_modal"
+                                                data-appareil-id="{{ $appareil->id }}" class="menu-link px-3">
+                                                <i class="bi bi-plus-circle me-2 text-success"></i>
+                                                Ajouter une action
+                                            </a>
+                                        </div>
+                                        <div class="menu-item px-3">
+                                            <a href="#" data-bs-toggle="modal" data-bs-target="#kt_appareil_edit"
+                                                data-id="{{ $appareil->id }}" data-nom="{{ $appareil->nom }}"
+                                                data-marque="{{ $appareil->marque }}" data-type="{{ $appareil->type }}"  data-provenance="{{ $appareil->provenance }}"
+                                                data-fournisseur="{{ $appareil->fournisseur }}" data-entrepot="{{ $appareil->entrepot }}"
+                                                data-numero_serie="{{ $appareil->numero_serie }}"
+                                                data-code_equipement="{{ $appareil->code_equipement }}"
+                                                data-designation="{{ $appareil->designation }}"
+                                                data-domaine_mesure="{{ $appareil->domaine_mesure }}"
+                                                data-plage_mesure="{{ $appareil->plage_mesure }}"
+                                                data-bon_commande="{{ $appareil->bon_commande }}"
+                                                data-laboratoire="{{ $appareil->laboratoire }}"
+                                                data-certificat_numero="{{ $appareil->certificat_numero }}"
+                                                data-date_certificat="{{ $appareil->date_certificat }}"
+                                                data-periodicite="{{ $appareil->periodicite }}"
+                                                data-date_reception="{{ $appareil->date_reception }}"
+                                                data-date_mise_service="{{ $appareil->date_mise_service }}"
+                                                class="menu-link px-3">
+                                                <i class="bi bi-pencil-square me-2 text-warning"></i>
+                                                Modifier
+                                            </a>
+                                        </div>
+                                        <div class="menu-item px-3">
+                                            <form action="{{ route('appareils.destroy', $appareil->id) }}" method="POST" class="archive-form">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="button"
+                                                    class="menu-link px-3 border-0 bg-transparent w-100 text-start btn-archive"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#deleteModal"
+                                                    data-action="{{ route('appareils.destroy', $appareil->id) }}">
+                                                    
+                                                    <i class="bi bi-archive me-2 text-danger"></i>
+                                                    Archiver
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @endif
                                 @endif
                             </div>
                         </td>
@@ -159,6 +184,7 @@
 .custom-table-responsive {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+    position: relative;
 }
 
 .table th,
@@ -170,6 +196,66 @@
 
 .table tr {
     height: 50px;
+}
+
+.scroll-hint {
+    position: sticky;
+    right: 0;
+    top: 8px;
+    height: 0;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.scroll-hint__fade {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 64px;
+    height: 44px;
+    background: linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.95));
+    border-radius: 10px;
+}
+
+.scroll-hint__badge {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #3f4254;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(0,0,0,0.08);
+    border-radius: 999px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    animation: scrollHintPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes scrollHintPulse {
+    0%, 100% { transform: translateX(0); opacity: 0.85; }
+    50% { transform: translateX(-6px); opacity: 1; }
+}
+
+.appareil-inactif .scroll-hint__badge {
+    opacity: 0.85;
+}
+
+.appareil-inactif {
+    background: #f5f8fa;
+    color: #a1a5b7 !important;
+}
+
+.appareil-inactif td {
+    color: #a1a5b7 !important;
+}
+
+.appareil-inactif img,
+.appareil-inactif .rounded-circle {
+    filter: grayscale(100%);
+    opacity: 0.75;
 }
 
 
@@ -186,10 +272,8 @@
     background: #fff;
     z-index: 10;
 }
-
 .mt-5 {
     display: flex;
     justify-content: center;
 }
 </style>
-@include('pages.appareils.modal.delete')

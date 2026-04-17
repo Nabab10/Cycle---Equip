@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Mail\SendPasswordMail;
+use App\Mail\UserDisabledMail;
 use App\Models\Societe;
 use App\Models\User;
 use App\Services\ActivityLogService;
@@ -219,6 +220,19 @@ class UserController extends Controller
         $message = $newStatus === 1
             ? 'Utilisateur activé avec succès.'
             : 'Utilisateur désactivé avec succès.';
+
+        if ($newStatus === 0) {
+            try {
+                Mail::to($user->email)->send(new UserDisabledMail($user));
+            } catch (Exception $e) {
+                Log::error('Erreur lors de l\'envoi du mail de désactivation utilisateur', [
+                    'user_id' => $user->id,
+                    'email' => $user->email,
+                    'message' => $e->getMessage(),
+                    'trace' => $e->getTraceAsString(),
+                ]);
+            }
+        }
 
         if (request()->ajax() || request()->wantsJson()) {
             return response()->json([

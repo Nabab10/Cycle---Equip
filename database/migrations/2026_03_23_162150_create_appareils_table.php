@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('nom');
             $table->string('marque')->nullable();
             $table->string('provenance')->nullable();
-            $table->string('entrepot')->nullable();
+            $table->string('entrepot');
             $table->string('type')->nullable();
             $table->string('numero_serie')->nullable();
             $table->string('code_equipement')->nullable();

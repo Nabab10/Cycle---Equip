@@ -1,299 +1,293 @@
 <?php
 
 namespace App\Http\Controllers;
-use App\Models\Log;
-use Illuminate\Http\Request;
-use App\Models\Appareil;
-use Illuminate\Support\Facades\Auth;
-use Maatwebsite\Excel\Facades\Excel;
+
 use App\Exports\AppareilsExport;
-use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\Appareil;
 use App\Models\Societe;
+use App\Services\ActivityLogService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log as LaravelLog;
 use Illuminate\Validation\Rule;
+use Maatwebsite\Excel\Facades\Excel;
+
 
 class AppareilController extends Controller
 {
+    public function __construct(private ActivityLogService $activityLogService) {}
 
-public function index(Request $request)
-{
-    $user = auth()->user(); // ✅
+    public function index(Request $request)
+    {
+        $user = Auth::user();
+        $query = Appareil::with('societe')
+            ->visibleByUser($user);
 
-    $query = Appareil::with('societe')
-        ->visibleByUser($user)
-        ->actif();
-
-    // 🔎 Recherche
-    if ($search = $request->get('search')) {
-        $search = strtolower($search);
-        $query->where(function ($q) use ($search) {
-            $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-              ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
-              ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
-              ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
-        });
-    }
-
-    if ($societeId = $request->get('societe')) {
-    $query->where('societe_id', $societeId);
-}
-
-    $$appareils = $query->orderBy('created_at', 'desc')->paginate(10);
-
-    // 🔹 Récupérer toutes les sociétés pour le filtre
-    $societes = Societe::orderBy('nom')->get();
-
-    return view('pages.appareils.dashboard', compact('appareils', 'societes'));
-}
-
-   public function store(Request $request)
-{
-
-$user = Auth::user();
-    $societe = $user->getSociete();
-
-    if (!$societe) {
-        return back()->withErrors(['Aucune société associée'], 'appareilErrors');
-    }
-    // ✅ VALIDATION
-    $request->validate([
-        'nom' => [
-        'required',
-        'string',
-        'max:255',
-        Rule::unique('appareils', 'nom')
-            ->where(function ($query) use ($societe) {
-                return $query->where('societe_id', $societe->id);
-            }),
-    ],
-        'marque' => 'nullable|string|max:255',
-        'type' => 'nullable|string|max:255',
-        'fournisseur' => 'nullable|string|max:255',
-        'numero_serie' => 'nullable|string|max:255',
-        'code_equipement' => 'nullable|string|max:255',
-        'designation' => 'nullable|string|max:255',
-        'domaine_mesure' => 'nullable|string|max:255',
-        'plage_mesure' => 'nullable|string|max:255',
-        'bon_commande' => 'nullable|string|max:255',
-        'laboratoire' => 'nullable|string|max:255',
-        'certificat_numero' => 'nullable|string|max:255',
-        'date_certificat' => 'nullable|date',
-        'periodicite' => 'nullable|integer',
-        'date_reception' => 'nullable|date',
-        'date_mise_service' => 'nullable|date',
-        'photos.*' => 'nullable|image|max:5120',
-    ], [
-        'nom.required' => 'Le nom de l’appareil est obligatoire.',
-        'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
-        'marque.string' => 'La marque doit être une chaîne de caractères.',
-        'type.string' => 'Le type doit être une chaîne de caractères.',
-        'numero_serie.string' => 'Le numéro de série doit être une chaîne.',
-        'photos.*.image' => 'Chaque fichier doit être une image (jpg, jpeg, png, etc.).',
-        'photos.*.max' => 'Chaque image ne peut dépasser 5 Mo.',
-    ], [], 'appareilErrors');
-
-    // ✅ USER & SOCIETE
-    $user = Auth::user();
-    $societe = $user->getSociete();
-
-    if (!$societe) {
-        return back()->withErrors(['Aucune société associée'], 'appareilErrors');
-    }
-
-    // ✅ GESTION DES PHOTOS (MULTIPLE)
-    $photosPaths = [];
-    if ($request->hasFile('photos')) {
-        foreach ($request->file('photos') as $photo) {
-            if ($photo->isValid()) {
-                $photosPaths[] = $photo->store('appareils', 'public');
+        if (($status = $request->get('status')) !== null && $status !== '') {
+            if (in_array((string) $status, ['0', '1'], true)) {
+                $query->where('status', (int) $status);
             }
         }
-    }
-
-    // ✅ INSERTION APPAREIL
-    $appareil = Appareil::create([
-        'nom' => $request->nom,
-        'marque' => $request->marque,
-        'type' => $request->type,
-        'numero_serie' => $request->numero_serie,
-        'code_equipement' => $request->code_equipement,
-        'designation' => $request->designation,
-        'fournisseur' => $request->fournisseur,
-        'domaine_mesure' => $request->domaine_mesure,
-        'plage_mesure' => $request->plage_mesure,
-        'bon_commande' => $request->bon_commande,
-        'laboratoire' => $request->laboratoire,
-        'certificat_numero' => $request->certificat_numero,
-        'date_certificat' => $request->date_certificat,
-        'periodicite' => $request->periodicite,
-        'date_reception' => $request->date_reception,
-        'date_mise_service' => $request->date_mise_service,
-        'photos' => !empty($photosPaths) ? $photosPaths : null,
-        'societe_id' => $societe->id,
-        'statut' => 1,
-    ]);
-
-    // 🔹 LOG
-    Log::create([
-        'nom' => $user->nom,
-        'prenom' => $user->prenom,
-        'action' => "Ajouté appareil: {$appareil->nom}",
-        'societe' => $societe->nom,
-    ]);
-
-    return back()->with('success', 'Appareil ajouté avec succès');
-}
-
-public function update(Request $request, Appareil $appareil)
-{
-    $request->validate([
-        'nom' => [
-        'required',
-        'string',
-        'max:255',
-        Rule::unique('appareils', 'nom')
-            ->where(fn ($query) => $query->where('societe_id', $appareil->societe_id))
-            ->ignore($appareil->id),
-    ],
-        'marque' => 'nullable|string|max:255',
-        'type' => 'nullable|string|max:255',
-        'fournisseur' => 'nullable|string|max:255',
-        'numero_serie' => 'nullable|string|max:255',
-        'code_equipement' => 'nullable|string|max:255',
-        'designation' => 'nullable|string|max:255',
-        'domaine_mesure' => 'nullable|string|max:255',
-        'plage_mesure' => 'nullable|string|max:255',
-        'bon_commande' => 'nullable|string|max:255',
-        'laboratoire' => 'nullable|string|max:255',
-        'certificat_numero' => 'nullable|string|max:255',
-        'date_certificat' => 'nullable|date',
-        'periodicite' => 'nullable|integer',
-        'date_reception' => 'nullable|date',
-        'date_mise_service' => 'nullable|date',
-    ], [
-        'nom.required' => 'Le nom de l’appareil est obligatoire.',
-        'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
-    ]);
-
-    $appareil->update([
-        'nom' => $request->nom,
-        'marque' => $request->marque,
-        'type' => $request->type,
-        'numero_serie' => $request->numero_serie,
-        'code_equipement' => $request->code_equipement,
-        'designation' => $request->designation,
-        'fournisseur' => $request->fournisseur,
-        'domaine_mesure' => $request->domaine_mesure,
-        'plage_mesure' => $request->plage_mesure,
-        'bon_commande' => $request->bon_commande,
-        'laboratoire' => $request->laboratoire,
-        'certificat_numero' => $request->certificat_numero,
-        'date_certificat' => $request->date_certificat,
-        'periodicite' => $request->periodicite,
-        'date_reception' => $request->date_reception,
-        'date_mise_service' => $request->date_mise_service,
-    ]);
-
-    // 🔹 LOG
-    $user = Auth::user();
-    Log::create([
-        'nom' => $user->nom,
-        'prenom' => $user->prenom,
-        'action' => "Modifié appareil: {$appareil->nom}",
-        'societe' => $user->societe->nom,
-    ]);
-
-    return back()->with('success', 'Appareil modifié avec succès');
-}
-public function destroy(Appareil $appareil)
-{
-    $appareil->update(['status' => 0]);
-
-    // 🔹 LOG
-    $user = Auth::user();
-    Log::create([
-        'nom' => $user->nom,
-        'prenom' => $user->prenom,
-        'action' => "Supprimé appareil: {$appareil->nom}",
-        'societe' => $user->societe->nom,
-    ]);
-
-   return response()->json([
-        'success' => true,
-        'message' => 'Appareil archivé avec succès'
-    ]);
-}
-    public function search(Request $request)
-{
-    try {
-        $search = trim($request->get('search', ''));
-        $societeId = $request->get('societe');
-        $user = auth()->user();
-
-        $query = Appareil::with('societe')
-            ->visibleByUser($user)
-            ->actif();
-
-        // SEARCH
-        if ($search !== '') {
-            $search = strtolower($search);
-
-            $query->where(function ($q) use ($search) {
-                $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-                  ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
-                  ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
-                  ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
-            });
-        }
-
-        // FILTER SOCIETE
-        if ($societeId) {
-            $query->where('societe_id', $societeId);
-        }
-
-        $appareils = $query
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
-
-        return response()->json($appareils);
-
-    } catch (\Throwable $e) {
-        return response()->json([
-            'error' => 'Erreur lors de la recherche'
-        ], 500);
-    }
-}
-
-    public function show(Appareil $appareil)
-    {
-        return response()->json($appareil);
-    }
-
-    public function export(Request $request)
-    {
-        $format = $request->format;
-        $user = auth()->user();
-
-        $query = Appareil::with('societe')
-            ->visibleByUser($user)
-            ->actif();
-
         if ($search = $request->get('search')) {
             $search = strtolower($search);
 
             $query->where(function ($q) use ($search) {
                 $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-                  ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
-                  ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
-                  ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
+                    ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
             });
         }
-
         if ($societeId = $request->get('societe')) {
-    $query->where('societe_id', $societeId);
-}
+            $query->where('societe_id', $societeId);
+        }
+        $appareils = $query
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+        $societes = Societe::orderBy('nom')->get();
+        return view('pages.appareils.dashboard', compact('appareils', 'societes'));
+    }
+    public function store(Request $request)
+    {
+        $user = Auth::user();
+        $societe = $user->getSociete();
+
+        if (!$societe) {
+            return back()->withErrors(['Aucune société associée'], 'appareilErrors');
+        }
+
+        $validated = $request->validate([
+            'nom' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('appareils', 'nom')
+                    ->where(fn($query) => $query->where('societe_id', $societe->id)),
+            ],
+            'marque' => 'nullable|string|max:255',
+            'type' => 'nullable|string|max:255',
+            'fournisseur' => 'nullable|string|max:255',
+            'provenance' => 'nullable|string|max:255',
+            'entrepot' => 'required|string|max:255',
+            'numero_serie' => 'nullable|string|max:255',
+            'code_equipement' => 'nullable|string|max:255',
+            'designation' => 'nullable|string|max:255',
+            'domaine_mesure' => 'nullable|string|max:255',
+            'plage_mesure' => 'nullable|string|max:255',
+            'bon_commande' => 'nullable|string|max:255',
+            'laboratoire' => 'nullable|string|max:255',
+            'certificat_numero' => 'nullable|string|max:255',
+            'date_certificat' => 'nullable|date',
+            'periodicite' => 'nullable|integer',
+            'date_reception' => 'nullable|date',
+            'date_mise_service' => 'nullable|date',
+            'photos.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
+        ], [
+            'nom.required' => 'Le nom de l’appareil est obligatoire.',
+            'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
+            'entrepot.required' => "Le nom de l'entrepôt est obligatoire.",
+            'photos.*.image' => "Le fichier sélectionné doit être une image.",
+            'photos.*.mimes' => "Formats autorisés : JPG, JPEG, PNG",
+            'photos.*.max' => "La taille de chaque image est limitée à 5 Mo.",
+        ], [], 'appareilErrors');
+
+        DB::beginTransaction();
+        try {
+            $photosPaths = [];
+            if ($request->hasFile('photos')) {
+                foreach ($request->file('photos') as $photo) {
+                    if ($photo->isValid()) {
+                        $photosPaths[] = $photo->store('appareils', 'public');
+                    }
+                }
+            }
+            $appareil = Appareil::create([
+                ...$validated,
+                'photos' => !empty($photosPaths) ? $photosPaths : null,
+                'societe_id' => $societe->id,
+                'status' => 1,
+            ]);
+            $this->activityLogService->log("Ajouté appareil: {$appareil->nom}", $societe->nom);
+            DB::commit();
+            return back()->with('success', 'Appareil ajouté avec succès');
+        } catch (Exception $e) {
+            DB::rollBack();
+            LaravelLog::error('Erreur lors de la création appareil', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return back()->withErrors([
+                'error' => "Une erreur est survenue lors de l'enregistrement."
+            ], 'appareilErrors');
+        }
+    }
+    public function update(Request $request, Appareil $appareil)
+    {
+        $user = Auth::user();
+        $validated = $request->validate([
+            'nom' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('appareils', 'nom')
+                    ->where(fn($query) => $query->where('societe_id', $appareil->societe_id))
+                    ->ignore($appareil->id),
+            ],
+            'marque' => 'nullable|string|max:255',
+            'type' => 'nullable|string|max:255',
+            'provenance' => 'nullable|string|max:255',
+            'entrepot' => 'required|string|max:255',
+            'fournisseur' => 'nullable|string|max:255',
+            'numero_serie' => 'nullable|string|max:255',
+            'code_equipement' => 'nullable|string|max:255',
+            'designation' => 'nullable|string|max:255',
+            'domaine_mesure' => 'nullable|string|max:255',
+            'plage_mesure' => 'nullable|string|max:255',
+            'bon_commande' => 'nullable|string|max:255',
+            'laboratoire' => 'nullable|string|max:255',
+            'certificat_numero' => 'nullable|string|max:255',
+            'date_certificat' => 'nullable|date',
+            'periodicite' => 'nullable|integer',
+            'date_reception' => 'nullable|date',
+            'date_mise_service' => 'nullable|date',
+            'photos.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
+        ], [
+            'nom.required' => 'Le nom de l’appareil est obligatoire.',
+            'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
+            'entrepot.required' => 'Le nom de l’entrepôt est obligatoire.',
+            'photos.*.image' => "Le fichier sélectionné doit être une image.",
+            'photos.*.mimes' => "Formats autorisés : JPG, JPEG, PNG",
+            'photos.*.max' => "La taille de chaque image est limitée à 5 Mo.",
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $photosPaths = $appareil->photos ?? [];
+            if ($request->has('existing_photos')) {
+                $photosPaths = $request->existing_photos;
+            } else {
+                $photosPaths = [];
+            }
+            if ($request->hasFile('photos')) {
+                foreach ($request->file('photos') as $photo) {
+                    if ($photo->isValid()) {
+                        $photosPaths[] = $photo->store('appareils', 'public');
+                    }
+                }
+            }
+            $appareil->update([
+                ...$validated,
+                'photos' => $photosPaths,
+            ]);
+            $appareil->loadMissing('societe');
+            $this->activityLogService->log(
+                "Modifié appareil: {$appareil->nom}",
+                $appareil->societe?->nom ?? ($user?->societe?->nom ?? '-')
+            );
+            DB::commit();
+            return back()->with('success', 'Appareil modifié avec succès');
+        } catch (Exception $e) {
+            DB::rollBack();
+            LaravelLog::error($e->getMessage());
+            return back()->withErrors([
+                'error' => "Une erreur est survenue lors de la modification."
+            ], 'appareilErrors');
+        }
+    }
+    public function destroy(Appareil $appareil)
+    {
+        $appareil->update(['status' => 0]);
+        $appareil->loadMissing('societe');
+        $this->activityLogService->log("Archivé appareil: {$appareil->nom}", $appareil->societe?->nom ?? '-');
+        return response()->json([
+            'success' => true,
+            'message' => 'Appareil archivé avec succès'
+        ]);
+    }
+
+    public function restore(Appareil $appareil)
+    {
+        $appareil->update(['status' => 1]);
+        $appareil->loadMissing('societe');
+        $this->activityLogService->log("Désarchivé appareil: {$appareil->nom}", $appareil->societe?->nom ?? '-');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Appareil désarchivé avec succès'
+        ]);
+    }
+    public function search(Request $request)
+    {
+        try {
+            $search = trim($request->get('search', ''));
+            $societeId = $request->get('societe');
+            $status = $request->get('status');
+            $user = Auth::user();
+            $query = Appareil::with('societe')
+                ->visibleByUser($user);
+            if ($search !== '') {
+                $search = strtolower($search);
+                $query->where(function ($q) use ($search) {
+                    $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+                        ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
+                        ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
+                        ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
+                });
+            }
+            if ($societeId) {
+                $query->where('societe_id', $societeId);
+            }
+            if ($status !== null && $status !== '' && in_array((string) $status, ['0', '1'], true)) {
+                $query->where('status', (int) $status);
+            }
+            $appareils = $query
+                ->orderBy('created_at', 'desc')
+                ->paginate(10);
+            $html = view('pages.appareils.partials.table', compact('appareils'))->render();
+            return response()->json([
+                'html' => $html
+            ]);
+        } catch (Exception $e) {
+            LaravelLog::error('Erreur recherche appareils', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return response()->json([
+                'error' => 'Erreur lors de la recherche'
+            ], 500);
+        }
+    }
+    public function show(Appareil $appareil)
+    {
+        return response()->json($appareil);
+    }
+    public function export(Request $request)
+    {
+        $format = $request->get('format');
+        $user = Auth::user();
+        $query = Appareil::with('societe')
+            ->visibleByUser($user);
+        if ($search = $request->get('search')) {
+            $search = strtolower($search);
+            $query->where(function ($q) use ($search) {
+                $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
+            });
+        }
+        if ($societeId = $request->get('societe')) {
+            $query->where('societe_id', $societeId);
+        }
+        if (($status = $request->get('status')) !== null && $status !== '' && in_array((string) $status, ['0', '1'], true)) {
+            $query->where('status', (int) $status);
+        }
 
         $appareils = $query->orderBy('created_at', 'desc')->get();
-
         if ($format === 'excel') {
             return Excel::download(new AppareilsExport($appareils), 'appareils.xlsx');
         }
@@ -302,8 +296,6 @@ public function destroy(Appareil $appareil)
             $pdf = Pdf::loadView('exports.appareils_pdf', compact('appareils'));
             return $pdf->download('appareils.pdf');
         }
-
         return back()->with('error', 'Format invalide');
     }
 }
-

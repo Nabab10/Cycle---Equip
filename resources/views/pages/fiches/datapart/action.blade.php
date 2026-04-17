@@ -1,4 +1,7 @@
 <div class="card card-flush mt-6 mt-xl-9">
+    @php
+        $hasActions = ($totalActions ?? 0) > 0;
+    @endphp
     <div class="card-header mt-5">
         <div class="card-title flex-column">
             <h3 class="fw-bold mb-1">Listes des actions réalisées sur l'appareil</h3> <br>
@@ -6,11 +9,12 @@
             <span class="text-primary">Total des actions ({{ $totalActions }}) </span>
         </div>
         <div class="card-toolbar my-1">
-            <div class="me-6 my-1">
+            <div class="me-6 my-1 {{ $hasActions ? '' : 'filters-disabled' }}">
                 <select id="kt_filter_year" name="year" data-control="select2" data-hide-search="true"
                     class="w-125px form-select form-select-solid form-select-sm select2-hidden-accessible"
                     data-select2-id="select2-data-kt_filter_year" tabindex="-1" aria-hidden="true"
-                    data-kt-initialized="1">
+                    data-kt-initialized="1"
+                    @disabled(!$hasActions)>
                     <option value="All" selected="" data-select2-id="select2-data-34-vmwg">Tout le temps</option>
                     <option value="thisyear">Cette année</option>
                     <option value="thismonth">Ce mois-ci</option>
@@ -18,9 +22,11 @@
                     <option value="last90days">Les 90 derniers jours</option>
                 </select>
             </div>
-            <div class="d-flex align-items-center position-relative my-1">
+            <div class="d-flex align-items-center position-relative my-1 {{ $hasActions ? '' : 'filters-disabled' }}">
                 <i class="ki-outline ki-magnifier fs-3 position-absolute ms-3"></i> <input type="text" id="searchAction"
-                    class="form-control form-control-solid form-select-sm w-150px ps-9" placeholder="Recherche ...">
+                    class="form-control form-control-solid form-select-sm w-150px ps-9"
+                    placeholder="Recherche ..."
+                    @disabled(!$hasActions)>
             </div>
         </div>
     </div>
@@ -43,6 +49,7 @@
                             <tr>
                                 <th class="min-w-150px">Date de d'enregistement</th>
                                 <th class="min-w-150px">Date de l'action</th>
+                                <th class="min-w-150px">Intervenant</th>
                                 <th class="min-w-90px">Action</th>
                                 <th class="min-w-90px">Description</th>
                             </tr>
@@ -51,26 +58,36 @@
                             @forelse($actions as $action)
                                 <tr>
                                     <td style="width: 15%;">
-                                        {{ \Carbon\Carbon::parse($action->date_action)->translatedFormat('d M Y') }}
+                                        {{ $action->date_action 
+                                            ? \Carbon\Carbon::parse($action->date_action)->translatedFormat('d M Y') 
+                                            : '-' }}
                                     </td>
-
+                        
                                     <td style="width: 20%;">
-                                        {{ \Carbon\Carbon::parse($action->created_at)->translatedFormat('d M Y H:i') }}
+                                        {{ $action->created_at 
+                                            ? \Carbon\Carbon::parse($action->created_at)->translatedFormat('d M Y H:i') 
+                                            : '-' }}
                                     </td>
-
+                        
                                     <td style="width: 15%;">
-                                        <span class="badge badge-light-primary fw-bold px-4 py-3">
-                                            {{ $action->categorie }}
+                                        <span class="fw-bold px-4 py-3">
+                                            {{ $action->intervenant ?? '-' }}
                                         </span>
                                     </td>
-
+                        
+                                    <td style="width: 15%;">
+                                        <span class="badge badge-light-primary fw-bold px-4 py-3">
+                                            {{ $action->categorie ?? '-' }}
+                                        </span>
+                                    </td>
+                        
                                     <td style="width: 50%;">
-                                        {{ $action->description ?? 'Aucune description' }}
+                                        {{ $action->description ?? '-' }}
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="4" class="text-center">
+                                    <td colspan="5" class="text-center">
                                         Aucune action enregistrée
                                     </td>
                                 </tr>
@@ -85,4 +102,12 @@
         </div>
     </div>
 </div>
+
+<style>
+    .filters-disabled {
+        opacity: 0.5;
+        pointer-events: none;
+        user-select: none;
+    }
+</style>
 @include('pages.fiches.datapart.scripts')

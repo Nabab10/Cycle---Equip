@@ -32,6 +32,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/equipements', [AppareilController::class, 'store'])->name('appareils.store');
     Route::post('/equipements/edit/{appareil}', [AppareilController::class, 'update'])->name('appareils.update');
     Route::delete('/equipements/{appareil}', [AppareilController::class, 'destroy'])->name('appareils.destroy');
+    Route::patch('/equipements/{appareil}/desarchiver', [AppareilController::class, 'restore'])->name('appareils.restore');
     Route::get('/equipements/{appareil}', [AppareilController::class, 'show'])->name('appareils.show');
 
     Route::get('/equipements/{id}/actions/recherche',[FicheController::class, 'searchAction'])->name('fiches.datapart.searchAction');

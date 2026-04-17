@@ -16,6 +16,8 @@ protected $keyType = 'string';
     'nom',
     'marque',
     'type',
+    'entrepot',
+    'provenance',
     'numero_serie',
     'code_equipement',
     'designation',

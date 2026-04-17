@@ -8,7 +8,6 @@
                     ✕
                 </button>
             </div>
-
             <div class="modal-body text-center">
                 <p class="mb-0">Voulez-vous vraiment archiver cet appareil ?</p>
             </div>
@@ -21,7 +20,6 @@
                 <form id="deleteForm" method="POST">
                     @csrf
                     @method('DELETE')
-
                     <button class="btn btn-danger" type="submit">
                         <span class="indicator-label">Oui, archiver</span>
                         <span class="indicator-progress" style="display:none;">

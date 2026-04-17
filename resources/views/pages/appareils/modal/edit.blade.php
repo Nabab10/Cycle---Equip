@@ -1,10 +1,12 @@
-
-   <div class="modal fade" id="kt_appareil_edit" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+<div class="modal fade" id="kt_appareil_edit" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered mw-650px">
         <div class="modal-content">
 
-            <form class="form" id="kt_appareil_edit_form" method="POST">
+            <form class="form" id="kt_appareil_edit_form" method="POST" enctype="multipart/form-data">
                 @csrf
+                <div id="edit_existing_photos_inputs">
+                    <input type="hidden" name="existing_photos[]" value="appareils/photo.jpg">
+                </div>
                 <div class="modal-header">
                     <h2>Modifier un appareil</h2>
                     <div class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal">
@@ -13,8 +15,8 @@
                                 fill="none">
                                 <rect opacity="0.5" x="6" y="17.3137" width="16" height="2" rx="1"
                                     transform="rotate(-45 6 17.3137)" fill="black" />
-                                <rect x="7.41422" y="6" width="16" height="2" rx="1"
-                                    transform="rotate(45 7.41422 6)" fill="black" />
+                                <rect x="7.41422" y="6" width="16" height="2" rx="1" transform="rotate(45 7.41422 6)"
+                                    fill="black" />
                             </svg>
                         </span>
                     </div>
@@ -30,8 +32,18 @@
 
                         <div class="col-md-6">
                             <label class="fs-5 fw-bold mb-2">Marque</label>
-                            <input type="text" class="form-control form-control-solid" name="marque"
-                                id="edit_marque" />
+                            <input type="text" class="form-control form-control-solid" name="marque" id="edit_marque" />
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="fs-5 fw-bold mb-2">Provenance</label>
+                            <input type="text" class="form-control form-control-solid" name="provenance"
+                                id="edit_provenance" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="fs-5 fw-bold mb-2">Entrepôt<span class="text-danger">*</span></label></label>
+                            <input type="text" class="form-control form-control-solid" name="entrepot"
+                                id="edit_entrepot" />
                         </div>
 
                         <div class="col-md-6">
@@ -124,8 +136,11 @@
                         </div>
 
                         <div class="col-12 mt-4">
-                            <label class="fw-bold mb-2">Ajouter des photos</label>
-                            <input type="file" name="photos[]" id="edit_photo_input" class="form-control" accept="image/*" multiple>
+                            <label class="fw-bold mb-2">Ajouter des photos <span class="text-muted d-block mb-2">
+                                    Formats acceptés : JPG, JPEG, PNG - Taille max : 5 Mo
+                                </span></label>
+                            <input type="file" name="photos[]" id="edit_photo_input" class="form-control"
+                                accept=".jpg,.jpeg,.png" multiple>
                             <div id="edit_new_photos_preview" class="d-flex flex-wrap gap-2 mt-3"></div>
                         </div>
 

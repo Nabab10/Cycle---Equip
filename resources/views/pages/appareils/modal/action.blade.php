@@ -54,7 +54,8 @@
 
                             <div class="col-md-6 mb-5 fv-row">
                                 <label class="fs-5 fw-bold mb-2">Intervenant</label>
-                                <input type="text" name="intervenant" value="{{ old('intervenant') }}"
+                                <span class="badge badge-light" id="intervenant_counter">0/255</span>
+                                <input type="text" name="intervenant" value="{{ old('intervenant') }}" maxlength="255"
                                        class="form-control form-control-solid @error('intervenant') is-invalid @enderror">
                                 @error('intervenant')
                                 <div class="invalid-feedback mt-1">{{ $message }}</div>
@@ -63,8 +64,8 @@
 
                             <div class="col-md-6 mb-5 fv-row">
                                 <label class="fs-5 fw-bold mb-2">Résultat / Constat </label>
-                                <span class="badge badge-light">(max 255 caractère)</span>
-                                <input type="text" name="resultat" value="{{ old('resultat') }}"
+                                <span class="badge badge-light" id="resultat_counter">0/255</span>
+                                <input type="text" name="resultat" value="{{ old('resultat') }}" maxlength="255"
                                        class="form-control form-control-solid @error('resultat') is-invalid @enderror">
                                 @error('resultat')
                                 <div class="invalid-feedback mt-1">{{ $message }}</div>
@@ -73,8 +74,8 @@
 
                             <div class="col-md-6 mb-5 fv-row">
                                 <label class="fs-5 fw-bold mb-2">Décision / Statut</label>
-                                <span class="badge badge-light">(max 255 caractère)</span>
-                                <input type="text" name="decision" value="{{ old('decision') }}"
+                                <span class="badge badge-light" id="decision_counter">0/255</span>
+                                <input type="text" name="decision" value="{{ old('decision') }}" maxlength="255"
                                        class="form-control form-control-solid @error('decision') is-invalid @enderror">
                                 @error('decision')
                                 <div class="invalid-feedback mt-1">{{ $message }}</div>
@@ -83,7 +84,8 @@
 
                             <div class="col-md-6 mb-5 fv-row">
                                 <label class="fs-5 fw-bold mb-2">Pièces</label>
-                                <input type="text" name="piece" value="{{ old('piece') }}"
+                                <span class="badge badge-light" id="piece_counter">0/255</span>
+                                <input type="text" name="piece" value="{{ old('piece') }}" maxlength="255"
                                        class="form-control form-control-solid @error('piece') is-invalid @enderror">
                                 @error('piece')
                                 <div class="invalid-feedback mt-1">{{ $message }}</div>
@@ -101,6 +103,7 @@
 
                             <div class="col-md-12 mb-5 fv-row">
                                 <label class="fs-5 fw-bold mb-2">Description (Optionnel)</label>
+                                <span class="badge badge-light" id="description_counter">0/1000 mots</span>
                                 <textarea name="description" rows="3"
                                           class="form-control form-control-solid @error('description') is-invalid @enderror"
                                           placeholder="Ajoutez une description">{{ old('description') }}</textarea>
