@@ -709,9 +709,7 @@
                 backgroundColor: type === 'success' ? "#17a2b8" : "#dc3545",
             }).showToast();
         }
-        // ======================
-        // FETCH
-        // ======================
+      
         function fetchAppareils(page = 1) {
 
             currentPage = page;
@@ -751,9 +749,7 @@
             timer = setTimeout(() => fetchAppareils(1), 400);
         }
 
-        // ======================
-        // EVENTS
-        // ======================
+        
         $searchInput.on('keyup', debounceFetch);
         $societeFilter.on('change', () => fetchAppareils(1));
         $statusFilter.on('change', () => fetchAppareils(1));
@@ -775,9 +771,7 @@
             fetchAppareils(page);
         });
 
-        // ======================
-        // FIX MODALS (IMPORTANT)
-        // ======================
+ 
 
         $(document).on('click', '[data-bs-target="#kt_appareil_edit"]', function () {
 

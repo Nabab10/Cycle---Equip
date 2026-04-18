@@ -12,18 +12,16 @@ use Illuminate\Validation\ValidationException;
 
 class SocieteController extends Controller
 {
-    public function __construct(private ActivityLogService $activityLogService)
-    {
-    }
+    public function __construct(private ActivityLogService $activityLogService) {}
 
     public function store(Request $request)
     {
         try {
-          $request->validate([
+            $request->validate([
                 'nom' => 'required|string|max:255|unique:societes,nom',
                 'adresse' => 'required|string|max:255',
                 'telephone' => 'required|string|max:20',
-                'logo' => 'nullable|image|mimes:jpeg,png,jpg,svg|max:2048', 
+                'logo' => 'nullable|image|mimes:jpeg,png,jpg,svg|max:2048',
             ], [
                 'nom.required' => 'Le nom de la structure est obligatoire.',
                 'nom.unique' => 'Cette structure exite déjà',
@@ -41,7 +39,7 @@ class SocieteController extends Controller
             $logoPath = null;
 
             if ($request->hasFile('logo')) {
-                $logoPath = $request->file('logo')->store('logos', 'public'); 
+                $logoPath = $request->file('logo')->store('logos', 'public');
             }
             $societe = Societe::create([
                 'nom' => $request->nom,
@@ -91,34 +89,33 @@ class SocieteController extends Controller
                 'telephone.required' => 'Le téléphone est obligatoire.',
                 'logo.max' => "La taille du logo n'est pas correcte.",
             ]);
+
             $societe = Societe::findOrFail($id);
             if ($request->hasFile('logo')) {
+
                 if ($societe->logo) {
                     Storage::disk('public')->delete($societe->logo);
                 }
+
                 $validated['logo'] = $request->file('logo')->store('logos', 'public');
             }
+
             $societe->update($validated);
             $this->activityLogService->log("Modifie structure: {$societe->nom}", $societe->nom);
 
-            if ($request->ajax() || $request->wantsJson()) {
-                return response()->json([
-                    'status' => true,
-                    'message' => 'Structure modifiée avec succès',
-                    'societe' => $societe
-                ]);
-            }
-
+            return response()->json([
+                'status' => true,
+                'message' => 'Structure modifiée avec succès',
+                'societe' => $societe
+            ]);
         } catch (ValidationException $e) {
-            if ($request->ajax() || $request->wantsJson()) {
-                return response()->json([
-                    'status' => false,
-                    'errors' => $e->errors()
-                ], 422);
-            }
-            throw $e;
+            return response()->json([
+                'status' => false,
+                'errors' => $e->errors()
+            ], 422);
         } catch (Exception $e) {
             Log::error($e->getMessage());
+
             return response()->json([
                 'status' => false,
                 'message' => 'Erreur lors de la modification'
@@ -134,69 +131,69 @@ class SocieteController extends Controller
     }
 
     public function search(Request $request)
-{
-    $query = Societe::query();
+    {
+        $query = Societe::query();
 
-    if ($request->search) {
-        $query->when($request->search, function ($q) use ($request) {
-    $search = strtolower($request->search);
+        if ($request->search) {
+            $query->when($request->search, function ($q) use ($request) {
+                $search = strtolower($request->search);
 
-    $q->where(function ($sub) use ($search) {
-        $sub->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-            ->orWhereRaw('LOWER(adresse) LIKE ?', ["%{$search}%"])
-            ->orWhereRaw('LOWER(telephone) LIKE ?', ["%{$search}%"]);
-    });
-});
-    }
-
-    $societes = $query->paginate(10);
-
-    return response()->json($societes);
-}
-
-public function searchDetails(Request $request, $id)
-{
-    $societe = Societe::findOrFail($id);
-
-    $query = $societe->users()->with('societe');
-
-    //  SEARCH
-    if ($request->filled('search')) {
-        $search = $request->search;
-
-        $query->where(function ($q) use ($search) {
-            $q->where('nom', 'like', "%{$search}%")
-              ->orWhere('prenom', 'like', "%{$search}%")
-              ->orWhere('email', 'like', "%{$search}%")
-              ->orWhere('poste', 'like', "%{$search}%");
-        });
-    }
-
-    // 🟢 /  STATUS FILTER
-    if ($request->filled('status') && $request->status !== 'All') {
-
-        if ($request->status == 'thisyear') {
-            $query->where('status', 1);
+                $q->where(function ($sub) use ($search) {
+                    $sub->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+                        ->orWhereRaw('LOWER(adresse) LIKE ?', ["%{$search}%"])
+                        ->orWhereRaw('LOWER(telephone) LIKE ?', ["%{$search}%"]);
+                });
+            });
         }
 
-        if ($request->status == 'thismonth') {
-            $query->where('status', 0);
+        $societes = $query->paginate(10)->withQueryString();
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'html' => view('pages.admin.societes.table', compact('societes'))->render(),
+            ]);
         }
+
+        return response()->json($societes);
     }
 
-    //  PAGINATION
-    $users = $query->orderBy('created_at', 'desc')
-                   ->paginate(10)
-                   ->withQueryString();
+    public function searchDetails(Request $request, $id)
+    {
+        $societe = Societe::findOrFail($id);
+        $query = $societe->users()->with('societe');
 
-    // RESPONSE JSON POUR TON JS
-    return response()->json([
-        'data' => $users->items(),
-        'links' => $users->toArray()['links'],
-        'current_page' => $users->currentPage(),
-        'last_page' => $users->lastPage(),
-        'total' => $users->total(),
-    ]);
-}
-    
+        //  SEARCH
+        if ($request->filled('search')) {
+            $search = $request->search;
+
+            $query->where(function ($q) use ($search) {
+                $q->where('nom', 'like', "%{$search}%")
+                    ->orWhere('prenom', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('poste', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status') && $request->status !== 'All') {
+            if ($request->status == 'thisyear') {
+                $query->where('status', 1);
+            }
+            if ($request->status == 'thismonth') {
+                $query->where('status', 0);
+            }
+        }
+        //  PAGINATION
+        $users = $query->orderBy('created_at', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
+
+        return response()->json([
+            'data' => $users->items(),
+            'links' => $users->toArray()['links'],
+            'current_page' => $users->currentPage(),
+            'last_page' => $users->lastPage(),
+            'total' => $users->total(),
+        ]);
+    }
 }

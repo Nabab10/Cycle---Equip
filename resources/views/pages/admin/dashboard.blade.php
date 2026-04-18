@@ -49,9 +49,13 @@
 			</div>
 		</div>
 		<div class="card-body pt-0">
-			@include('pages.admin.societes.table')
+			<div id="datapart-container">
+				@include('pages.admin.societes.table')
+			</div>
 		</div>
 	</div>
 	@include('pages.admin.societes.modal.add_societe')
+	@include('pages.admin.societes.modal.edit')
+	@include('pages.admin.societes.modal-user')
 	@include('pages.admin.societes.scripts')
 @endsection

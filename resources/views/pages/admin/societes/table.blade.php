@@ -91,31 +91,3 @@
             {{ $societes->links('components.pagination') }}
         </div>
     </div>
-
-    @include('pages.admin.societes.modal.edit')
-    @include('pages.admin.societes.modal-user')
-
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const societesAdminBase = @json(url('/admin/societes'));
-            const modal = document.getElementById('kt_modal_edit_societe');
-
-            modal.addEventListener('show.bs.modal', function (event) {
-                const button = event.relatedTarget;
-
-                const id = button.getAttribute('data-id');
-                const nom = button.getAttribute('data-nom');
-                const adresse = button.getAttribute('data-adresse');
-                const telephone = button.getAttribute('data-telephone');
-
-                document.getElementById('edit_id').value = id;
-                document.getElementById('edit_nom').value = nom;
-                document.getElementById('edit_adresse').value = adresse;
-                document.getElementById('edit_telephone').value = telephone;
-
-                const form = document.getElementById('editSocieteForm');
-                form.action = societesAdminBase + '/' + id;
-            });
-
-        });
-    </script>

@@ -69,7 +69,6 @@
                                             <span class="menu-title">Gestion des appareils</span>
                                         </a>
                                     </div>
-
                                 </div>
                             </div>
                             @hasrole('tout')
@@ -133,18 +132,10 @@
                         </div>
                     </div>
                 </div>
-                <!--end::Aside menu-->
             </div>
-            <!--end::Aside-->
-
-            <!--begin::Wrapper-->
             <div class="wrapper d-flex flex-column flex-row-fluid" id="kt_wrapper">
-
-                <!--begin::Header-->
                 <div id="kt_header" class="header align-items-stretch">
                     <div class="container-fluid d-flex align-items-stretch justify-content-between">
-
-                        <!-- Mobile toggle -->
                         <div class="d-flex align-items-center d-lg-none ms-n3 me-1">
                             <div class="btn btn-icon btn-active-light-primary" id="kt_aside_mobile_toggle">
                                 <span class="svg-icon svg-icon-2x mt-1"></span>

@@ -10,7 +10,6 @@
                         ✕
                     </button>
                 </div>
-
                 <div class="modal-body py-10 px-lg-17">
 
                     <div class="mb-5">
