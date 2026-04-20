@@ -2,7 +2,10 @@
 <html lang="fr">
 @include('components.head')
 @php
-    $logo = auth()->user()->societe->logo ?? null;
+    $userSociete = auth()->user()?->getSociete();
+    $logo = $userSociete?->logo;
+    $logoUrl = $logo ? asset('storage/' . $logo) : asset('assets/logo_dark.png');
+    $logoAlt = $userSociete?->nom ?? config('app.name', 'Logo');
 @endphp
 
 <body id="kt_body"
@@ -16,10 +19,8 @@
                 data-kt-drawer-direction="start" data-kt-drawer-toggle="#kt_aside_mobile_toggle">
                 <!--begin::Brand-->
                 <div class="aside-logo flex-column-auto" id="kt_aside_logo">
-                    <a href="{{ route('home') }}">
-                        @if($logo)
-                            <img alt="Logo" src="{{ asset('storage/' . $logo) }}" class="h-35px logo" />
-                        @endif
+                    <a href="{{ route('home') }}" class="d-flex align-items-center flex-grow-1 me-3">
+                        <img alt="{{ $logoAlt }}" src="{{ $logoUrl }}" class="h-35px logo" />
                     </a>
                     <div id="kt_aside_toggle" class="btn btn-icon w-auto px-0 btn-active-color-primary aside-toggle"
                         data-kt-toggle="true" data-kt-toggle-state="active" data-kt-toggle-target="body"
@@ -60,18 +61,31 @@
                                 </span>
                                 <div class="menu-sub menu-sub-accordion menu-active-bg show" kt-hidden-height="234"
                                     style="">
+                                    @can('appareils.manage')
                                     <div class="menu-item">
                                         <a href="{{ route('home') }}"
-                                            class="menu-link {{ request()->routeIs('home') ? 'active' : '' }}">
+                                            class="menu-link {{ request()->routeIs('home') || request()->routeIs('appareils.*') ? 'active' : '' }}">
                                             <span class="menu-bullet">
                                                 <span class="bullet bullet-dot"></span>
                                             </span>
                                             <span class="menu-title">Gestion des appareils</span>
                                         </a>
                                     </div>
+                                    @endcan
+                                    @can('consommables.manage')
+                                    <div class="menu-item">
+                                        <a href="{{ route('consommables.index') }}"
+                                            class="menu-link {{ request()->routeIs('consommables.*') ? 'active' : '' }}">
+                                            <span class="menu-bullet">
+                                                <span class="bullet bullet-dot"></span>
+                                            </span>
+                                            <span class="menu-title">Gestion des consommables</span>
+                                        </a>
+                                    </div>
+                                    @endcan
                                 </div>
                             </div>
-                            @hasrole('tout')
+                            @can('administration.access')
                             <div data-kt-menu-trigger="click" class="menu-item menu-accordion hover show">
                                 <span class="menu-link">
                                     <span class="menu-icon">
@@ -99,6 +113,7 @@
                                 <div class="menu-sub menu-sub-accordion menu-active-bg show" kt-hidden-height="234"
                                     style="">
                                     <div class="menu-item">
+                                        @can('societes.manage')
                                         <a class="menu-link {{ request()->routeIs('admin.dashboard') || request()->routeIs('admin.societes.*') ? 'active' : '' }}"
                                             href="{{ route('admin.dashboard') }}">
                                             <span class="menu-bullet">
@@ -106,8 +121,10 @@
                                             </span>
                                             <span class="menu-title">Gestion des structures</span>
                                         </a>
+                                        @endcan
                                     </div>
                                     <div class="menu-item">
+                                        @can('users.manage')
                                         <a class="menu-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}"
                                             href="{{ route('admin.users.index') }}">
                                             <span class="menu-bullet">
@@ -115,8 +132,32 @@
                                             </span>
                                             <span class="menu-title">Gestion des utilisateurs</span>
                                         </a>
+                                        @endcan
                                     </div>
+                                    @can('roles.manage')
                                     <div class="menu-item">
+                                        <a class="menu-link {{ request()->routeIs('admin.roles.*') ? 'active' : '' }}"
+                                            href="{{ route('admin.roles.index') }}">
+                                            <span class="menu-bullet">
+                                                <span class="bullet bullet-dot"></span>
+                                            </span>
+                                            <span class="menu-title">Gestion des rôles</span>
+                                        </a>
+                                    </div>
+                                    @endcan
+                                    @can('entrepots.manage')
+                                    <div class="menu-item">
+                                        <a class="menu-link {{ request()->routeIs('admin.entrepots.*') ? 'active' : '' }}"
+                                            href="{{ route('admin.entrepots.index') }}">
+                                            <span class="menu-bullet">
+                                                <span class="bullet bullet-dot"></span>
+                                            </span>
+                                            <span class="menu-title">Gestion des entrepots</span>
+                                        </a>
+                                    </div>
+                                    @endcan
+                                    <div class="menu-item">
+                                        @can('logs.view')
                                         <a class="menu-link {{ request()->routeIs('admin.logs.*') ? 'active' : '' }}"
                                             href="{{ route('admin.logs.index') }}">
                                             <span class="menu-bullet">
@@ -124,11 +165,12 @@
                                             </span>
                                             <span class="menu-title">Gestion des logs</span>
                                         </a>
+                                        @endcan
                                     </div>
 
                                 </div>
                             </div>
-                            @endhasrole
+                            @endcan
                         </div>
                     </div>
                 </div>
@@ -144,7 +186,7 @@
                         <!-- Mobile logo -->
                         <div class="d-flex align-items-center flex-grow-1 flex-lg-grow-0">
                             <a href="{{ route('home') }}" class="d-lg-none">
-                                <img alt="Logo" src="{{ asset('assets/logo_dark.png') }}" class="h-30px" />
+                                <img alt="{{ $logoAlt }}" src="{{ $logoUrl }}" class="h-30px" />
                             </a>
                         </div>
 

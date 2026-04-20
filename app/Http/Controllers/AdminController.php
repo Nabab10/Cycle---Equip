@@ -10,7 +10,9 @@ class AdminController extends Controller
 {
     public function index()
 {
-    $societes = Societe::latest()->paginate(10); // ou paginate()
+    $societes = Societe::orderByDesc('status')
+        ->latest()
+        ->paginate(10);
 
     return view('pages.admin.dashboard', compact('societes'));
 }

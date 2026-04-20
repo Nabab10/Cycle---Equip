@@ -11,6 +11,8 @@
                     @csrf
                     <input type="hidden" name="search" value="{{ request('search') }}">
                     <input type="hidden" name="societe" value="{{ request('societe') }}">
+                    <input type="hidden" name="status" value="{{ request('status') }}">
+                    <input type="hidden" name="entrepot" value="{{ request('entrepot') }}">
                     <select name="format" class="form-select form-select-solid mb-3" data-control="select2"
                         data-placeholder="Sélectionner un format" data-hide-search="true" required>
                         <option></option>

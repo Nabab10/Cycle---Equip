@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use App\Models\Societe;
 use App\Models\User;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Hash;
@@ -11,50 +12,49 @@ class UserSeeder extends Seeder
 {
     public function run(): void
     {
-        $roles = ['delcom', 'phoran', 'autres', 'tout'];
-        foreach ($roles as $roleName) {
-            Role::firstOrCreate(
-                ['name' => $roleName, 'guard_name' => 'web']
-            );
-        }
-        $users = [
+        $defaultSociete = Societe::firstOrCreate(
+            ['nom' => 'Delcom Group'],
             [
-                'nom' => 'ZINSOU',
-                'prenom' => 'Gilles',
-                'email' => 'gilleszinsou529@gmail.com',
-                'poste' => 'Admin',
-                'role' => 'tout',
-                'password' => 'Gilles@2026',
-            ],
+                'adresse' => 'Cotonou, Bénin',
+                'telephone' => '97000000',
+                'logo' => 'assets/medias/delcom.png',
+            ]
+        );
+
+        $users = [
             [
                 'nom' => 'AGUESSY',
                 'prenom' => 'Frejus',
                 'email' => 'supportit@delcomgroup-tech.com',
-                'poste' => 'Admin',
-                'role' => 'tout',
+                'poste' => 'Informaticien',
+                'role' => 'admin',
+                'societe_id' => $defaultSociete->id,
                 'password' => 'Frejus@2026',
             ],
             [
                 'nom' => 'DOSSOU',
                 'prenom' => 'Michel',
                 'email' => 'michel.dossou@delcomgroup-tech.com',
-                'poste' => 'Admin',
-                'role' => 'tout',
+                'poste' => 'Directeur Général',
+                'role' => 'admin',
+                'societe_id' => $defaultSociete->id,
                 'password' => 'edOJ78W|MiZ->4g)ic+p4tW',
             ],
         ];
 
         foreach ($users as $u) {
-            $user = User::firstOrCreate(
+            Role::firstOrCreate(['name' => $u['role'], 'guard_name' => 'web']);
+            $user = User::updateOrCreate(
                 ['email' => $u['email']],
                 [
                     'nom' => $u['nom'],
                     'prenom' => $u['prenom'],
                     'poste' => $u['poste'],
+                    'societe_id' => $u['societe_id'],
                     'password' => Hash::make($u['password']),
                 ]
             );
-            $user->assignRole($u['role']);
+            $user->syncRoles([$u['role']]);
         }
     }
 }

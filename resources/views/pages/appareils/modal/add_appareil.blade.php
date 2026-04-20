@@ -63,8 +63,14 @@
                         </div>
                         <div class="col-md-6">
                             <label class="fw-bold mb-2">Entrepôt<span class="text-danger">*</span></label>
-                            <input type="text" name="entrepot" class="form-control form-control-solid"
-                                value="{{ old('entrepot') }}">
+                            <select name="entrepot" class="form-select form-select-solid">
+                                <option value="">Selectionnez un entrepot</option>
+                                @foreach($entrepots as $entrepot)
+                                    <option value="{{ $entrepot->nom }}" {{ old('entrepot') === $entrepot->nom ? 'selected' : '' }}>
+                                        {{ $entrepot->nom }}
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
 
                         <div class="col-md-6">

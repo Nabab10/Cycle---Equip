@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\AppareilsExport;
 use App\Models\Appareil;
+use App\Models\Entrepot;
 use App\Models\Societe;
 use App\Services\ActivityLogService;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -44,11 +45,19 @@ class AppareilController extends Controller
         if ($societeId = $request->get('societe')) {
             $query->where('societe_id', $societeId);
         }
+        if ($entrepot = $request->get('entrepot')) {
+            $query->where('entrepot', $entrepot);
+        }
         $appareils = $query
             ->orderBy('created_at', 'desc')
             ->paginate(10);
         $societes = Societe::orderBy('nom')->get();
-        return view('pages.appareils.dashboard', compact('appareils', 'societes'));
+        $userSociete = $user->getSociete();
+        $entrepots = $user->can('appareils.view_all')
+            ? Entrepot::with('societe')->orderBy('nom')->get()
+            : ($userSociete ? Entrepot::where('societe_id', $userSociete->id)->orderBy('nom')->get() : collect());
+
+        return view('pages.appareils.dashboard', compact('appareils', 'societes', 'entrepots'));
     }
     public function store(Request $request)
     {
@@ -71,7 +80,12 @@ class AppareilController extends Controller
             'type' => 'nullable|string|max:255',
             'fournisseur' => 'nullable|string|max:255',
             'provenance' => 'nullable|string|max:255',
-            'entrepot' => 'required|string|max:255',
+            'entrepot' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::exists('entrepots', 'nom')->where(fn($query) => $query->where('societe_id', $societe->id)),
+            ],
             'numero_serie' => 'nullable|string|max:255',
             'code_equipement' => 'nullable|string|max:255',
             'designation' => 'nullable|string|max:255',
@@ -140,7 +154,12 @@ class AppareilController extends Controller
             'marque' => 'nullable|string|max:255',
             'type' => 'nullable|string|max:255',
             'provenance' => 'nullable|string|max:255',
-            'entrepot' => 'required|string|max:255',
+            'entrepot' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::exists('entrepots', 'nom')->where(fn($query) => $query->where('societe_id', $appareil->societe_id)),
+            ],
             'fournisseur' => 'nullable|string|max:255',
             'numero_serie' => 'nullable|string|max:255',
             'code_equipement' => 'nullable|string|max:255',
@@ -226,6 +245,7 @@ class AppareilController extends Controller
             $search = trim($request->get('search', ''));
             $societeId = $request->get('societe');
             $status = $request->get('status');
+            $entrepot = $request->get('entrepot');
             $user = Auth::user();
             $query = Appareil::with('societe')
                 ->visibleByUser($user);
@@ -240,6 +260,9 @@ class AppareilController extends Controller
             }
             if ($societeId) {
                 $query->where('societe_id', $societeId);
+            }
+            if ($entrepot) {
+                $query->where('entrepot', $entrepot);
             }
             if ($status !== null && $status !== '' && in_array((string) $status, ['0', '1'], true)) {
                 $query->where('status', (int) $status);
@@ -282,6 +305,9 @@ class AppareilController extends Controller
         }
         if ($societeId = $request->get('societe')) {
             $query->where('societe_id', $societeId);
+        }
+        if ($entrepot = $request->get('entrepot')) {
+            $query->where('entrepot', $entrepot);
         }
         if (($status = $request->get('status')) !== null && $status !== '' && in_array((string) $status, ['0', '1'], true)) {
             $query->where('status', (int) $status);

@@ -75,6 +75,15 @@
 
                                     </select>
                                 </div>
+                                <div class="mb-10">
+                                    <label class="form-label fs-6 fw-bold">Role :</label>
+                                    <select class="form-select form-select-solid fw-bolder" name="role" id="roleFilter">
+                                        <option value="">Tous</option>
+                                        @foreach($roles as $role)
+                                            <option value="{{ $role->name }}">{{ ucfirst($role->name) }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
                                 {{-- <div class="d-flex justify-content-end">
                                     <button type="reset" class="btn btn-light btn-active-light-primary fw-bold me-2 px-6"
                                         data-kt-menu-dismiss="true" data-kt-user-table-filter="reset">Annuler</button>
@@ -96,12 +105,14 @@
                                 <rect x="4.36396" y="11.364" width="16" height="2" rx="1" fill="black"></rect>
                             </svg>
                         </span>
-                        <!--end::Svg Icon-->Ajouter un utilisateur</button>
+                       Ajouter un utilisateur</button>
                 </div>
             </div>
         </div>
         <div class="card-body pt-0">
-            @include('pages.admin.users.datapart')
+            <div id="datapart-container">
+                @include('pages.admin.users.datapart')
+            </div>
         </div>
     </div>
     @include('pages.admin.users.modals.add_user')

@@ -22,6 +22,9 @@
                         colspan="1" aria-label="Last login: activate to sort column ascending" style="width: 125px;">
                         Structure</th>
                     <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1"
+                        colspan="1" aria-label="Role: activate to sort column ascending" style="width: 125px;">
+                        Role</th>
+                    <th class="min-w-125px sorting" tabindex="0" aria-controls="kt_table_users" rowspan="1"
                         colspan="1" aria-label="Status: activate to sort column ascending" style="width: 125px;">
                         Status</th>
                     <th class="text-end min-w-100px sorting_disabled" rowspan="1" colspan="1" aria-label="Actions"
@@ -35,7 +38,8 @@
                         <td>{{ $user->prenom }}</td>
                         <td>{{ $user->email }}</td>
                         <td>{{ $user->poste ?? '-' }}</td>
-                        <td>{{ $user->societe->nom }}</td>
+                        <td>{{ $user->societe->nom ?? '-'}}</td>
+                        <td>{{ ucfirst($user->roles->first()->name ?? '-') }}</td>
                         <td>
                             @if ((int) $user->status === 1)
                                 <span class="badge badge-light-success">Actif</span>
@@ -51,9 +55,8 @@
                                 </span>
                             </a>
                             <!-- Menu déroulant -->
-                            <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-150px py-4"
+                            <div class="menu menu-sub menu-sub-dropdown menu-column menu-rounded menu-gray-600 menu-state-bg-light-primary fw-bold fs-7 w-200px py-4"
                                 data-kt-menu="true">
-
                                 @if ((int) $user->status === 1)
                                     <!-- Réinitialiser mot de passe -->
                                     <div class="menu-item px-3">
@@ -61,7 +64,7 @@
                                             data-bs-target="#modalResetPassword" data-id="{{ $user->id }}"
                                             data-nom="{{ $user->nom }}">
                                             <i class="bi bi-key text-info me-2"></i>
-                                            Réinitialiser
+                                            Réinitialiser mdp
                                         </a>
                                     </div>
 
@@ -70,7 +73,8 @@
                                         <a class="menu-link px-3" data-bs-toggle="modal" data-bs-target="#modalEditUser"
                                             data-id="{{ $user->id }}" data-nom="{{ $user->nom }}"
                                             data-prenom="{{ $user->prenom }}" data-email="{{ $user->email }}"
-                                            data-poste="{{ $user->poste }}" data-societe-id="{{ $user->societe_id }}">
+                                            data-poste="{{ $user->poste }}" data-societe-id="{{ $user->societe_id }}"
+                                            data-role="{{ $user->roles->first()->name }}">
                                             <i class="bi bi-pencil-square text-warning me-2"></i>
                                             Modifier
                                         </a>
@@ -96,7 +100,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center text-muted">Aucun utilisateur</td>
+                        <td colspan="8" class="text-center text-muted">Aucun utilisateur</td>
                     </tr>
                 @endforelse
             </tbody>

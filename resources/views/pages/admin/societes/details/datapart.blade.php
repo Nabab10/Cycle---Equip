@@ -1,3 +1,55 @@
+<div class="row g-6 g-xl-9 mt-1">
+    <div class="col-xl-4">
+        <div class="card card-flush h-xl-100">
+            <div class="card-header pt-5">
+                <div class="card-title flex-column">
+                    <span class="fs-2hx fw-bold text-gray-900">{{ $entrepots->count() }}</span>
+                    <span class="text-gray-500 pt-1 fw-semibold fs-6">Nombre d'entrepots</span>
+                </div>
+            </div>
+            <div class="card-body d-flex align-items-end pt-0">
+                <span class="text-gray-600 fw-semibold">
+                    @if ($entrepots->isEmpty())
+                        Cette societe ne dispose d'aucun entrepot pour le moment.
+                    @elseif ($entrepots->count() > 1)
+                        Cette societe dispose de plusieurs entrepots.
+                    @else
+                        Cette societe dispose d'un seul entrepot.
+                    @endif
+                </span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-8">
+        <div class="card card-flush h-xl-100">
+            <div class="card-header pt-5">
+                <div class="card-title flex-column">
+                    <h3 class="fw-bold m-0">Appareils par entrepot</h3>
+                    <span class="text-gray-500 mt-1 fw-semibold fs-6">Repartition des appareils de {{ $societe->nom }}</span>
+                </div>
+            </div>
+            <div class="card-body pt-4">
+                @forelse ($entrepots as $entrepot)
+                    <div class="d-flex flex-stack py-4 {{ !$loop->last ? 'border-bottom border-gray-300 border-bottom-dashed' : '' }}">
+                        <div class="d-flex flex-column">
+                            <span class="fw-bold text-gray-900 fs-6">{{ $entrepot->nom }}</span>
+                         
+                        </div>
+                        <span class="badge badge-light-primary fw-bold px-4 py-3">
+                            {{ $entrepot->appareils_count }}
+                            {{ $entrepot->appareils_count > 1 ? 'appareils' : 'appareil' }}
+                        </span>
+                    </div>
+                @empty
+                    <div class="text-center text-muted py-10">
+                        Aucun entrepot disponible pour cette societe.
+                    </div>
+                @endforelse
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="card card-flush mt-6 mt-xl-9">
     <div class="card-header mt-5">
         <div class="card-title flex-column">
@@ -47,7 +99,7 @@
                             </tr>
                         </thead>
                         <tbody id="societeUsersTableBody" class="fs-6">
-                            @forelse ($societe->users as $user)
+                            @forelse ($users as $user)
                                 <tr>
                                     <td>
                                         {{ $user->nom }}

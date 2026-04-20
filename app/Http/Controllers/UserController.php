@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
@@ -20,15 +21,16 @@ class UserController extends Controller
 
     public function index()
     {
-        $users = User::whereHas('societe')
-            ->with('societe')
+        $users =User::with(['societe', 'roles'])
+            ->with(['societe', 'roles'])
             ->paginate(10);
         $societes = Societe::orderBy('nom')->get();
-        return view('pages.admin.users.index', compact('users', 'societes'));
+        $roles = Role::whereIn('name', ['admin', 'phoran', 'delcom', 'consommable'])->orderBy('name')->get();
+        return view('pages.admin.users.index', compact('users', 'societes', 'roles'));
     }
     public function search(Request $request)
 {
-    $query = User::with('societe')
+    $query = User::with(['societe', 'roles'])
         ->whereHas('societe');
 
     if ($request->search) {
@@ -45,8 +47,18 @@ class UserController extends Controller
         $query->where('societe_id', $request->societe);
     }
 
+    if ($request->filled('role')) {
+        $query->role($request->role);
+    }
+
     //  PAGINATION
     $users = $query->paginate(10)->appends($request->all());
+
+    if ($request->ajax() || $request->wantsJson()) {
+        return response()->json([
+            'html' => view('pages.admin.users.datapart', compact('users'))->render(),
+        ]);
+    }
 
     return response()->json($users);
 }
@@ -83,6 +95,7 @@ class UserController extends Controller
                 'email' => ['required', 'email', 'unique:users,email'],
                 'poste' => 'nullable|string|max:255',
                 'societe_id' => 'required|exists:societes,id',
+                'role' => 'required|exists:roles,name',
             ], [
                 'nom.required' => 'Le nom est obligatoire.',
                 'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
@@ -93,6 +106,7 @@ class UserController extends Controller
                 'email.unique' => 'Cet e-mail est déjà utilisé.',
                 'societe_id.required' => 'La structure est obligatoire.',
                 'societe_id.exists' => 'La structure sélectionnée est invalide.',
+                'role.required' => 'Le role est obligatoire.',
             ]);
 
             $password = $this->generateStrongPassword(12);
@@ -107,6 +121,7 @@ class UserController extends Controller
                 'password' => Hash::make($password),
             ]);
             $this->activityLogService->log("Ajoute utilisateur: {$user->nom} {$user->prenom}", $user->societe?->nom ?? '-');
+            $user->syncRoles([$request->role]);
 
             try {
                 Mail::to($user->email)->send(new SendPasswordMail($user, $password));
@@ -168,10 +183,12 @@ class UserController extends Controller
                     'email' => 'required|email|unique:users,email,' . $id,
                     'poste' => 'nullable|string|max:255',
                     'societe_id' => 'required|exists:societes,id',
+                    'role' => 'required|exists:roles,name',
                 ],[
                     'nom.required' => "Le nom est obligatoire",
                     'prenom.required' => "Le prenom est obligatoire",
                     'email.required' => "L'email est obligatoire",
+                    'role.required' => "Le role est obligatoire",
                 ]);
             } catch (ValidationException $e) {
                 if ($request->ajax()) {
@@ -180,10 +197,13 @@ class UserController extends Controller
                     ], 422);
                 }
             }
+            $roleName = $validated['role'];
+            unset($validated['role']);
             $user->update([
                 ...$validated,
                 'status' => $originalStatus
             ]);
+            $user->syncRoles([$roleName]);
             $this->activityLogService->log(
                 "Modifie utilisateur: {$user->nom} {$user->prenom}",
                 $user->societe?->nom ?? '-'

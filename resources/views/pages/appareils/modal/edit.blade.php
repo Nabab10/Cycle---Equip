@@ -42,8 +42,12 @@
                         </div>
                         <div class="col-md-6">
                             <label class="fs-5 fw-bold mb-2">Entrepôt<span class="text-danger">*</span></label></label>
-                            <input type="text" class="form-control form-control-solid" name="entrepot"
-                                id="edit_entrepot" />
+                            <select class="form-select form-select-solid" name="entrepot" id="edit_entrepot">
+                                <option value="">Selectionnez un entrepot</option>
+                                @foreach($entrepots as $entrepot)
+                                    <option value="{{ $entrepot->nom }}">{{ $entrepot->nom }}</option>
+                                @endforeach
+                            </select>
                         </div>
 
                         <div class="col-md-6">

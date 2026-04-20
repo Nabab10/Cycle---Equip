@@ -14,7 +14,7 @@
 
 @section('content')
     @php
-        $hasAppareils = isset($appareils) && $appareils->total() > 0;
+        $hasAppareils = isset($appareils) && $appareils->count() > 0;
     @endphp
     <div class="card">
         <div class="card-header border-0 pt-6">
@@ -49,7 +49,7 @@
                             </div>
                             <div class="separator border-gray-200"></div>
                             <div class="px-7 py-5" data-kt-user-table-filter="form">
-                                @if(auth()->user()?->hasRole('tout'))
+                                @if(auth()->user()?->can('appareils.view_all'))
                                     <div class="mb-10">
                                         <label class="form-label fs-6 fw-bold">Société:</label>
                                         <select class="form-select form-select-solid fw-bolder select2-hidden-accessible" data-kt-select2="true" data-placeholder="Selectionnez une option" data-allow-clear="true" data-kt-user-table-filter="role" data-hide-search="true" data-select2-id="select2-data-10-ekx5" tabindex="-1" aria-hidden="true" name="societe" id="societeFilter">
@@ -85,6 +85,19 @@
                                         </option>
                                     </select>
                                 </div>
+                                <div class="mb-10">
+                                    <label class="form-label fs-6 fw-bold">Entrepot :</label>
+                                    <select class="form-select form-select-solid fw-bolder"
+                                        name="entrepot" id="entrepotFilter" data-control="select2"
+                                        data-hide-search="true">
+                                        <option value="">Tous</option>
+                                        @foreach($entrepots as $entrepot)
+                                            <option value="{{ $entrepot->nom }}" {{ request('entrepot') === $entrepot->nom ? 'selected' : '' }}>
+                                                {{ $entrepot->nom }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
                             </div>
                         </form>
                     </div>
@@ -99,7 +112,7 @@
                         Export
                     </button>
 
-                    @unless(auth()->user()?->hasRole('tout'))
+                    @unless(auth()->user()?->can('appareils.view_all'))
                         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_new_address">
                             <span class="svg-icon svg-icon-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -123,18 +136,18 @@
                     </div>
                 @else
                     <div class="card-px text-center pt-20 pb-5">
-                        @if(auth()->user()?->hasRole('tout'))
+                        @if(auth()->user()?->can('appareils.view_all'))
                             <h2 class="fs-2x fw-bolder mb-0">Aucun appareil disponible</h2>
                         @else
                             <h2 class="fs-2x fw-bolder mb-0">Ajouter un appareil</h2>
                         @endif
                         <p class="text-gray-400 fs-4 fw-bold py-7">
                             Aucun appareil disponible pour l'entreprise
-                            @unless(auth()->user()?->hasRole('tout'))
+                            @unless(auth()->user()?->can('appareils.view_all'))
                                 <br />Cliquez pour ajouter
                             @endunless
                         </p>
-                        @unless(auth()->user()?->hasRole('tout'))
+                        @unless(auth()->user()?->can('appareils.view_all'))
                             <a href="#" class="btn btn-primary er fs-6 px-8 py-4" data-bs-toggle="modal" data-bs-target="#kt_modal_new_address">
                                 Ajouter un appareil
                             </a>
@@ -145,7 +158,7 @@
         </div>
     </div>
     <script>
-        window.userHasRoleTout = @json(auth()->user()->hasRole('tout'));
+        window.userHasRoleTout = @json(auth()->user()->can('appareils.view_all'));
         window.csrf_token = "{{ csrf_token() }}";
         window.routes = {
             fiche: "{{ route('fiche.show', ['id' => '__ID__']) }}"

@@ -67,6 +67,24 @@
                                 <div class="text-danger mt-2">{{ $message }}</div>
                             @enderror
                         </div>
+                        <div class="col-md-12 mb-5">
+                            <label class="fw-bold mb-2 required">Rôle</label>
+                            <select
+                                name="role"
+                                class="form-select form-select-solid fw-bolder"
+                                data-control="select2"
+                                data-placeholder="Sélectionnez un rôle"
+                                data-allow-clear="true"
+                                data-hide-search="false"
+                            >
+                                <option value=""></option>
+                                @foreach($roles as $role)
+                                    <option value="{{ $role->name }}" {{ (string) old('role') === (string) $role->name ? 'selected' : '' }}>
+                                        {{ ucfirst($role->name) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     </div>
                 </div>
 

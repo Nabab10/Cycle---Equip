@@ -12,10 +12,20 @@ class Societe extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
-    protected $fillable = ['nom', 'adresse', 'telephone', 'logo'];
+    protected $fillable = ['nom', 'adresse', 'telephone', 'logo', 'status'];
 
     public function users()
 {
     return $this->hasMany(User::class);
+}
+
+public function entrepots()
+{
+    return $this->hasMany(Entrepot::class);
+}
+
+public function categories()
+{
+    return $this->hasMany(Category::class);
 }
 }

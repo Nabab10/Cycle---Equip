@@ -696,6 +696,7 @@
         const $societeFilter = $('#societeFilter');
         const $filterForm = $('#filterForm');
         const $statusFilter = $('#statusFilter');
+        const $entrepotFilter = $('#entrepotFilter');
         const $datapart = $('#datapart-container');
 
         let timer = null;
@@ -721,6 +722,7 @@
                     search: $searchInput.val().trim(),
                     societe: $societeFilter.val(),
                     status: $statusFilter.val(),
+                    entrepot: $entrepotFilter.val(),
                     page
                 },
                 headers: {
@@ -753,6 +755,7 @@
         $searchInput.on('keyup', debounceFetch);
         $societeFilter.on('change', () => fetchAppareils(1));
         $statusFilter.on('change', () => fetchAppareils(1));
+        $entrepotFilter.on('change', () => fetchAppareils(1));
 
         if ($filterForm.length) {
             $filterForm.on('submit', function (e) {
@@ -806,6 +809,10 @@
     $(function () {
         const $form = $('#export_liste form');
         const $submitBtn = $('#export_submit');
+        const $searchInput = $('#searchInput');
+        const $societeFilter = $('#societeFilter');
+        const $statusFilter = $('#statusFilter');
+        const $entrepotFilter = $('#entrepotFilter');
 
         function startLoading() {
             $submitBtn.prop('disabled', true);
@@ -820,6 +827,10 @@
         }
 
         $form.on('submit', function () {
+            $form.find('input[name="search"]').val($searchInput.val().trim());
+            $form.find('input[name="societe"]').val($societeFilter.val());
+            $form.find('input[name="status"]').val($statusFilter.val());
+            $form.find('input[name="entrepot"]').val($entrepotFilter.val());
             startLoading();
             setTimeout(function () {
                 stopLoading();

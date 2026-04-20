@@ -14,6 +14,7 @@ protected $keyType = 'string';
 
     protected $fillable = [
     'nom',
+    'category_id',
     'marque',
     'type',
     'entrepot',
@@ -52,14 +53,17 @@ protected $casts = [
 
 public function scopeVisibleByUser($query, $user)
 {
-    if ($user->hasRole('tout')) {
+    if ($user->can('appareils.view_all')) {
         return $query;
+    }
+
+    if (!$user->can('appareils.view_own_societe')) {
+        return $query->whereRaw('0 = 1');
     }
 
     $societe = $user->getSociete();
 
     if (!$societe) {
-        // L'utilisateur n'a pas de société associée → on ne renvoie rien
         return $query->whereRaw('0 = 1');
     }
 
@@ -68,5 +72,10 @@ public function scopeVisibleByUser($query, $user)
 public function scopeActif($query)
 {
     return $query->where('status', 1);
+}
+
+public function category()
+{
+    return $this->belongsTo(Category::class);
 }
 }

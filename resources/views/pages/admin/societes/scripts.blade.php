@@ -195,6 +195,122 @@
 
     });
 
+    // ARCHIVER UNE SOCIETE
+    $(function () {
+        const $modalEl = document.getElementById('archiveSocieteModal');
+        if (!$modalEl) return;
+
+        const $modal = bootstrap.Modal.getOrCreateInstance($modalEl);
+        const $form = $('#archiveSocieteForm');
+        const $submitBtn = $form.find('button[type="submit"]');
+        let actionUrl = null;
+        let isSubmitting = false;
+
+        function setLoading(state) {
+            $submitBtn.prop('disabled', state);
+            $submitBtn.find('.indicator-label').toggle(!state);
+            $submitBtn.find('.indicator-progress').toggle(state);
+        }
+
+        $(document).on('click', '.btn-archive-societe', function () {
+            actionUrl = $(this).data('action');
+            $('#archiveSocieteName').text($(this).data('societe-nom') || 'selectionnee');
+            $form.attr('action', actionUrl);
+            $modal.show();
+        });
+
+        $form.on('submit', function (e) {
+            e.preventDefault();
+            if (isSubmitting) return;
+
+            isSubmitting = true;
+            setLoading(true);
+
+            $.ajax({
+                url: actionUrl,
+                method: 'POST',
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content'),
+                    _method: 'DELETE'
+                },
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+                .done(function (response) {
+                    showToastMessage(response.message || 'Structure archivee avec succes');
+                    $modal.hide();
+                    setTimeout(() => location.reload(), 500);
+                })
+                .fail(function (xhr) {
+                    showToastMessage(xhr.responseJSON?.message || 'Erreur lors de l\'archivage', 'error');
+                })
+                .always(function () {
+                    isSubmitting = false;
+                    setLoading(false);
+                });
+        });
+    });
+
+    // DESARCHIVER UNE SOCIETE
+    $(function () {
+        const $modalEl = document.getElementById('restoreSocieteModal');
+        if (!$modalEl) return;
+
+        const $modal = bootstrap.Modal.getOrCreateInstance($modalEl);
+        const $form = $('#restoreSocieteForm');
+        const $submitBtn = $form.find('button[type="submit"]');
+        let actionUrl = null;
+        let isSubmitting = false;
+
+        function setLoading(state) {
+            $submitBtn.prop('disabled', state);
+            $submitBtn.find('.indicator-label').toggle(!state);
+            $submitBtn.find('.indicator-progress').toggle(state);
+        }
+
+        $(document).on('click', '.btn-restore-societe', function () {
+            actionUrl = $(this).data('action');
+            $('#restoreSocieteName').text($(this).data('societe-nom') || 'selectionnee');
+            $form.attr('action', actionUrl);
+            $modal.show();
+        });
+
+        $form.on('submit', function (e) {
+            e.preventDefault();
+            if (isSubmitting) return;
+
+            isSubmitting = true;
+            setLoading(true);
+
+            $.ajax({
+                url: actionUrl,
+                method: 'POST',
+                data: {
+                    _token: $('meta[name="csrf-token"]').attr('content'),
+                    _method: 'PATCH'
+                },
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                }
+            })
+                .done(function (response) {
+                    showToastMessage(response.message || 'Structure desarchivee avec succes');
+                    $modal.hide();
+                    setTimeout(() => location.reload(), 500);
+                })
+                .fail(function (xhr) {
+                    showToastMessage(xhr.responseJSON?.message || 'Erreur lors du desarchivage', 'error');
+                })
+                .always(function () {
+                    isSubmitting = false;
+                    setLoading(false);
+                });
+        });
+    });
+
     // ======================
     // RECHERCHE + PAGINATION
     // ======================

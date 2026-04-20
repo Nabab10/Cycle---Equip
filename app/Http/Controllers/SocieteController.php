@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Appareil;
 use App\Models\Societe;
 use App\Services\ActivityLogService;
 use Exception;
@@ -77,6 +78,15 @@ class SocieteController extends Controller
     public function update(Request $request, $id)
     {
         try {
+            $societe = Societe::findOrFail($id);
+
+            if ((int) $societe->status !== 1) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Impossible de modifier une structure archivee. Veuillez la desarchiver.',
+                ], 403);
+            }
+
             $validated = $request->validate([
                 'nom' => 'required|string|max:255|unique:societes,nom,' . $id,
                 'adresse' => 'required|string|max:255',
@@ -90,7 +100,6 @@ class SocieteController extends Controller
                 'logo.max' => "La taille du logo n'est pas correcte.",
             ]);
 
-            $societe = Societe::findOrFail($id);
             if ($request->hasFile('logo')) {
 
                 if ($societe->logo) {
@@ -127,7 +136,19 @@ class SocieteController extends Controller
     {
         $societe = Societe::findOrFail($id);
         $users = $societe->users()->paginate(10);
-        return view('pages.admin.societes.details.show', compact('societe', 'users'));
+        $entrepots = $societe->entrepots()->orderBy('nom')->get();
+        $appareilsCountByEntrepot = Appareil::where('societe_id', $societe->id)
+            ->selectRaw('entrepot, COUNT(*) as total')
+            ->groupBy('entrepot')
+            ->pluck('total', 'entrepot');
+
+        $entrepots->transform(function ($entrepot) use ($appareilsCountByEntrepot) {
+            $entrepot->appareils_count = (int) ($appareilsCountByEntrepot[$entrepot->nom] ?? 0);
+
+            return $entrepot;
+        });
+
+        return view('pages.admin.societes.details.show', compact('societe', 'users', 'entrepots'));
     }
 
     public function search(Request $request)
@@ -146,7 +167,11 @@ class SocieteController extends Controller
             });
         }
 
-        $societes = $query->paginate(10)->withQueryString();
+        $societes = $query
+            ->orderByDesc('status')
+            ->latest()
+            ->paginate(10)
+            ->withQueryString();
 
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
@@ -155,6 +180,64 @@ class SocieteController extends Controller
         }
 
         return response()->json($societes);
+    }
+
+    public function destroy($id)
+    {
+        try {
+            $societe = Societe::findOrFail($id);
+
+            if ((int) $societe->status === 0) {
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Cette structure est deja archivee.',
+                ]);
+            }
+
+            $societe->update(['status' => 0]);
+            $this->activityLogService->log("Archive structure: {$societe->nom}", $societe->nom);
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Structure archivee avec succes.',
+            ]);
+        } catch (Exception $e) {
+            Log::error('Erreur archivage structure : ' . $e->getMessage());
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Une erreur est survenue lors de l\'archivage de la structure.',
+            ], 500);
+        }
+    }
+
+    public function restore($id)
+    {
+        try {
+            $societe = Societe::findOrFail($id);
+
+            if ((int) $societe->status === 1) {
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Cette structure est deja active.',
+                ]);
+            }
+
+            $societe->update(['status' => 1]);
+            $this->activityLogService->log("Desarchive structure: {$societe->nom}", $societe->nom);
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Structure desarchivee avec succes.',
+            ]);
+        } catch (Exception $e) {
+            Log::error('Erreur desarchivage structure : ' . $e->getMessage());
+
+            return response()->json([
+                'status' => false,
+                'message' => 'Une erreur est survenue lors du desarchivage de la structure.',
+            ], 500);
+        }
     }
 
     public function searchDetails(Request $request, $id)

@@ -47,6 +47,26 @@
                             @endforeach
                         </select>
                     </div>
+                    <div class="mb-5">
+                        <label class="fw-bold mb-2 required">Rôle</label>
+                    
+                        <select 
+                            name="role" 
+                            id="edit_user_role" 
+                            class="form-select form-select-solid fw-bolder"
+                            data-control="select2"
+                            data-placeholder="Sélectionnez un rôle"
+                            data-hide-search="true"
+                        >
+                            <option></option>
+                    
+                            @foreach($roles as $role)
+                                <option value="{{ $role->name }}">
+                                    {{ ucfirst($role->name) }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
                 <!-- Footer -->
                 <div class="modal-footer flex-center">
