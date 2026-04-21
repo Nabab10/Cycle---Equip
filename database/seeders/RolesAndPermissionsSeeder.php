@@ -53,8 +53,25 @@ class RolesAndPermissionsSeeder extends Seeder
         $delcomRole = Role::firstOrCreate(['name' => 'delcom', 'guard_name' => 'web']);
         $consommableRole = Role::firstOrCreate(['name' => 'consommable', 'guard_name' => 'web']);
 
-        $adminRole->syncPermissions(Permission::all());
-
+        $adminRole->syncPermissions([
+            'administration.access',
+            'roles.manage',
+            'societes.manage',
+            'users.manage',
+            'logs.view',
+            'appareils.view_all',
+            'appareils.view_own_societe',
+            'appareils.export',
+            'appareils.manage',
+            'entrepots.manage',
+            'categories.manage',
+            'consommables.view_all',
+            'consommables.view_own_societe',
+            'consommables.export',
+            'consommables.manage',
+            'consommables.movements.manage',
+            'fiches_techniques.view',
+        ]);
         $phoranRole->syncPermissions([
             'appareils.view_own_societe',
             'appareils.add',
