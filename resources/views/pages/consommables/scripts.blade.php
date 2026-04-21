@@ -31,7 +31,6 @@
 
             return messages.length ? messages : [fallback];
         }
-
         function showValidationToasts(errors) {
             getValidationMessages(errors).forEach(function (message, index) {
                 setTimeout(function () {
@@ -39,12 +38,10 @@
                 }, index * 3200);
             });
         }
-
         function clearErrors($form) {
             $form.find('.is-invalid').removeClass('is-invalid');
             $form.find('.invalid-feedback').remove();
         }
-
         function setButtonLoading($button, isLoading, loadingText = 'Chargement...') {
             if (!$button || !$button.length) return;
 
@@ -59,9 +56,7 @@
 
                 return;
             }
-
             $button.prop('disabled', false);
-
             if ($button.data('original-html')) {
                 $button.html($button.data('original-html'));
             }
@@ -78,7 +73,6 @@
         function closeModal(modalId) {
             const modalEl = document.getElementById(modalId);
             if (!modalEl) return;
-
             try {
                 bootstrap.Modal.getOrCreateInstance(modalEl).hide();
             } catch (e) {
@@ -130,6 +124,9 @@
                 }
             }).done(function (res) {
                 $datapart.html(res.html || '');
+                if (window.KTMenu) {
+                    KTMenu.createInstances();
+                }
             }).fail(function () {
                 showToast('Erreur de chargement', 'error');
             });
@@ -200,7 +197,6 @@
             clearErrors($editForm);
             $('#edit_nom').val($btn.data('nom'));
             $('#edit_unite').val($btn.data('unite'));
-            $('#edit_seuil_alerte').val($btn.data('seuil_alerte'));
             $('#edit_date_enregistrement').val($btn.data('date_enregistrement'));
             $('#consommableEditForm').attr('action', `/consommables/${id}`);
         });

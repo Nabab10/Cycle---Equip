@@ -152,7 +152,7 @@
                                             <span class="menu-bullet">
                                                 <span class="bullet bullet-dot"></span>
                                             </span>
-                                            <span class="menu-title">Gestion des entrepots</span>
+                                            <span class="menu-title">Gestion des entrepôts</span>
                                         </a>
                                     </div>
                                     @endcan

@@ -24,20 +24,28 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/deconnexion', [LoginController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [HomeController::class, 'index'])->name('home');
-    Route::middleware('permission:appareils.manage')->group(function () {
+    Route::middleware('permission:appareils.view_all|appareils.view_own_societe|appareils.manage')->group(function () {
+        Route::get('/equipements', [AppareilController::class, 'index'])->name('appareils.index');
         Route::get('/equipements/recherche', [AppareilController::class, 'search'])->name('appareils.search');
-        Route::post('/equipements/export', [AppareilController::class, 'export'])->name('appareils.export');
-        Route::post('/equipements/actions', [ActionController::class, 'store'])->name('actions.store');
         Route::get('/equipements/{id}/fiche-de-vie', [FicheController::class, 'show'])->name('fiche.show');
         Route::get('/equipements/{id}/fiche-de-vie/telechargement', [FicheController::class, 'download'])->name('fiche.download');
+        Route::get('/equipements/{id}/actions/recherche', [FicheController::class, 'searchAction'])->name('fiches.datapart.searchAction');
+        Route::get('/equipements/{appareil}', [AppareilController::class, 'show'])->name('appareils.show');
+    });
 
-        Route::get('/equipements', [AppareilController::class, 'index'])->name('appareils.index');
+    Route::middleware('permission:appareils.add')->group(function () {
         Route::post('/equipements', [AppareilController::class, 'store'])->name('appareils.store');
+    });
+
+    Route::middleware('permission:appareils.export')->group(function () {
+        Route::post('/equipements/export', [AppareilController::class, 'export'])->name('appareils.export');
+    });
+
+    Route::middleware('permission:appareils.manage')->group(function () {
+        Route::post('/equipements/actions', [ActionController::class, 'store'])->name('actions.store');
         Route::post('/equipements/edit/{appareil}', [AppareilController::class, 'update'])->name('appareils.update');
         Route::delete('/equipements/{appareil}', [AppareilController::class, 'destroy'])->name('appareils.destroy');
         Route::patch('/equipements/{appareil}/desarchiver', [AppareilController::class, 'restore'])->name('appareils.restore');
-        Route::get('/equipements/{appareil}', [AppareilController::class, 'show'])->name('appareils.show');
-        Route::get('/equipements/{id}/actions/recherche', [FicheController::class, 'searchAction'])->name('fiches.datapart.searchAction');
     });
 
     Route::prefix('admin')->name('admin.')->middleware('permission:administration.access')->group(function () {
@@ -77,14 +85,26 @@ Route::middleware('auth')->group(function () {
         });
     });
 
-    Route::middleware('permission:consommables.manage')->group(function () {
+    Route::middleware('permission:consommables.view_all|consommables.view_own_societe|consommables.manage')->group(function () {
         Route::get('/consommables', [ConsommableController::class, 'index'])->name('consommables.index');
         Route::get('/consommables/recherche', [ConsommableController::class, 'index'])->name('consommables.search');
+        Route::get('/consommables/{consommable}', [ConsommableController::class, 'show'])->name('consommables.show');
+    });
+
+    Route::middleware('permission:consommables.add')->group(function () {
         Route::post('/consommables', [ConsommableController::class, 'store'])->name('consommables.store');
+    });
+
+    Route::middleware('permission:consommables.manage')->group(function () {
         Route::put('/consommables/{consommable}', [ConsommableController::class, 'update'])->name('consommables.update');
         Route::delete('/consommables/{consommable}', [ConsommableController::class, 'destroy'])->name('consommables.destroy');
-        Route::get('/consommables/{consommable}', [ConsommableController::class, 'show'])->name('consommables.show');
+    });
+
+    Route::middleware('permission:consommables.movements.manage')->group(function () {
         Route::post('/consommables/{consommable}/mouvements', [ConsommableController::class, 'movement'])->name('consommables.movement');
+    });
+
+    Route::middleware('permission:consommables.export')->group(function () {
         Route::get('/consommables/{consommable}/export/excel', [ConsommableController::class, 'exportExcel'])->name('consommables.export.excel');
         Route::get('/consommables/{consommable}/export/pdf', [ConsommableController::class, 'exportPdf'])->name('consommables.export.pdf');
     });

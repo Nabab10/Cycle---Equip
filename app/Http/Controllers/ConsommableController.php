@@ -36,10 +36,7 @@ class ConsommableController extends Controller
                 });
             }
 
-            if ($request->boolean('critical')) {
-                $query->whereColumn('stock_actuel', '<=', 'seuil_alerte');
-            }
-
+            
             if ($request->filled('date_from')) {
                 $query->whereDate('date_enregistrement', '>=', $request->date_from);
             }
@@ -89,7 +86,6 @@ class ConsommableController extends Controller
                 ],
                 'unite' => ['nullable', 'string', 'max:50'],
                 'stock_initial' => ['required', 'numeric', 'min:0'],
-                'seuil_alerte' => ['nullable', 'numeric', 'min:0'],
                 'date_enregistrement' => ['required', 'date'],
             ]);
 
@@ -97,7 +93,6 @@ class ConsommableController extends Controller
                 ...$validated,
                 'societe_id' => $societeId,
                 'stock_actuel' => $validated['stock_initial'],
-                'seuil_alerte' => $validated['seuil_alerte'] ?? 0,
             ]);
 
             if ((float) $validated['stock_initial'] > 0) {
@@ -148,7 +143,6 @@ class ConsommableController extends Controller
                         ->ignore($consommable->id),
                 ],
                 'unite' => ['nullable', 'string', 'max:50'],
-                'seuil_alerte' => ['nullable', 'numeric', 'min:0'],
                 'date_enregistrement' => ['required', 'date'],
             ]);
 

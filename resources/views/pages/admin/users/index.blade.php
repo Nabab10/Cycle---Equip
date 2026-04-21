@@ -28,21 +28,15 @@
                                     fill="black"></path>
                             </svg>
                         </span>
-                        <!--end::Svg Icon-->
                         <input type="text" id="searchInput" name="search" value="{{ request('search') }}"
                             class="form-control form-control-solid w-250px ps-14" placeholder="Rechercher...">
                     </div>
                 </form>
             </div>
-            <!--begin::Card title-->
-            <!--begin::Card toolbar-->
             <div class="card-toolbar">
-                <!--begin::Toolbar-->
                 <div class="d-flex justify-content-end" data-kt-user-table-toolbar="base">
-
                     <button type="button" class="btn btn-light-primary me-3" data-kt-menu-trigger="click"
                         data-kt-menu-placement="bottom-end">
-                        <!--begin::Svg Icon | path: icons/duotune/general/gen031.svg-->
                         <span class="svg-icon svg-icon-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                 <path
@@ -50,8 +44,7 @@
                                     fill="black"></path>
                             </svg>
                         </span>
-                        <!--end::Svg Icon-->Filter</button>
-                    <!--begin::Menu 1-->
+                        Filter</button>
                     <div class="menu menu-sub menu-sub-dropdown w-300px w-md-325px" data-kt-menu="true">
                         <form method="GET" action="" class="px-7 py-5" id="filterForm">
                             <input type="hidden" name="search" value="">
@@ -76,21 +69,16 @@
                                     </select>
                                 </div>
                                 <div class="mb-10">
-                                    <label class="form-label fs-6 fw-bold">Role :</label>
-                                    <select class="form-select form-select-solid fw-bolder" name="role" id="roleFilter">
-                                        <option value="">Tous</option>
+                                    <label class="form-label fs-6 fw-bold">Rôle :</label>
+                                    <select class="form-select form-select-solid fw-bolder" name="role" id="roleFilter"
+                                        data-control="select2" data-placeholder="Sélectionnez un rôle"
+                                        data-allow-clear="true" data-hide-search="false">
+                                        <option value=""></option>
                                         @foreach($roles as $role)
                                             <option value="{{ $role->name }}">{{ ucfirst($role->name) }}</option>
                                         @endforeach
                                     </select>
                                 </div>
-                                {{-- <div class="d-flex justify-content-end">
-                                    <button type="reset" class="btn btn-light btn-active-light-primary fw-bold me-2 px-6"
-                                        data-kt-menu-dismiss="true" data-kt-user-table-filter="reset">Annuler</button>
-                                    <button type="submit" class="btn btn-primary fw-bold px-6" data-kt-menu-dismiss="true"
-                                        data-kt-user-table-filter="filter">Appliquer</button>
-                                </div> --}}
-                                <!--end::Actions-->
                             </div>
 
                         </form>
@@ -105,7 +93,7 @@
                                 <rect x="4.36396" y="11.364" width="16" height="2" rx="1" fill="black"></rect>
                             </svg>
                         </span>
-                       Ajouter un utilisateur</button>
+                        Ajouter un utilisateur</button>
                 </div>
             </div>
         </div>
@@ -122,5 +110,5 @@
 @endsection
 
 @section('scripts')
-@include('pages.admin.users.scripts')
+    @include('pages.admin.users.scripts')
 @endsection

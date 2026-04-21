@@ -27,7 +27,6 @@
 									fill="black"></path>
 							</svg>
 						</span>
-						<!--end::Svg Icon-->
 						<input type="text" id="searchInput" data-kt-user-table-filter="search"
 							class="form-control form-control-solid w-250px ps-14" placeholder="Rechercher...">
 					</div>

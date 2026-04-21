@@ -410,8 +410,8 @@
 //Recherche
 
 $(function () {
-
     const usersSearchUrl = @json(route('admin.users.search'));
+    const $searchForm = $('#searchForm');
     const $searchInput = $('#searchInput');
     const $societeFilter = $('#societeFilter');
     const $roleFilter = $('#roleFilter');
@@ -419,7 +419,6 @@ $(function () {
     const $filterForm = $('#filterForm');
 
     let timer = null;
-
     function showToast(message, type = 'success') {
         Toastify({
             text: message,
@@ -465,16 +464,28 @@ $(function () {
         timer = setTimeout(() => fetchUsers(1), 400);
     }
 
+    function triggerSearch(page = 1) {
+        clearTimeout(timer);
+        fetchUsers(page);
+    }
+
     // EVENTS
 
-    $searchInput.on('keyup', debounceFetch);
-    $societeFilter.on('change', () => fetchUsers(1));
-    $roleFilter.on('change', () => fetchUsers(1));
+    $searchInput.on('input', debounceFetch);
+    $societeFilter.on('change', () => triggerSearch(1));
+    $roleFilter.on('change', () => triggerSearch(1));
+
+    if ($searchForm.length) {
+        $searchForm.on('submit', function (e) {
+            e.preventDefault();
+            triggerSearch(1);
+        });
+    }
 
     if ($filterForm.length) {
         $filterForm.on('submit', function (e) {
             e.preventDefault();
-            fetchUsers(1);
+            triggerSearch(1);
         });
     }
 
@@ -486,7 +497,7 @@ $(function () {
         const url = new URL(href, window.location.origin);
         const page = url.searchParams.get('page');
         if (!page) return;
-        fetchUsers(page);
+        triggerSearch(page);
     });
 
 });

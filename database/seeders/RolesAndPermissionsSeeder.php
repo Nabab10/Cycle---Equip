@@ -12,7 +12,6 @@ class RolesAndPermissionsSeeder extends Seeder
     public function run(): void
     {
         app(PermissionRegistrar::class)->forgetCachedPermissions();
-
         $legacyPermissions = [
             'access administration',
             'manage roles',
@@ -21,7 +20,6 @@ class RolesAndPermissionsSeeder extends Seeder
             'view logs',
             'manage appareils',
         ];
-
         $permissions = [
             'administration.access',
             'roles.manage',
@@ -30,19 +28,26 @@ class RolesAndPermissionsSeeder extends Seeder
             'logs.view',
             'appareils.view_all',
             'appareils.view_own_societe',
+            'appareils.add',
+            'appareils.export',
             'appareils.manage',
             'entrepots.manage',
             'categories.manage',
             'consommables.view_all',
             'consommables.view_own_societe',
+            'consommables.add',
+            'consommables.export',
             'consommables.manage',
             'consommables.movements.manage',
+            'fiches_techniques.view',
+            'can_add_action',
+            'can_edit_appareil',
+            'can_archive_appareil',
         ];
 
         foreach ($permissions as $permission) {
             Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']);
         }
-
         $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         $phoranRole = Role::firstOrCreate(['name' => 'phoran', 'guard_name' => 'web']);
         $delcomRole = Role::firstOrCreate(['name' => 'delcom', 'guard_name' => 'web']);
@@ -52,25 +57,32 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $phoranRole->syncPermissions([
             'appareils.view_own_societe',
+            'appareils.add',
+            'appareils.export',
             'appareils.manage',
-            'consommables.view_own_societe',
-            'consommables.manage',
-            'consommables.movements.manage',
+            'fiches_techniques.view',
+            'can_add_action',
+            'can_edit_appareil',
+            'can_archive_appareil',
         ]);
 
         $delcomRole->syncPermissions([
             'appareils.view_own_societe',
+            'appareils.add',
+            'appareils.export',
             'appareils.manage',
-            'consommables.view_own_societe',
-            'consommables.manage',
-            'consommables.movements.manage',
+            'fiches_techniques.view',
+            'can_add_action',
+            'can_edit_appareil',
+            'can_archive_appareil',
         ]);
 
         $consommableRole->syncPermissions([
             'consommables.view_own_societe',
+            'consommables.add',
+            'consommables.export',
             'consommables.manage',
             'consommables.movements.manage',
         ]);
     }
 }
-

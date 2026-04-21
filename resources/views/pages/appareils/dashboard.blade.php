@@ -15,6 +15,8 @@
 @section('content')
     @php
         $hasAppareils = isset($appareils) && $appareils->count() > 0;
+        $canAddAppareil = auth()->user()?->can('appareils.add');
+        $canExportAppareil = auth()->user()?->can('appareils.export');
     @endphp
     <div class="card">
         <div class="card-header border-0 pt-6">
@@ -64,7 +66,6 @@
                                 @endif
                                 <div class="mb-10">
                                     <label class="form-label fs-6 fw-bold">Statut :</label>
-                                
                                     <select 
                                         class="form-select form-select-solid fw-bolder"
                                         name="status"
@@ -101,18 +102,20 @@
                             </div>
                         </form>
                     </div>
-                    <button type="button" class="btn me-3 {{ $hasAppareils ? 'btn-light-primary' : 'btn-secondary disabled' }}" data-bs-toggle="modal" data-bs-target="#export_liste" @if(!$hasAppareils) disabled aria-disabled="true" @endif>
-                        <span class="svg-icon svg-icon-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                <rect opacity="0.3" x="12.75" y="4.25" width="12" height="2" rx="1" transform="rotate(90 12.75 4.25)" fill="black"></rect>
-                                <path d="M12.0573 6.11875L13.5203 7.87435C13.9121 8.34457 14.6232 8.37683 15.056 7.94401C15.4457 7.5543 15.4641 6.92836 15.0979 6.51643L12.4974 3.59084C12.0996 3.14332 11.4004 3.14332 11.0026 3.59084L8.40206 6.51643C8.0359 6.92836 8.0543 7.5543 8.44401 7.94401C8.87683 8.37683 9.58785 8.34458 9.9797 7.87435L11.4427 6.11875C11.6026 5.92684 11.8974 5.92684 12.0573 6.11875Z" fill="black"></path>
-                                <path d="M18.75 8.25H17.75C17.1977 8.25 16.75 8.69772 16.75 9.25C16.75 9.80228 17.1977 10.25 17.75 10.25C18.3023 10.25 18.75 10.6977 18.75 11.25V18.25C18.75 18.8023 18.3023 19.25 17.75 19.25H5.75C5.19772 19.25 4.75 18.8023 4.75 18.25V11.25C4.75 10.6977 5.19771 10.25 5.75 10.25C6.30229 10.25 6.75 9.80228 6.75 9.25C6.75 8.69772 6.30229 8.25 5.75 8.25H4.75C3.64543 8.25 2.75 9.14543 2.75 10.25V19.25C2.75 20.3546 3.64543 21.25 4.75 21.25H18.75C19.8546 21.25 20.75 20.3546 20.75 19.25V10.25C20.75 9.14543 19.8546 8.25 18.75 8.25Z" fill="#C4C4C4"></path>
-                            </svg>
-                        </span>
-                        Export
-                    </button>
+                    @if($canExportAppareil)
+                        <button type="button" class="btn me-3 {{ $hasAppareils ? 'btn-light-primary' : 'btn-secondary disabled' }}" data-bs-toggle="modal" data-bs-target="#export_liste" @if(!$hasAppareils) disabled aria-disabled="true" @endif>
+                            <span class="svg-icon svg-icon-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <rect opacity="0.3" x="12.75" y="4.25" width="12" height="2" rx="1" transform="rotate(90 12.75 4.25)" fill="black"></rect>
+                                    <path d="M12.0573 6.11875L13.5203 7.87435C13.9121 8.34457 14.6232 8.37683 15.056 7.94401C15.4457 7.5543 15.4641 6.92836 15.0979 6.51643L12.4974 3.59084C12.0996 3.14332 11.4004 3.14332 11.0026 3.59084L8.40206 6.51643C8.0359 6.92836 8.0543 7.5543 8.44401 7.94401C8.87683 8.37683 9.58785 8.34458 9.9797 7.87435L11.4427 6.11875C11.6026 5.92684 11.8974 5.92684 12.0573 6.11875Z" fill="black"></path>
+                                    <path d="M18.75 8.25H17.75C17.1977 8.25 16.75 8.69772 16.75 9.25C16.75 9.80228 17.1977 10.25 17.75 10.25C18.3023 10.25 18.75 10.6977 18.75 11.25V18.25C18.75 18.8023 18.3023 19.25 17.75 19.25H5.75C5.19772 19.25 4.75 18.8023 4.75 18.25V11.25C4.75 10.6977 5.19771 10.25 5.75 10.25C6.30229 10.25 6.75 9.80228 6.75 9.25C6.75 8.69772 6.30229 8.25 5.75 8.25H4.75C3.64543 8.25 2.75 9.14543 2.75 10.25V19.25C2.75 20.3546 3.64543 21.25 4.75 21.25H18.75C19.8546 21.25 20.75 20.3546 20.75 19.25V10.25C20.75 9.14543 19.8546 8.25 18.75 8.25Z" fill="#C4C4C4"></path>
+                                </svg>
+                            </span>
+                            Export
+                        </button>
+                    @endif
 
-                    @unless(auth()->user()?->can('appareils.view_all'))
+                    @if($canAddAppareil)
                         <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#kt_modal_new_address">
                             <span class="svg-icon svg-icon-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -122,7 +125,7 @@
                             </span>
                             Ajouter
                         </button>
-                    @endunless
+                    @endif
                 </div>
             </div>
         </div>
@@ -136,22 +139,22 @@
                     </div>
                 @else
                     <div class="card-px text-center pt-20 pb-5">
-                        @if(auth()->user()?->can('appareils.view_all'))
-                            <h2 class="fs-2x fw-bolder mb-0">Aucun appareil disponible</h2>
-                        @else
+                        @if($canAddAppareil)
                             <h2 class="fs-2x fw-bolder mb-0">Ajouter un appareil</h2>
+                        @else
+                            <h2 class="fs-2x fw-bolder mb-0">Aucun appareil disponible</h2>
                         @endif
                         <p class="text-gray-400 fs-4 fw-bold py-7">
                             Aucun appareil disponible pour l'entreprise
-                            @unless(auth()->user()?->can('appareils.view_all'))
+                            @if($canAddAppareil)
                                 <br />Cliquez pour ajouter
-                            @endunless
+                            @endif
                         </p>
-                        @unless(auth()->user()?->can('appareils.view_all'))
+                        @if($canAddAppareil)
                             <a href="#" class="btn btn-primary er fs-6 px-8 py-4" data-bs-toggle="modal" data-bs-target="#kt_modal_new_address">
                                 Ajouter un appareil
                             </a>
-                        @endunless
+                        @endif
                     </div>
                 @endif
             </div>
@@ -164,8 +167,12 @@
             fiche: "{{ route('fiche.show', ['id' => '__ID__']) }}"
         };
     </script>
-    @include('pages.appareils.modal.add_appareil')
-    @include('pages.appareils.modal.export')
+    @if($canAddAppareil)
+        @include('pages.appareils.modal.add_appareil')
+    @endif
+    @if($canExportAppareil)
+        @include('pages.appareils.modal.export')
+    @endif
     @include('pages.appareils.modal.action')
     @include('pages.appareils.modal.edit')
     @include('pages.appareils.modal.delete')

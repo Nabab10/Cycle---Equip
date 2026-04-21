@@ -18,7 +18,6 @@ class Consommable extends Model
         'unite',
         'stock_initial',
         'stock_actuel',
-        'seuil_alerte',
         'date_enregistrement',
     ];
 
@@ -26,7 +25,6 @@ class Consommable extends Model
         'date_enregistrement' => 'date',
         'stock_initial' => 'decimal:2',
         'stock_actuel' => 'decimal:2',
-        'seuil_alerte' => 'decimal:2',
     ];
 
     public function societe()

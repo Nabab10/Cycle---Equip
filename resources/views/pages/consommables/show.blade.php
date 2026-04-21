@@ -20,7 +20,6 @@
                 <div class="text-muted">
                     Stock actuel: <strong>{{ number_format((float) $consommable->stock_actuel, 2, ',', ' ') }}</strong>
                     {{ $consommable->unite }}
-                    <span class="ms-3">Seuil: <strong>{{ number_format((float) $consommable->seuil_alerte, 2, ',', ' ') }}</strong></span>
                 </div>
             </div>
             <a href="{{ route('consommables.index') }}" class="btn btn-light">Retour</a>
@@ -34,63 +33,82 @@
         <div class="alert alert-danger">{{ $errors->first() }}</div>
     @endif
 
-    <div class="card mb-7">
-        <div class="card-header border-0 pt-6">
-            <h3 class="card-title">Nouveau mouvement</h3>
+    @can('consommables.movements.manage')
+        <div class="card mb-7">
+            <div class="card-header border-0 pt-6">
+                <h3 class="card-title">Nouveau mouvement</h3>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ route('consommables.movement', $consommable) }}" class="row g-4">
+                    @csrf
+                    <div class="col-md-3">
+                        <label class="required fw-bold mb-2">Type</label>
+                        <select name="type" class="form-select form-select-solid" data-control="select2"
+                            data-placeholder="Choisir un type" data-hide-search="true" required>
+
+                            <option></option>
+                            <option value="entree">Entrée</option>
+                            <option value="sortie">Sortie</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="required fw-bold mb-2">Quantite</label>
+                        <input type="number" step="0.01" min="0.01" name="quantite" class="form-control form-control-solid"
+                            required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="required fw-bold mb-2">Date</label>
+                        <input type="date" name="date_mouvement" class="form-control form-control-solid"
+                            value="{{ now()->format('Y-m-d') }}" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="fw-bold mb-2">Motif</label>
+                        <input type="text" name="motif" class="form-control form-control-solid">
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-primary" type="submit">Enregistrer mouvement</button>
+                    </div>
+                </form>
+            </div>
         </div>
-        <div class="card-body">
-            <form method="POST" action="{{ route('consommables.movement', $consommable) }}" class="row g-4">
-                @csrf
-                <div class="col-md-3">
-                    <label class="required fw-bold mb-2">Type</label>
-                    <select name="type" class="form-select form-select-solid" required>
-                        <option value="entree">Entree</option>
-                        <option value="sortie">Sortie</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="required fw-bold mb-2">Quantite</label>
-                    <input type="number" step="0.01" min="0.01" name="quantite" class="form-control form-control-solid" required>
-                </div>
-                <div class="col-md-3">
-                    <label class="required fw-bold mb-2">Date</label>
-                    <input type="date" name="date_mouvement" class="form-control form-control-solid" value="{{ now()->format('Y-m-d') }}" required>
-                </div>
-                <div class="col-md-3">
-                    <label class="fw-bold mb-2">Motif</label>
-                    <input type="text" name="motif" class="form-control form-control-solid">
-                </div>
-                <div class="col-12">
-                    <button class="btn btn-primary" type="submit">Enregistrer mouvement</button>
-                </div>
-            </form>
-        </div>
-    </div>
+    @endcan
 
     <div class="card">
         <div class="card-header border-0 pt-6">
             <h3 class="card-title">Historique des mouvements</h3>
             <div class="card-toolbar gap-2">
-                <a href="{{ route('consommables.export.excel', $consommable) }}?{{ http_build_query(request()->only(['type','date_from','date_to'])) }}"
-                    class="btn btn-light-success btn-sm">Export Excel</a>
-                <a href="{{ route('consommables.export.pdf', $consommable) }}?{{ http_build_query(request()->only(['type','date_from','date_to'])) }}"
-                    class="btn btn-light-danger btn-sm">Export PDF</a>
+                @can('consommables.export')
+                    <a href="{{ route('consommables.export.excel', $consommable) }}?{{ http_build_query(request()->only(['type', 'date_from', 'date_to'])) }}"
+                        class="btn btn-light-success btn-sm">Export Excel</a>
+                    <a href="{{ route('consommables.export.pdf', $consommable) }}?{{ http_build_query(request()->only(['type', 'date_from', 'date_to'])) }}"
+                        class="btn btn-light-danger btn-sm">Export PDF</a>
+                @endcan
             </div>
         </div>
         <div class="card-body pt-0">
             <form method="GET" class="row g-3 mb-5 mt-3">
                 <div class="col-md-3">
-                    <select name="type" class="form-select form-select-solid">
-                        <option value="">Tous les types</option>
-                        <option value="entree" {{ request('type') === 'entree' ? 'selected' : '' }}>Entree</option>
-                        <option value="sortie" {{ request('type') === 'sortie' ? 'selected' : '' }}>Sortie</option>
+                    <select name="type" class="form-select form-select-solid" data-control="select2"
+                        data-placeholder="Tous les types" data-hide-search="true">
+
+                        <option value=""></option>
+
+                        <option value="entree" {{ request('type') === 'entree' ? 'selected' : '' }}>
+                            Entrée
+                        </option>
+
+                        <option value="sortie" {{ request('type') === 'sortie' ? 'selected' : '' }}>
+                            Sortie
+                        </option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <input type="date" name="date_from" class="form-control form-control-solid" value="{{ request('date_from') }}">
+                    <input type="date" name="date_from" class="form-control form-control-solid"
+                        value="{{ request('date_from') }}">
                 </div>
                 <div class="col-md-3">
-                    <input type="date" name="date_to" class="form-control form-control-solid" value="{{ request('date_to') }}">
+                    <input type="date" name="date_to" class="form-control form-control-solid"
+                        value="{{ request('date_to') }}">
                 </div>
                 <div class="col-md-3">
                     <button class="btn btn-light-primary">Filtrer</button>
@@ -136,4 +154,3 @@
         </div>
     </div>
 @endsection
-

@@ -56,7 +56,6 @@ class AppareilController extends Controller
         $entrepots = $user->can('appareils.view_all')
             ? Entrepot::with('societe')->orderBy('nom')->get()
             : ($userSociete ? Entrepot::where('societe_id', $userSociete->id)->orderBy('nom')->get() : collect());
-
         return view('pages.appareils.dashboard', compact('appareils', 'societes', 'entrepots'));
     }
     public function store(Request $request)
@@ -73,8 +72,7 @@ class AppareilController extends Controller
                 'required',
                 'string',
                 'max:255',
-                Rule::unique('appareils', 'nom')
-                    ->where(fn($query) => $query->where('societe_id', $societe->id)),
+                Rule::unique('appareils', 'nom')->where(fn($query) => $query->where('societe_id', $societe->id)),
             ],
             'marque' => 'nullable|string|max:255',
             'type' => 'nullable|string|max:255',
@@ -102,7 +100,23 @@ class AppareilController extends Controller
         ], [
             'nom.required' => 'Le nom de l’appareil est obligatoire.',
             'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
-            'entrepot.required' => "Le nom de l'entrepôt est obligatoire.",
+            'nom.max' => 'Le nom de l’appareil ne doit pas dépasser 255 caractères.',
+        
+            'marque.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'type.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'fournisseur.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'provenance.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'entrepot.max' => "L'entrepôt ne doit pas dépasser 255 caractères.",
+            'numero_serie.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'code_equipement.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'designation.max' => 'La désignation ne doit pas dépasser 255 caractères.',
+            'domaine_mesure.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'plage_mesure.max' => 'La plage de mesure ne doit pas dépasser 255 caractères.',
+            'bon_commande.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'laboratoire.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'certificat_numero.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+        
+            'entrepot.required' => "L'entrepôt est obligatoire.",
             'photos.*.image' => "Le fichier sélectionné doit être une image.",
             'photos.*.mimes' => "Formats autorisés : JPG, JPEG, PNG",
             'photos.*.max' => "La taille de chaque image est limitée à 5 Mo.",
@@ -177,6 +191,22 @@ class AppareilController extends Controller
         ], [
             'nom.required' => 'Le nom de l’appareil est obligatoire.',
             'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
+            'nom.max' => 'Le nom de l’appareil ne doit pas dépasser 255 caractères.',
+        
+            'marque.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'type.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'fournisseur.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'provenance.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'entrepot.max' => "L'entrepôt ne doit pas dépasser 255 caractères.",
+            'numero_serie.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'code_equipement.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'designation.max' => 'La désignation ne doit pas dépasser 255 caractères.',
+            'domaine_mesure.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'plage_mesure.max' => 'La plage de mesure ne doit pas dépasser 255 caractères.',
+            'bon_commande.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'laboratoire.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+            'certificat_numero.max' => 'La contenu ne doit pas dépasser 255 caractères.',
+        
             'entrepot.required' => 'Le nom de l’entrepôt est obligatoire.',
             'photos.*.image' => "Le fichier sélectionné doit être une image.",
             'photos.*.mimes' => "Formats autorisés : JPG, JPEG, PNG",

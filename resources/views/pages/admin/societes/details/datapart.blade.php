@@ -49,7 +49,6 @@
         </div>
     </div>
 </div>
-
 <div class="card card-flush mt-6 mt-xl-9">
     <div class="card-header mt-5">
         <div class="card-title flex-column">
