@@ -14,7 +14,7 @@ data-bs-backdrop="static">
                         <input type="text" class="form-control form-control-solid" name="nom" required>
                     </div>
                     <div class="mb-5">
-                        <label class="fw-bold mb-2">Unite</label>
+                        <label class="fw-bold mb-2">Désignation</label>
                         <input type="text" class="form-control form-control-solid" name="unite">
                     </div>
                     <div class="mb-5">

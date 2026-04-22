@@ -37,38 +37,17 @@
         <div class="card mb-7">
             <div class="card-header border-0 pt-6">
                 <h3 class="card-title">Nouveau mouvement</h3>
-            </div>
-            <div class="card-body">
-                <form method="POST" action="{{ route('consommables.movement', $consommable) }}" class="row g-4">
-                    @csrf
-                    <div class="col-md-3">
-                        <label class="required fw-bold mb-2">Type</label>
-                        <select name="type" class="form-select form-select-solid" data-control="select2"
-                            data-placeholder="Choisir un type" data-hide-search="true" required>
-
-                            <option></option>
-                            <option value="entree">Entrée</option>
-                            <option value="sortie">Sortie</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="required fw-bold mb-2">Quantite</label>
-                        <input type="number" step="0.01" min="0.01" name="quantite" class="form-control form-control-solid"
-                            required>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="required fw-bold mb-2">Date</label>
-                        <input type="date" name="date_mouvement" class="form-control form-control-solid"
-                            value="{{ now()->format('Y-m-d') }}" required>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="fw-bold mb-2">Motif</label>
-                        <input type="text" name="motif" class="form-control form-control-solid">
-                    </div>
-                    <div class="col-12">
-                        <button class="btn btn-primary" type="submit">Enregistrer mouvement</button>
-                    </div>
-                </form>
+                <div class="card-toolbar">
+                    <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAddMovement">
+                        <span class="svg-icon svg-icon-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                <rect opacity="0.5" x="11.364" y="20.364" width="16" height="2" rx="1" transform="rotate(-90 11.364 20.364)" fill="black"></rect>
+                                <rect x="4.36396" y="11.364" width="16" height="2" rx="1" fill="black"></rect>
+                            </svg>
+                        </span>
+                        Ajouter un mouvement
+                    </button>
+                </div>
             </div>
         </div>
     @endcan
@@ -153,4 +132,8 @@
             </div>
         </div>
     </div>
+
+    @can('consommables.movements.manage')
+        @include('pages.consommables.modal.movement')
+    @endcan
 @endsection

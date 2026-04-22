@@ -245,5 +245,80 @@
                 setButtonLoading($button, false);
             });
         });
+
+        // Movement modal handling
+        $(function () {
+            const $movementForm = $('#movementForm');
+            const $movementSubmitBtn = $('#movementSubmitBtn');
+
+            if ($movementForm.length) {
+                $movementForm.on('submit', function (e) {
+                    e.preventDefault();
+                    
+                    const $submitBtn = $movementSubmitBtn.find('.indicator-label');
+                    const $progressBtn = $movementSubmitBtn.find('.indicator-progress');
+                    
+                    // Show loading state
+                    $submitBtn.hide();
+                    $progressBtn.show();
+                    $movementSubmitBtn.prop('disabled', true);
+
+                    $.ajax({
+                        url: $movementForm.attr('action'),
+                        method: 'POST',
+                        data: $movementForm.serialize(),
+                        headers: { 
+                            'X-Requested-With': 'XMLHttpRequest', 
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        }
+                    }).done(function (res) {
+                        showToast(res.message || 'Mouvement enregistre avec succes');
+                        
+                        // Close modal
+                        const modalEl = document.getElementById('modalAddMovement');
+                        const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);
+                        modal.hide();
+                        
+                        // Reset form
+                        $movementForm[0].reset();
+                        
+                        // Reload page to show updated movements
+                        setTimeout(() => location.reload(), 500);
+                    }).fail(function (xhr) {
+                        if (xhr.status === 422 && xhr.responseJSON?.errors) {
+                            // Show validation errors
+                            const errors = xhr.responseJSON.errors;
+                            let errorMessages = [];
+                            
+                            Object.keys(errors).forEach(function (field) {
+                                errorMessages = errorMessages.concat(errors[field]);
+                            });
+                            
+                            errorMessages.forEach(function (message, index) {
+                                setTimeout(function () {
+                                    showToast(message, 'error');
+                                }, index * 3200);
+                            });
+                        } else {
+                            showToast(xhr.responseJSON?.message || 'Erreur lors de l\'enregistrement', 'error');
+                        }
+                    }).always(function () {
+                        // Reset button state
+                        $submitBtn.show();
+                        $progressBtn.hide();
+                        $movementSubmitBtn.prop('disabled', false);
+                    });
+                });
+
+                // Reset form when modal is hidden
+                $('#modalAddMovement').on('hidden.bs.modal', function () {
+                    $movementForm[0].reset();
+                    $submitBtn.show();
+                    $progressBtn.hide();
+                    $movementSubmitBtn.prop('disabled', false);
+                });
+            }
+        });
     });
 </script>

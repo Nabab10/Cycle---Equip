@@ -18,9 +18,7 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ConsommableController extends Controller
 {
-    public function __construct(private ActivityLogService $activityLogService)
-    {
-    }
+    public function __construct(private ActivityLogService $activityLogService) {}
 
     public function index(Request $request)
     {
@@ -36,7 +34,7 @@ class ConsommableController extends Controller
                 });
             }
 
-            
+
             if ($request->filled('date_from')) {
                 $query->whereDate('date_enregistrement', '>=', $request->date_from);
             }
@@ -65,6 +63,7 @@ class ConsommableController extends Controller
 
     public function store(Request $request)
     {
+
         DB::beginTransaction();
         try {
             $user = Auth::user();
@@ -76,17 +75,29 @@ class ConsommableController extends Controller
                     'societe_id' => 'Aucune societe associee a cet utilisateur.',
                 ]);
             }
-
             $validated = $request->validate([
                 'nom' => [
                     'required',
                     'string',
                     'max:255',
-                    Rule::unique('consommables', 'nom')->where(fn($q) => $q->where('societe_id', $societeId)),
                 ],
                 'unite' => ['nullable', 'string', 'max:50'],
                 'stock_initial' => ['required', 'numeric', 'min:0'],
                 'date_enregistrement' => ['required', 'date'],
+            ], [
+                'nom.required' => 'Le nom est obligatoire.',
+                'nom.string' => 'Le nom doit être une chaîne de caractères.',
+                'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
+
+                'unite.string' => "L'unité doit être une chaîne de caractères.",
+                'unite.max' => "L'unité ne doit pas dépasser 50 caractères.",
+
+                'stock_initial.required' => 'Le stock initial est obligatoire.',
+                'stock_initial.numeric' => 'Le stock initial doit être un nombre.',
+                'stock_initial.min' => 'Le stock initial ne peut pas être négatif.',
+
+                'date_enregistrement.required' => "La date d'enregistrement est obligatoire.",
+                'date_enregistrement.date' => "La date d'enregistrement n'est pas valide.",
             ]);
 
             $consommable = Consommable::create([
@@ -105,14 +116,12 @@ class ConsommableController extends Controller
                     'motif' => 'Stock initial',
                 ]);
             }
-
             $this->activityLogService->log("Ajoute consommable: {$consommable->nom}", $consommable->societe?->nom ?? '-');
             DB::commit();
 
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json(['status' => true, 'message' => 'Consommable enregistre avec succes.']);
             }
-            return redirect()->route('consommables.index')->with('success', 'Consommable enregistre avec succes.');
         } catch (ValidationException $e) {
             DB::rollBack();
             if ($request->ajax() || $request->wantsJson()) {
@@ -223,6 +232,19 @@ class ConsommableController extends Controller
                 'quantite' => ['required', 'numeric', 'gt:0'],
                 'date_mouvement' => ['required', 'date'],
                 'motif' => ['nullable', 'string', 'max:255'],
+            ], [
+                'type.required' => 'Le type de mouvement est obligatoire.',
+                'type.in' => 'Le type de mouvement doit être "entrée" ou "sortie".',
+
+                'quantite.required' => 'La quantité est obligatoire.',
+                'quantite.numeric' => 'La quantité doit être un nombre.',
+                'quantite.gt' => 'La quantité doit être supérieure à 0.',
+
+                'date_mouvement.required' => 'La date du mouvement est obligatoire.',
+                'date_mouvement.date' => 'La date du mouvement n’est pas valide.',
+
+                'motif.string' => 'Le motif doit être une chaîne de caractères.',
+                'motif.max' => 'Le motif ne doit pas dépasser 255 caractères.',
             ]);
 
             $consommable->refresh();
@@ -293,4 +315,3 @@ class ConsommableController extends Controller
         return $pdf->download('mouvements_' . $consommable->nom . '.pdf');
     }
 }
-

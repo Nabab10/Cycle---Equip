@@ -21,43 +21,27 @@
         <div class="card-header border-0 pt-6 d-flex flex-wrap align-items-center justify-content-between gap-4">
             <div class="card-title w-100 w-lg-auto">
                 <form id="consFilterForm" class="d-flex align-items-center flex-wrap flex-lg-nowrap gap-2 my-1">
-                    <input type="text"
-                           id="cons-search"
-                           name="search"
-                           class="form-control form-control-solid w-250px"
-                           placeholder="Rechercher..."
-                           value="{{ request('search') }}">
-        
-                    <input type="date"
-                           id="cons-date-from"
-                           name="date_from"
-                           class="form-control form-control-solid"
-                           value="{{ request('date_from') }}">
-        
-                    <input type="date"
-                           id="cons-date-to"
-                           name="date_to"
-                           class="form-control form-control-solid"
-                           value="{{ request('date_to') }}">
-                    <div class="form-check form-check-sm form-check-custom form-check-solid">
-                        <input class="form-check-input"
-                               type="checkbox"
-                               name="critical"
-                               value="1"
-                               id="cons-critical"
-                               {{ request()->boolean('critical') ? 'checked' : '' }}>
+                    <input type="text" id="cons-search" name="search" class="form-control form-control-solid w-250px"
+                        placeholder="Rechercher..." value="{{ request('search') }}">
+
+                    <input type="date" id="cons-date-from" name="date_from" class="form-control form-control-solid"
+                        value="{{ request('date_from') }}">
+
+                    <input type="date" id="cons-date-to" name="date_to" class="form-control form-control-solid"
+                        value="{{ request('date_to') }}">
+                    {{-- <div class="form-check form-check-sm form-check-custom form-check-solid">
+                        <input class="form-check-input" type="checkbox" name="critical" value="1" id="cons-critical" {{
+                            request()->boolean('critical') ? 'checked' : '' }}>
                         <label class="form-check-label" for="cons-critical">Stock critique</label>
-                    </div>
-        
+                    </div> --}}
+
                     <button class="btn btn-light-primary" type="button" id="cons-apply-filter">Filtrer</button>
                 </form>
             </div>
-        
+
             <div class="card-toolbar">
                 @if($canAddConsommable)
-                    <button class="btn btn-primary"
-                            data-bs-toggle="modal"
-                            data-bs-target="#modalAddConsommable">
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAddConsommable">
                         <span class="svg-icon svg-icon-2">
                             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
                                 <rect opacity="0.5" x="11.364" y="20.364" width="16" height="2" rx="1"
@@ -81,11 +65,11 @@
     </div>
 
     @if($canAddConsommable)
-      @include('pages.consommables.add')
+        @include('pages.consommables.add')
     @endif
 
     @if($canManageConsommable)
-     @include('pages.consommables.edit')
+        @include('pages.consommables.edit')
     @endif
 @endsection
 
