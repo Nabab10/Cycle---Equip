@@ -51,6 +51,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $adminRole = Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
         $phoranRole = Role::firstOrCreate(['name' => 'phoran', 'guard_name' => 'web']);
         $delcomRole = Role::firstOrCreate(['name' => 'delcom', 'guard_name' => 'web']);
+        $gmgiRole = Role::firstOrCreate(['name' => 'gmgi', 'guard_name' => 'web']);
         $consommableRole = Role::firstOrCreate(['name' => 'consommable', 'guard_name' => 'web']);
 
         $adminRole->syncPermissions([
@@ -100,6 +101,16 @@ class RolesAndPermissionsSeeder extends Seeder
             'consommables.export',
             'consommables.manage',
             'consommables.movements.manage',
+        ]);
+        $gmgiRole->syncPermissions([
+            'appareils.view_own_societe',
+            'appareils.add',
+            'appareils.export',
+            'appareils.manage',
+            'fiches_techniques.view',
+            'can_add_action',
+            'can_edit_appareil',
+            'can_archive_appareil',
         ]);
     }
 }
