@@ -276,13 +276,35 @@ class ConsommableController extends Controller
 
             DB::commit();
 
-            return redirect()->route('consommables.show', $consommable)->with('success', 'Mouvement enregistre avec succes.');
+            $message = 'Mouvement enregistre avec succes.';
+
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'status' => true,
+                    'message' => $message,
+                    'stock_actuel' => $consommable->stock_actuel,
+                ]);
+            }
+
+            return redirect()->route('consommables.show', $consommable)->with('success', $message);
         } catch (ValidationException $e) {
             DB::rollBack();
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'status' => false,
+                    'errors' => $e->errors(),
+                ], 422);
+            }
             throw $e;
         } catch (Exception $e) {
             DB::rollBack();
             Log::error('Erreur mouvement consommable', ['message' => $e->getMessage()]);
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Erreur lors de l\'enregistrement du mouvement.',
+                ], 500);
+            }
             return back()->with('error', 'Erreur lors de l\'enregistrement du mouvement.');
         }
     }

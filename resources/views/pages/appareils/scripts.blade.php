@@ -701,6 +701,13 @@
 
         let timer = null;
         let currentPage = 1;
+        window.currentAppareilFilters = {
+            search: ($searchInput.val() || '').trim(),
+            societe: $societeFilter.length ? ($societeFilter.val() || '') : '',
+            status: $statusFilter.length ? ($statusFilter.val() || '') : '',
+            entrepot: $entrepotFilter.length ? ($entrepotFilter.val() || '') : '',
+        };
+
         function showToast(message, type = 'success') {
             Toastify({
                 text: message,
@@ -710,21 +717,46 @@
                 backgroundColor: type === 'success' ? "#17a2b8" : "#dc3545",
             }).showToast();
         }
-      
-        function fetchAppareils(page = 1) {
 
-            currentPage = page;
+        function getFiltersFromInputs(page = 1) {
+            return {
+                search: ($searchInput.val() || '').trim(),
+                societe: $societeFilter.length ? ($societeFilter.val() || '') : '',
+                status: $statusFilter.length ? ($statusFilter.val() || '') : '',
+                entrepot: $entrepotFilter.length ? ($entrepotFilter.val() || '') : '',
+                page
+            };
+        }
+
+        window.getCurrentAppareilFilters = function () {
+            return { ...window.currentAppareilFilters };
+        };
+
+        function syncFilterUrl(filters) {
+            const url = new URL(window.location.href);
+
+            ['search', 'societe', 'status', 'entrepot'].forEach(function (key) {
+                const value = filters[key];
+
+                if (value === undefined || value === null || value === '') {
+                    url.searchParams.delete(key);
+                    return;
+                }
+
+                url.searchParams.set(key, value);
+            });
+
+            url.searchParams.delete('page');
+            window.history.replaceState({}, '', url);
+        }
+
+        function fetchAppareils(page = 1) {
+            const nextFilters = getFiltersFromInputs(page);
 
             $.ajax({
                 url: appareilsSearchUrl,
                 method: 'GET',
-                data: {
-                    search: $searchInput.val().trim(),
-                    societe: $societeFilter.val(),
-                    status: $statusFilter.val(),
-                    entrepot: $entrepotFilter.val(),
-                    page
-                },
+                data: nextFilters,
                 headers: {
                     'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json'
@@ -736,6 +768,14 @@
 
                 .done(function (response) {
                     $datapart.html(response.html || '');
+                    currentPage = page;
+                    window.currentAppareilFilters = {
+                        search: nextFilters.search,
+                        societe: nextFilters.societe,
+                        status: nextFilters.status,
+                        entrepot: nextFilters.entrepot,
+                    };
+                    syncFilterUrl(window.currentAppareilFilters);
                     if (window.KTMenu) {
                         KTMenu.createInstances();
                     }
@@ -809,10 +849,6 @@
     $(function () {
         const $form = $('#export_liste form');
         const $submitBtn = $('#export_submit');
-        const $searchInput = $('#searchInput');
-        const $societeFilter = $('#societeFilter');
-        const $statusFilter = $('#statusFilter');
-        const $entrepotFilter = $('#entrepotFilter');
 
         function startLoading() {
             $submitBtn.prop('disabled', true);
@@ -826,11 +862,28 @@
             $submitBtn.find('.indicator-progress').hide();
         }
 
+        function syncExportFilters() {
+            const filters = window.getCurrentAppareilFilters
+                ? window.getCurrentAppareilFilters()
+                : {
+                    search: '',
+                    societe: '',
+                    status: '',
+                    entrepot: '',
+                };
+
+            $form.find('input[name="search"]').val(filters.search || '');
+            $form.find('input[name="societe"]').val(filters.societe || '');
+            $form.find('input[name="status"]').val(filters.status || '');
+            $form.find('input[name="entrepot"]').val(filters.entrepot || '');
+        }
+
+        $('#export_liste').on('show.bs.modal', function () {
+            syncExportFilters();
+        });
+
         $form.on('submit', function () {
-            $form.find('input[name="search"]').val($searchInput.val().trim());
-            $form.find('input[name="societe"]').val($societeFilter.val());
-            $form.find('input[name="status"]').val($statusFilter.val());
-            $form.find('input[name="entrepot"]').val($entrepotFilter.val());
+            syncExportFilters();
             startLoading();
             setTimeout(function () {
                 stopLoading();

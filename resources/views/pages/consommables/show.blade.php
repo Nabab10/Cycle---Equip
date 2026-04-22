@@ -26,13 +26,6 @@
         </div>
     </div>
 
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-    @if($errors->any())
-        <div class="alert alert-danger">{{ $errors->first() }}</div>
-    @endif
-
     @can('consommables.movements.manage')
         <div class="card mb-7">
             <div class="card-header border-0 pt-6">
@@ -136,4 +129,8 @@
     @can('consommables.movements.manage')
         @include('pages.consommables.modal.movement')
     @endcan
+@endsection
+
+@section('scripts')
+    @include('pages.consommables.show-scripts')
 @endsection

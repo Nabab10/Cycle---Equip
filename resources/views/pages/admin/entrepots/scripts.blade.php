@@ -83,29 +83,62 @@
 
         function cleanupModalArtifacts() {
             $('.modal-backdrop').remove();
+            $('.select2-container--open').remove();
             $('body').removeClass('modal-open').css({
                 overflow: '',
                 paddingRight: ''
             });
         }
 
-        function closeModal(modalId) {
-            const modalEl = document.getElementById(modalId);
-            if (!modalEl) return;
+        function resetSelectFields($form) {
+            $form.find('select').each(function () {
+                $(this).val('').trigger('change');
+            });
+        }
 
-            try {
-                bootstrap.Modal.getOrCreateInstance(modalEl).hide();
-            } catch (e) {
-                // noop
+        function closeModal(modalId, onClosed) {
+            const modalEl = document.getElementById(modalId);
+            if (!modalEl) {
+                if (typeof onClosed === 'function') {
+                    onClosed();
+                }
+                return;
             }
 
-            setTimeout(function () {
+            const $modal = $(modalEl);
+            const modalInstance = bootstrap.Modal.getInstance(modalEl) || bootstrap.Modal.getOrCreateInstance(modalEl);
+            let finalized = false;
+
+            const finalize = function () {
+                if (finalized) return;
+                finalized = true;
+
                 modalEl.classList.remove('show');
                 modalEl.style.display = 'none';
                 modalEl.setAttribute('aria-hidden', 'true');
                 modalEl.removeAttribute('aria-modal');
                 cleanupModalArtifacts();
-            }, 350);
+
+                const existingInstance = bootstrap.Modal.getInstance(modalEl);
+                if (existingInstance) {
+                    existingInstance.dispose();
+                }
+
+                if (typeof onClosed === 'function') {
+                    onClosed();
+                }
+            };
+
+            $modal.off('hidden.bs.modal.forceClose').one('hidden.bs.modal.forceClose', finalize);
+
+            try {
+                modalInstance.hide();
+            } catch (e) {
+                finalize();
+                return;
+            }
+
+            setTimeout(finalize, 450);
         }
 
         function showFieldErrors($form, errors) {
@@ -155,6 +188,7 @@
         $('#entrepotCreateModal').on('show.bs.modal', function () {
             clearErrors($createForm);
             $createForm[0].reset();
+            resetSelectFields($createForm);
         });
 
         $('#entrepotEditModal').on('show.bs.modal', function () {
@@ -187,9 +221,11 @@
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
             }).done(function (res) {
                 showToast(res.message || 'Entrepot ajoute');
-                closeModal('entrepotCreateModal');
                 $createForm[0].reset();
-                fetchEntrepots(1);
+                resetSelectFields($createForm);
+                closeModal('entrepotCreateModal', function () {
+                    fetchEntrepots(1);
+                });
             }).fail(function (xhr) {
                 if (xhr.status === 422 && xhr.responseJSON?.errors) {
                     showFieldErrors($createForm, xhr.responseJSON.errors);
@@ -226,8 +262,9 @@
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
             }).done(function (res) {
                 showToast(res.message || 'Entrepot modifie');
-                closeModal('entrepotEditModal');
-                fetchEntrepots(1);
+                closeModal('entrepotEditModal', function () {
+                    fetchEntrepots(1);
+                });
             }).fail(function (xhr) {
                 if (xhr.status === 422 && xhr.responseJSON?.errors) {
                     showFieldErrors($editForm, xhr.responseJSON.errors);
@@ -261,8 +298,9 @@
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
             }).done(function (res) {
                 showToast(res.message || 'Entrepot archive');
-                closeModal('archiveEntrepotModal');
-                fetchEntrepots(1);
+                closeModal('archiveEntrepotModal', function () {
+                    fetchEntrepots(1);
+                });
             }).fail(function (xhr) {
                 showToast(xhr.responseJSON?.message || 'Erreur lors de l\'archivage', 'error');
             }).always(function () {
@@ -290,8 +328,9 @@
                 headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
             }).done(function (res) {
                 showToast(res.message || 'Entrepot desarchive');
-                closeModal('restoreEntrepotModal');
-                fetchEntrepots(1);
+                closeModal('restoreEntrepotModal', function () {
+                    fetchEntrepots(1);
+                });
             }).fail(function (xhr) {
                 showToast(xhr.responseJSON?.message || 'Erreur lors du desarchivage', 'error');
             }).always(function () {

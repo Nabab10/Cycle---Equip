@@ -21,18 +21,14 @@ class AppareilController extends Controller
 {
     public function __construct(private ActivityLogService $activityLogService) {}
 
-    public function index(Request $request)
+    private function applyFilters($query, Request $request)
     {
-        $user = Auth::user();
-        $query = Appareil::with('societe')
-            ->visibleByUser($user);
-
-        if (($status = $request->get('status')) !== null && $status !== '') {
-            if (in_array((string) $status, ['0', '1'], true)) {
-                $query->where('status', (int) $status);
-            }
+        if (($status = $request->get('status')) !== null && $status !== '' && in_array((string) $status, ['0', '1'], true)) {
+            $query->where('status', (int) $status);
         }
-        if ($search = $request->get('search')) {
+
+        $search = trim((string) $request->get('search', ''));
+        if ($search !== '') {
             $search = strtolower($search);
 
             $query->where(function ($q) use ($search) {
@@ -42,15 +38,30 @@ class AppareilController extends Controller
                     ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
             });
         }
+
         if ($societeId = $request->get('societe')) {
             $query->where('societe_id', $societeId);
         }
+
         if ($entrepot = $request->get('entrepot')) {
             $query->where('entrepot', $entrepot);
         }
+
+        return $query;
+    }
+
+    public function index(Request $request)
+    {
+        $user = Auth::user();
+        $query = $this->applyFilters(
+            Appareil::with('societe')->visibleByUser($user),
+            $request
+        );
+
         $appareils = $query
             ->orderBy('created_at', 'desc')
-            ->paginate(10);
+            ->paginate(10)
+            ->withQueryString();
         $societes = Societe::orderBy('nom')->get();
         $userSociete = $user->getSociete();
         $entrepots = $user->can('appareils.view_all')
@@ -272,34 +283,16 @@ class AppareilController extends Controller
     public function search(Request $request)
     {
         try {
-            $search = trim($request->get('search', ''));
-            $societeId = $request->get('societe');
-            $status = $request->get('status');
-            $entrepot = $request->get('entrepot');
             $user = Auth::user();
-            $query = Appareil::with('societe')
-                ->visibleByUser($user);
-            if ($search !== '') {
-                $search = strtolower($search);
-                $query->where(function ($q) use ($search) {
-                    $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-                        ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
-                        ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
-                        ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
-                });
-            }
-            if ($societeId) {
-                $query->where('societe_id', $societeId);
-            }
-            if ($entrepot) {
-                $query->where('entrepot', $entrepot);
-            }
-            if ($status !== null && $status !== '' && in_array((string) $status, ['0', '1'], true)) {
-                $query->where('status', (int) $status);
-            }
+            $query = $this->applyFilters(
+                Appareil::with('societe')->visibleByUser($user),
+                $request
+            );
+
             $appareils = $query
                 ->orderBy('created_at', 'desc')
-                ->paginate(10);
+                ->paginate(10)
+                ->withQueryString();
             $html = view('pages.appareils.partials.table', compact('appareils'))->render();
             return response()->json([
                 'html' => $html
@@ -322,35 +315,21 @@ class AppareilController extends Controller
     {
         $format = $request->get('format');
         $user = Auth::user();
-        $query = Appareil::with('societe')
-            ->visibleByUser($user);
-        if ($search = $request->get('search')) {
-            $search = strtolower($search);
-            $query->where(function ($q) use ($search) {
-                $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-                    ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
-                    ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
-                    ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
-            });
-        }
-        if ($societeId = $request->get('societe')) {
-            $query->where('societe_id', $societeId);
-        }
-        if ($entrepot = $request->get('entrepot')) {
-            $query->where('entrepot', $entrepot);
-        }
-        if (($status = $request->get('status')) !== null && $status !== '' && in_array((string) $status, ['0', '1'], true)) {
-            $query->where('status', (int) $status);
-        }
+        $query = $this->applyFilters(
+            Appareil::with('societe')->visibleByUser($user),
+            $request
+        );
 
         $appareils = $query->orderBy('created_at', 'desc')->get();
+        $exportDate = now()->format('Y-m-d_H-i');
+        
         if ($format === 'excel') {
-            return Excel::download(new AppareilsExport($appareils), 'appareils.xlsx');
+            return Excel::download(new AppareilsExport($appareils), "appareils_{$exportDate}.xlsx");
         }
 
         if ($format === 'pdf') {
             $pdf = Pdf::loadView('exports.appareils_pdf', compact('appareils'));
-            return $pdf->download('appareils.pdf');
+            return $pdf->download("appareils_{$exportDate}.pdf");
         }
         return back()->with('error', 'Format invalide');
     }
