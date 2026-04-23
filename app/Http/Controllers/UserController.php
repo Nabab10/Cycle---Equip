@@ -25,7 +25,7 @@ class UserController extends Controller
             ->with(['societe', 'roles'])
             ->paginate(10);
         $societes = Societe::orderBy('nom')->get();
-        $roles = Role::whereIn('name', ['admin', 'phoran', 'delcom', 'consommable'])->orderBy('name')->get();
+        $roles = Role::orderBy('name')->get();
         return view('pages.admin.users.index', compact('users', 'societes', 'roles'));
     }
     public function search(Request $request)

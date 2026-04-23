@@ -1,10 +1,14 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Http\Request;
+
 use App\Models\Appareil;
 use App\Services\ActivityLogService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Throwable;
 
 class FicheController extends Controller
 {
@@ -25,10 +29,41 @@ class FicheController extends Controller
 
     public function download($id)
     {
-        $appareil = Appareil::with(['actions', 'societe'])->findOrFail($id);
-        $this->activityLogService->log("Telecharge fiche de vie appareil: {$appareil->nom}", $appareil->societe?->nom ?? '-');
-        $pdf = Pdf::loadView('pages.fiches.pdf', compact('appareil'));
-        return $pdf->download('fiche_appareil_' . $appareil->nom . '.pdf');
+        try {
+            $appareil = Appareil::with(['actions', 'societe'])->findOrFail($id);
+            $this->activityLogService->log("Telecharge fiche de vie appareil: {$appareil->nom}", $appareil->societe?->nom ?? '-');
+
+            $pdf = Pdf::loadView('pages.fiches.pdf', compact('appareil'));
+
+            $safeAppareilName = Str::of($appareil->nom ?: 'appareil')
+                ->ascii()
+                ->replaceMatches('/[^A-Za-z0-9]+/', '_')
+                ->trim('_')
+                ->lower()
+                ->value();
+
+            if ($safeAppareilName === '') {
+                $safeAppareilName = 'appareil';
+            }
+
+            return response()->streamDownload(
+                static function () use ($pdf): void {
+                    echo $pdf->output();
+                },
+                "fiche_appareil_{$safeAppareilName}.pdf",
+                [
+                    'Content-Type' => 'application/pdf',
+                ]
+            );
+        } catch (Throwable $e) {
+            Log::error('Erreur lors du telechargement de la fiche de vie', [
+                'appareil_id' => $id,
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            return response('Erreur lors de la generation de la fiche de vie.', 500);
+        }
     }
 
     public function searchAction(Request $request, $id)
