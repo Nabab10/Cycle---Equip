@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log as LaravelLog;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 
 
@@ -53,6 +54,7 @@ class AppareilController extends Controller
     public function index(Request $request)
     {
         $user = Auth::user();
+        $accessibleSocieteIds = $user->getAccessibleSocieteIds();
         $query = $this->applyFilters(
             Appareil::with('societe')->visibleByUser($user),
             $request
@@ -63,22 +65,51 @@ class AppareilController extends Controller
             ->paginate(10)
             ->withQueryString();
         $societes = Societe::orderBy('nom')->get();
-        $userSociete = $user->getSociete();
+        $accessibleSocietes = $user->can('appareils.view_all')
+            ? Societe::orderBy('nom')->get()
+            : Societe::whereIn('id', $accessibleSocieteIds)->orderBy('nom')->get();
         $entrepots = $user->can('appareils.view_all')
             ? Entrepot::with('societe')->orderBy('nom')->get()
-            : ($userSociete ? Entrepot::where('societe_id', $userSociete->id)->orderBy('nom')->get() : collect());
-        return view('pages.appareils.dashboard', compact('appareils', 'societes', 'entrepots'));
+            : (!empty($accessibleSocieteIds)
+                ? Entrepot::whereIn('societe_id', $accessibleSocieteIds)->orderBy('nom')->get()
+                : collect());
+        return view('pages.appareils.dashboard', compact('appareils', 'societes', 'entrepots', 'accessibleSocietes'));
     }
     public function store(Request $request)
     {
         $user = Auth::user();
-        $societe = $user->getSociete();
+        $accessibleSocieteIds = $user->can('appareils.view_all')
+            ? Societe::query()->pluck('id')->all()
+            : $user->getAccessibleSocieteIds();
+
+        $selectedSocieteId = $request->input('societe_id');
+
+        if (count($accessibleSocieteIds) === 1 && !$selectedSocieteId) {
+            $selectedSocieteId = $accessibleSocieteIds[0];
+        }
+
+        if (!$selectedSocieteId || !in_array($selectedSocieteId, $accessibleSocieteIds, true)) {
+            throw ValidationException::withMessages([
+                'societe_id' => 'Veuillez selectionner une structure autorisee.',
+            ]);
+        }
+
+        $societe = Societe::find($selectedSocieteId);
+
+        if (!$societe) {
+            throw ValidationException::withMessages([
+                'societe_id' => 'Aucune structure associee.',
+            ]);
+        }
+
+        $request->merge(['societe_id' => $selectedSocieteId]);
 
         if (!$societe) {
             return back()->withErrors(['Aucune société associée'], 'appareilErrors');
         }
 
         $validated = $request->validate([
+            'societe_id' => ['required', Rule::in($accessibleSocieteIds)],
             'nom' => [
                 'required',
                 'string',

@@ -15,6 +15,7 @@ class HomeController extends Controller
 public function index(Request $request)
 {
     $user = Auth::user();
+    $accessibleSocieteIds = $user->getAccessibleSocieteIds();
 
     if (!$user->can('appareils.manage') && $user->can('consommables.manage')) {
         return redirect()->route('consommables.index');
@@ -26,15 +27,18 @@ public function index(Request $request)
         ->paginate(10);
 
     $societes = Societe::orderBy('nom')->get();
-    $userSociete = $user->getSociete();
+    $accessibleSocietes = $user->can('appareils.view_all')
+        ? Societe::orderBy('nom')->get()
+        : Societe::whereIn('id', $accessibleSocieteIds)->orderBy('nom')->get();
     $entrepots = $user->can('appareils.view_all')
         ? Entrepot::with('societe')->orderBy('nom')->get()
-        : ($userSociete ? Entrepot::where('societe_id', $userSociete->id)->orderBy('nom')->get() : collect());
+        : (!empty($accessibleSocieteIds)
+            ? Entrepot::whereIn('societe_id', $accessibleSocieteIds)->orderBy('nom')->get()
+            : collect());
 
-    return view('pages.appareils.dashboard', compact('appareils', 'societes', 'entrepots'));
+    return view('pages.appareils.dashboard', compact('appareils', 'societes', 'entrepots', 'accessibleSocietes'));
 }
 }
-
 
 
 

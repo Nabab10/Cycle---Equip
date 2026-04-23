@@ -12,7 +12,9 @@
                 </div>
 
                 @php
-                    $societe = auth()->user()->getSociete();
+                    $accessibleSocietes = $accessibleSocietes ?? collect();
+                    $defaultSociete = $accessibleSocietes->count() === 1 ? $accessibleSocietes->first() : null;
+                    $societe = $defaultSociete;
                 @endphp
 
                 <div class="modal-body py-10 px-lg-17">
@@ -27,6 +29,31 @@
                             </div>
                         </div>
                     </div>
+
+                    @if($accessibleSocietes->count() > 1)
+                        <div class="mb-7">
+                            <label class="fw-bold mb-2">
+                                Structure<span class="text-danger">*</span>
+                            </label>
+                            <select
+                                name="societe_id"
+                                id="appareil_societe_id"
+                                class="form-select form-select-solid"
+                                data-control="select2"
+                                data-placeholder="Selectionnez une structure"
+                                data-hide-search="false"
+                            >
+                                <option value=""></option>
+                                @foreach($accessibleSocietes as $accessibleSociete)
+                                    <option value="{{ $accessibleSociete->id }}">
+                                        {{ $accessibleSociete->nom }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @elseif($defaultSociete)
+                        <input type="hidden" name="societe_id" id="appareil_societe_id" value="{{ $defaultSociete->id }}">
+                    @endif
 
                     <div class="row mb-5">
 
@@ -71,7 +98,7 @@
                                 data-hide-search="false">
                                 <option value=""></option>
                                 @foreach($entrepots as $entrepot)
-                                    <option value="{{ $entrepot->nom }}" {{ old('entrepot') === $entrepot->nom ? 'selected' : '' }}>
+                                    <option value="{{ $entrepot->nom }}" data-societe-id="{{ $entrepot->societe_id }}" {{ old('entrepot') === $entrepot->nom ? 'selected' : '' }}>
                                         {{ $entrepot->nom }}
                                     </option>
                                 @endforeach

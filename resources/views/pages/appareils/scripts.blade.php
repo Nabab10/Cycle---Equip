@@ -2,6 +2,8 @@
     $(function () {
         const $form = $('#appareilForm');
         const $submitBtn = $('#appareil_submit');
+        const $societeSelect = $('#appareil_societe_id');
+        const $entrepotSelect = $form.find('[name="entrepot"]');
         let filesArray = [];
         function showToast(message, type = 'success') {
             Toastify({
@@ -114,6 +116,42 @@
             }
         }
 
+        function filterEntrepotsBySociete(societeId) {
+            if (!$entrepotSelect.length) return;
+
+            const currentValue = $entrepotSelect.val();
+            let currentValueStillVisible = !currentValue;
+
+            $entrepotSelect.find('option').each(function () {
+                const $option = $(this);
+                const optionValue = $option.val();
+                const optionSocieteId = String($option.data('societe-id') || '');
+                const isPlaceholder = !optionValue;
+                const isVisible = isPlaceholder || !societeId || optionSocieteId === String(societeId);
+
+                $option.prop('disabled', !isVisible);
+                $option.prop('hidden', !isVisible);
+
+                if (isVisible && optionValue === currentValue) {
+                    currentValueStillVisible = true;
+                }
+            });
+
+            if (!currentValueStillVisible) {
+                $entrepotSelect.val('').trigger('change');
+                return;
+            }
+
+            $entrepotSelect.trigger('change.select2');
+        }
+
+        if ($societeSelect.length) {
+            filterEntrepotsBySociete($societeSelect.val());
+            $societeSelect.on('change', function () {
+                filterEntrepotsBySociete($(this).val());
+            });
+        }
+
         $form.on('submit', function (e) {
             e.preventDefault();
 
@@ -142,6 +180,9 @@
                     $form[0].reset();
                     filesArray = [];
                     renderPreview();
+                    if ($societeSelect.length) {
+                        filterEntrepotsBySociete($societeSelect.val());
+                    }
 
                     const modalEl = document.getElementById('kt_modal_new_address');
                     const modal = bootstrap.Modal.getInstance(modalEl) || new bootstrap.Modal(modalEl);

@@ -61,13 +61,13 @@ public function scopeVisibleByUser($query, $user)
         return $query->whereRaw('0 = 1');
     }
 
-    $societe = $user->getSociete();
+    $societeIds = $user->getAccessibleSocieteIds();
 
-    if (!$societe) {
+    if (empty($societeIds)) {
         return $query->whereRaw('0 = 1');
     }
 
-    return $query->where('societe_id', $societe->id);
+    return $query->whereIn('societe_id', $societeIds);
 }
 public function scopeActif($query)
 {

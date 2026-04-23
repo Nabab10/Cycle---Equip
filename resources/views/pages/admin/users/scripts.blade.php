@@ -25,7 +25,8 @@
     function showFieldErrors(errors) {
         Object.keys(errors).forEach(function (field) {
             const messages = errors[field];
-            const $field = $form.find('[name="' + field + '"]');
+            const fieldName = field.indexOf('.') === -1 ? field : field.split('.')[0] + '[]';
+            const $field = $form.find('[name="' + field + '"], [name="' + fieldName + '"]');
 
             if ($field.length) {
                 $field.addClass('is-invalid');
@@ -119,7 +120,8 @@
 
     function showFieldErrors(errors) {
         $.each(errors, function (field, messages) {
-            const $field = $editForm.find('[name="' + field + '"]');
+            const fieldName = field.indexOf('.') === -1 ? field : field.split('.')[0] + '[]';
+            const $field = $editForm.find('[name="' + field + '"], [name="' + fieldName + '"]');
             if ($field.length) {
                 $field.addClass('is-invalid');
                 $field.after(`<div class="invalid-feedback">${messages[0]}</div>`);
@@ -152,7 +154,17 @@
         $('#edit_user_email').val(button.data('email'));
         $('#edit_user_poste').val(button.data('poste'));
         $('#edit_user_societe').val(button.data('societe-id')).trigger('change');
-        $('#edit_user_role').val(button.data('role')).trigger('change');
+
+        let roles = button.data('roles') || [];
+        if (typeof roles === 'string') {
+            try {
+                roles = JSON.parse(roles);
+            } catch (e) {
+                roles = roles ? [roles] : [];
+            }
+        }
+
+        $('#edit_user_roles').val(Array.isArray(roles) ? roles : []).trigger('change');
     });
 
     // ======================

@@ -21,7 +21,7 @@ class UserController extends Controller
 
     public function index()
     {
-        $users =User::with(['societe', 'roles'])
+        $users = User::with(['societe', 'roles'])
             ->with(['societe', 'roles'])
             ->paginate(10);
         $societes = Societe::orderBy('nom')->get();
@@ -29,39 +29,39 @@ class UserController extends Controller
         return view('pages.admin.users.index', compact('users', 'societes', 'roles'));
     }
     public function search(Request $request)
-{
-    $query = User::with(['societe', 'roles'])
-        ->whereHas('societe');
+    {
+        $query = User::with(['societe', 'roles'])
+            ->whereHas('societe');
 
-    if ($request->search) {
-        $search = strtolower($request->search);
+        if ($request->search) {
+            $search = strtolower($request->search);
 
-        $query->where(function ($q) use ($search) {
-            $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-              ->orWhereRaw('LOWER(prenom) LIKE ?', ["%{$search}%"])
-              ->orWhereRaw('LOWER(email) LIKE ?', ["%{$search}%"]);
-        });
+            $query->where(function ($q) use ($search) {
+                $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(prenom) LIKE ?', ["%{$search}%"])
+                    ->orWhereRaw('LOWER(email) LIKE ?', ["%{$search}%"]);
+            });
+        }
+
+        if ($request->societe) {
+            $query->where('societe_id', $request->societe);
+        }
+
+        if ($request->filled('role')) {
+            $query->role($request->role);
+        }
+
+        //  PAGINATION
+        $users = $query->paginate(10)->appends($request->all());
+
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'html' => view('pages.admin.users.datapart', compact('users'))->render(),
+            ]);
+        }
+
+        return response()->json($users);
     }
-
-    if ($request->societe) {
-        $query->where('societe_id', $request->societe);
-    }
-
-    if ($request->filled('role')) {
-        $query->role($request->role);
-    }
-
-    //  PAGINATION
-    $users = $query->paginate(10)->appends($request->all());
-
-    if ($request->ajax() || $request->wantsJson()) {
-        return response()->json([
-            'html' => view('pages.admin.users.datapart', compact('users'))->render(),
-        ]);
-    }
-
-    return response()->json($users);
-}
     private function generateStrongPassword($length = 12)
     {
         $lower = 'abcdefghijklmnopqrstuvwxyz';
@@ -89,13 +89,21 @@ class UserController extends Controller
     {
         try {
             $request->merge(['email' => trim($request->email)]);
+            $roles = $request->input('roles', []);
+            if (empty($roles) && $request->filled('role')) {
+                $roles = [$request->input('role')];
+            }
+            $request->merge([
+                'roles' => array_values(array_filter((array) $roles)),
+            ]);
             $request->validate([
                 'nom' => 'required|string|max:255',
                 'prenom' => 'required|string|max:255',
                 'email' => ['required', 'email', 'unique:users,email'],
                 'poste' => 'nullable|string|max:255',
                 'societe_id' => 'required|exists:societes,id',
-                'role' => 'required|exists:roles,name',
+                'roles' => 'required|array|min:1',
+                'roles.*' => 'exists:roles,name',
             ], [
                 'nom.required' => 'Le nom est obligatoire.',
                 'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
@@ -106,7 +114,8 @@ class UserController extends Controller
                 'email.unique' => 'Cet e-mail est déjà utilisé.',
                 'societe_id.required' => 'La structure est obligatoire.',
                 'societe_id.exists' => 'La structure sélectionnée est invalide.',
-                'role.required' => 'Le role est obligatoire.',
+                'roles.required' => 'Au moins un role est obligatoire.',
+                'roles.min' => 'Au moins un role est obligatoire.',
             ]);
 
             $password = $this->generateStrongPassword(12);
@@ -121,8 +130,7 @@ class UserController extends Controller
                 'password' => Hash::make($password),
             ]);
             $this->activityLogService->log("Ajoute utilisateur: {$user->nom} {$user->prenom}", $user->societe?->nom ?? '-');
-            $user->syncRoles([$request->role]);
-
+            $user->syncRoles($request->roles);
             try {
                 Mail::to($user->email)->send(new SendPasswordMail($user, $password));
             } catch (Exception $e) {
@@ -176,6 +184,13 @@ class UserController extends Controller
                     ? response()->json(['message' => $message], 403)
                     : redirect()->back()->with('error', $message);
             }
+            $roles = $request->input('roles', []);
+            if (empty($roles) && $request->filled('role')) {
+                $roles = [$request->input('role')];
+            }
+            $request->merge([
+                'roles' => array_values(array_filter((array) $roles)),
+            ]);
             try {
                 $validated = $request->validate([
                     'nom' => 'required|string|max:255',
@@ -183,12 +198,14 @@ class UserController extends Controller
                     'email' => 'required|email|unique:users,email,' . $id,
                     'poste' => 'nullable|string|max:255',
                     'societe_id' => 'required|exists:societes,id',
-                    'role' => 'required|exists:roles,name',
-                ],[
+                    'roles' => 'required|array|min:1',
+                    'roles.*' => 'exists:roles,name',
+                ], [
                     'nom.required' => "Le nom est obligatoire",
                     'prenom.required' => "Le prenom est obligatoire",
                     'email.required' => "L'email est obligatoire",
-                    'role.required' => "Le role est obligatoire",
+                    'roles.required' => "Au moins un role est obligatoire",
+                    'roles.min' => "Au moins un role est obligatoire",
                 ]);
             } catch (ValidationException $e) {
                 if ($request->ajax()) {
@@ -197,13 +214,13 @@ class UserController extends Controller
                     ], 422);
                 }
             }
-            $roleName = $validated['role'];
-            unset($validated['role']);
+            $roleNames = $validated['roles'];
+            unset($validated['roles']);
             $user->update([
                 ...$validated,
                 'status' => $originalStatus
             ]);
-            $user->syncRoles([$roleName]);
+            $user->syncRoles($roleNames);
             $this->activityLogService->log(
                 "Modifie utilisateur: {$user->nom} {$user->prenom}",
                 $user->societe?->nom ?? '-'

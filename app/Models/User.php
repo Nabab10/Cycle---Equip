@@ -11,6 +11,13 @@ use Spatie\Permission\Traits\HasRoles;
 class User extends Authenticatable
 {
     use HasFactory, Notifiable, HasRoles, HasUuids;
+
+    private const ROLE_SOCIETE_MAP = [
+        'delcom' => 'DELCOM GROUP',
+        'phoran' => 'URPHORAN',
+        'gmgi' => 'GMGI',
+    ];
+
     public $incrementing = false;
     protected $keyType = 'string';
     protected $fillable = [
@@ -34,25 +41,62 @@ class User extends Authenticatable
         ];
     }
 
+    public function getAccessibleSocieteIds(): array
+    {
+        $roleBasedSocieteIds = $this->getRoleBasedSocieteIds();
+
+        if (!empty($roleBasedSocieteIds)) {
+            return $roleBasedSocieteIds;
+        }
+
+        return collect([$this->societe_id])
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    private function getRoleBasedSocieteIds(): array
+    {
+        $roleNames = $this->relationLoaded('roles')
+            ? $this->roles->pluck('name')
+            : $this->roles()->pluck('name');
+
+        $societeNames = collect(self::ROLE_SOCIETE_MAP)
+            ->filter(fn ($societeName, $roleName) => $roleNames->contains($roleName))
+            ->map(fn ($societeName) => mb_strtolower($societeName))
+            ->values();
+
+        if ($societeNames->isEmpty()) {
+            return [];
+        }
+
+        return \App\Models\Societe::query()
+            ->get()
+            ->filter(fn (\App\Models\Societe $societe) => $societeNames->contains(mb_strtolower($societe->nom)))
+            ->pluck('id')
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    public function getAccessibleSocietes()
+    {
+        $societeIds = $this->getAccessibleSocieteIds();
+
+        if (empty($societeIds)) {
+            return collect();
+        }
+
+        return \App\Models\Societe::query()
+            ->whereIn('id', $societeIds)
+            ->orderBy('nom')
+            ->get();
+    }
+
     public function getSociete()
     {
-        if ($this->relationLoaded('societe') && $this->societe) {
-            return $this->societe;
-        }
-
-        if ($this->societe_id) {
-            return $this->societe;
-        }
-
-        if ($this->hasRole('delcom')) {
-            return \App\Models\Societe::where('nom', 'DELCOM GROUP')->first();
-        }
-
-        if ($this->hasRole('phoran')) {
-            return \App\Models\Societe::where('nom', 'URPHORAN')->first();
-        }
-
-        return null;
+        return $this->getAccessibleSocietes()->first();
     }
 
     public function societe()

@@ -47,12 +47,11 @@ class Consommable extends Model
             return $query->whereRaw('0 = 1');
         }
 
-        $societe = $user->getSociete();
-        if (!$societe) {
+        $societeIds = $user->getAccessibleSocieteIds();
+        if (empty($societeIds)) {
             return $query->whereRaw('0 = 1');
         }
 
-        return $query->where('societe_id', $societe->id);
+        return $query->whereIn('societe_id', $societeIds);
     }
 }
-

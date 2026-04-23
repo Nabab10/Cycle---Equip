@@ -1,5 +1,4 @@
-<div class="modal fade" id="kt_modal_new_user" tabindex="-1" aria-hidden="true" tabindex="-1" aria-hidden="true"
-    data-bs-backdrop="static">
+<div class="modal fade" id="kt_modal_new_user" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered mw-500px">
         <div class="modal-content">
             <form id="userForm" class="form" method="POST" action="{{ route('admin.users.store') }}">
@@ -7,7 +6,7 @@
                 <div class="modal-header">
                     <h2>Ajouter un utilisateur</h2>
                     <button type="button" class="btn btn-sm btn-icon btn-active-color-primary" data-bs-dismiss="modal"
-                        aria-label="Fermer">✕</button>
+                        aria-label="Fermer">x</button>
                 </div>
                 <div class="modal-body py-10 px-lg-17">
                     <div class="row mb-5">
@@ -22,7 +21,7 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="fw-bold mb-2 required">Prénoms</label>
+                            <label class="fw-bold mb-2 required">Prenoms</label>
                             <input type="text" name="prenom"
                                 class="form-control form-control-solid @error('prenom', 'userErrors') is-invalid @enderror"
                                 value="{{ old('prenom') }}">
@@ -50,13 +49,14 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+
                         <div class="col-md-12 mb-5">
                             <label class="fw-bold mb-2 required">Structure</label>
                             <select name="societe_id"
                                 class="form-select form-select-solid fw-bolder @error('societe_id') is-invalid @enderror"
-                                data-kt-select2="true" data-placeholder="Sélectionnez une structure"
+                                data-kt-select2="true" data-placeholder="Selectionnez une structure"
                                 data-allow-clear="true" data-hide-search="false">
-                                <option value="">Sélectionnez une structure</option>
+                                <option value="">Selectionnez une structure</option>
                                 @foreach($societes as $societe)
                                     <option value="{{ $societe->id }}" {{ (string) old('societe_id') === (string) $societe->id ? 'selected' : '' }}>
                                         {{ $societe->nom }}
@@ -67,19 +67,22 @@
                                 <div class="text-danger mt-2">{{ $message }}</div>
                             @enderror
                         </div>
+
                         <div class="col-md-12 mb-5">
-                            <label class="fw-bold mb-2 required">Rôle</label>
+                            <label class="fw-bold mb-2 required">Roles</label>
                             <select
-                                name="role"
+                                name="roles[]"
+                                id="user_roles"
                                 class="form-select form-select-solid fw-bolder"
                                 data-control="select2"
-                                data-placeholder="Sélectionnez un rôle"
+                                data-placeholder="Selectionnez un ou plusieurs roles"
                                 data-allow-clear="true"
+                                data-close-on-select="false"
                                 data-hide-search="false"
+                                multiple
                             >
-                                <option value=""></option>
                                 @foreach($roles as $role)
-                                    <option value="{{ $role->name }}" {{ (string) old('role') === (string) $role->name ? 'selected' : '' }}>
+                                    <option value="{{ $role->name }}" {{ in_array($role->name, old('roles', []), true) ? 'selected' : '' }}>
                                         {{ ucfirst($role->name) }}
                                     </option>
                                 @endforeach
