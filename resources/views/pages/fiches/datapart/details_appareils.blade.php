@@ -96,6 +96,31 @@
                     <div class="text-gray-500">Date mise en service</div>
                     <div class="ms-auto text-gray-700">{{ $formatDate($appareil->date_mise_service) }}</div>
                 </div>
+                <div class="d-flex fs-6 fw-semibold align-items-center">
+                    <div class="text-gray-500">Guide d'utilisation</div>
+                    <div class="ms-auto text-gray-700">
+    @if($appareil->guides && $appareil->guides->count())
+    @foreach($appareil->guides as $guide)
+        <div class="d-flex align-items-center mb-2">
+
+            <!-- Bouton Télécharger -->
+            <a href="{{ asset('storage/' . $guide->file_path) }}" 
+               download
+               class="btn btn-danger btn-sm d-inline-flex align-items-center gap-2"
+               title="Télécharger">
+
+                <i class="bi bi-download"></i>
+                <span>Télécharger</span>
+
+            </a>
+
+        </div>
+        @endforeach
+    @else
+        <span class="text-muted">-</span>
+    @endif
+</div>
+                </div>
             </div>
         </div>
     </div>

@@ -73,7 +73,8 @@ class AppareilController extends Controller
             : (!empty($accessibleSocieteIds)
                 ? Entrepot::whereIn('societe_id', $accessibleSocieteIds)->orderBy('nom')->get()
                 : collect());
-        return view('pages.appareils.dashboard', compact('appareils', 'societes', 'entrepots', 'accessibleSocietes'));
+        $appareil->load('guides');
+        return view('pages.appareils.dashboard', compact('appareils', 'societes', 'entrepots', 'accessibleSocietes', 'guides'));
     }
     public function store(Request $request)
     {
@@ -139,6 +140,7 @@ class AppareilController extends Controller
             'date_reception' => 'nullable|date',
             'date_mise_service' => 'nullable|date',
             'photos.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
+            'guides.*' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
         ], [
             'nom.required' => 'Le nom de l’appareil est obligatoire.',
             'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
@@ -180,6 +182,19 @@ class AppareilController extends Controller
                 'societe_id' => $societe->id,
                 'status' => 1,
             ]);
+
+            if ($request->hasFile('guides')) {
+                    foreach ($request->file('guides') as $guide) {
+                        if ($guide->isValid()) {
+                            $path = $guide->store('guides', 'public');
+
+                            $appareil->guides()->create([
+                                'file_path' => $path,
+                                'file_name' => $guide->getClientOriginalName(),
+                            ]);
+                        }
+                    }
+                }
             $this->activityLogService->log("Ajouté appareil: {$appareil->nom}", $societe->nom);
             DB::commit();
             return back()->with('success', 'Appareil ajouté avec succès');

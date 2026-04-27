@@ -203,6 +203,21 @@
                             <div class="text-danger">{{ $message }}</div>
                         @enderror
                     </div>
+                    <div class="mb-5">
+                        <label class="fw-bold mb-2">
+                            Guide d'utilisation
+                            <span class="text-muted d-block mb-2">
+                                Formats acceptés : PDF, DOC, DOCX - Taille max : 10 Mo
+                            </span>
+                        </label>
+
+                        <input type="file" name="guides[]" class="form-control"
+                            accept=".pdf,.doc,.docx" multiple>
+
+                        @error('guides.*')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
+                    </div>
 
                 </div>
 
