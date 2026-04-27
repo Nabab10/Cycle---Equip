@@ -99,6 +99,7 @@
                         </thead>
                         <tbody id="societeUsersTableBody" class="fs-6">
                             @forelse ($users as $user)
+                          
                                 <tr>
                                     <td>
                                         {{ $user->nom }}
