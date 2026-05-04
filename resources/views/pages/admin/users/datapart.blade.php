@@ -15,7 +15,6 @@
             </thead>
             <tbody id="appareilsTableBody" class="text-gray-600 fw-bold">
                 @forelse ($users as $user)
-                @dump($user->roles->pluck('name')->map(fn ($role) => ucfirst($role))->implode(', ') ?: '-' )
                     <tr>
                         <td>{{ $user->nom }}</td>
                         <td>{{ $user->prenom }}</td>

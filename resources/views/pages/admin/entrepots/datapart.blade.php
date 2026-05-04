@@ -38,24 +38,24 @@
                                         Modifier
                                     </button>
                                 </div>
-                                <div class="menu-item px-3">
-                                    <button class="menu-link px-3 border-0 bg-transparent w-100 text-start btn-archive-entrepot"
-                                        data-bs-toggle="modal" data-bs-target="#archiveEntrepotModal"
-                                        data-action="{{ route('admin.entrepots.destroy', $entrepot) }}"
-                                        data-entrepot-nom="{{ $entrepot->nom }}">
-                                        <i class="bi bi-archive text-danger me-2"></i>
-                                        Archiver
-                                    </button>
-                                </div>
-                            @else
-                                <div class="menu-item px-3">
-                                    <button class="menu-link px-3 border-0 bg-transparent w-100 text-start btn-restore-entrepot"
-                                        data-bs-toggle="modal" data-bs-target="#restoreEntrepotModal"
-                                        data-action="{{ route('admin.entrepots.restore', $entrepot) }}"
-                                        data-entrepot-nom="{{ $entrepot->nom }}">
-                                        <i class="bi bi-arrow-counterclockwise text-success me-2"></i>
-                                        Desarchiver
-                                    </button>
+                                    <div class="menu-item px-3">
+                                        <button class="menu-link px-3 border-0 bg-transparent w-100 text-start btn-archive-entrepot"
+                                            data-bs-toggle="modal" data-bs-target="#archiveEntrepotModal"
+                                            data-action="{{ route('admin.entrepots.destroy', $entrepot) }}"
+                                            data-entrepot-nom="{{ $entrepot->nom }}">
+                                            <i class="bi bi-archive text-danger me-2"></i>
+                                            Archiver
+                                        </button>
+                                    </div>
+                                @else
+                                    <div class="menu-item px-3">
+                                        <button class="menu-link px-3 border-0 bg-transparent w-100 text-start btn-restore-entrepot"
+                                            data-bs-toggle="modal" data-bs-target="#restoreEntrepotModal"
+                                            data-action="{{ route('admin.entrepots.restore', $entrepot) }}"
+                                            data-entrepot-nom="{{ $entrepot->nom }}">
+                                            <i class="bi bi-arrow-counterclockwise text-success me-2"></i>
+                                            Desarchiver
+                                        </button>
                                 </div>
                             @endif
                         </div>

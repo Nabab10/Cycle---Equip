@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('appareil_guides', function (Blueprint $table) {
     $table->id();
-    $table->uuid('appareil_id'); //  UUID ici
+    $table->uuid('appareil_id'); 
     $table->string('file_path');
     $table->string('file_name')->nullable();
     $table->timestamps();
