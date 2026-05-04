@@ -211,8 +211,7 @@
                             </span>
                         </label>
 
-                        <input type="file" name="guides[]" class="form-control"
-                            accept=".pdf,.doc,.docx" multiple>
+                        <input type="file" name="guides" class="form-control" accept=".pdf,.doc,.docx">
 
                         @error('guides.*')
                             <div class="text-danger">{{ $message }}</div>

@@ -206,6 +206,32 @@
                             <div id="edit_new_photos_preview" class="d-flex flex-wrap gap-2 mt-3"></div>
                         </div>
 
+                        <div class="col-12">
+    <label class="fw-bold mb-2">Guide existant</label>
+
+    <!-- affichage -->
+    <div id="edit_existing_guides" class="d-flex flex-column gap-2"></div>
+
+    <!-- input caché (UN seul guide) -->
+    <div id="edit_existing_guides_inputs"></div>
+</div>
+
+<div class="col-12 mt-4">
+    <label class="fw-bold mb-2">
+        Remplacer le guide
+        <span class="text-muted d-block mb-2">
+            Formats acceptés : PDF, DOC, DOCX - Taille max : 10 Mo
+        </span>
+    </label>
+
+    <input type="file"
+           name="guides"
+           id="edit_guides_input"
+           class="form-control"
+           accept=".pdf,.doc,.docx">
+</div>
+                        
+
                     </div>
                 </div>
                 <div class="modal-footer flex-center">

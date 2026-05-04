@@ -213,202 +213,290 @@
     });
 
     //Modifier un appareil
-    $(function () {
+  $(function () {
 
-        const $form = $('#kt_appareil_edit_form');
-        const $submitBtn = $form.find('button[type="submit"]');
-        let appareilId = null;
-        function showToast(message, type = 'success') {
-            Toastify({
-                text: message,
-                duration: 3000,
-                gravity: "top",
-                position: "right",
-                backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
-            }).showToast();
-        }
-        function clearErrors() {
-            $form.find('.is-invalid').removeClass('is-invalid');
-            $form.find('.invalid-feedback').remove();
-        }
+    const $form = $('#kt_appareil_edit_form');
+    const $submitBtn = $form.find('button[type="submit"]');
+    let appareilId = null;
 
-        function showFieldErrors(errors) {
-            Object.keys(errors).forEach(field => {
-                const messages = errors[field];
-                const $field = $form.find('[name="' + field + '"]');
+    function showToast(message, type = 'success') {
+        Toastify({
+            text: message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: type === 'success' ? "#28a745" : "#dc3545",
+        }).showToast();
+    }
 
-                if ($field.length) {
-                    $field.addClass('is-invalid');
+    function clearErrors() {
+        $form.find('.is-invalid').removeClass('is-invalid');
+        $form.find('.invalid-feedback').remove();
+    }
 
-                    if (!$field.next('.invalid-feedback').length) {
-                        $field.after(`<div class="invalid-feedback">${messages[0]}</div>`);
-                    }
+    function showFieldErrors(errors) {
+        Object.keys(errors).forEach(field => {
+            const messages = errors[field];
+            const $field = $form.find('[name="' + field + '"]');
+
+            if ($field.length) {
+                $field.addClass('is-invalid');
+
+                if (!$field.next('.invalid-feedback').length) {
+                    $field.after(`<div class="invalid-feedback">${messages[0]}</div>`);
                 }
-            });
-        }
-        function startLoading() {
-            $submitBtn.prop('disabled', true);
-            $submitBtn.data('old-text', $submitBtn.text());
-            $submitBtn.text('Chargement...');
-        }
+            }
+        });
+    }
 
-        function stopLoading() {
-            $submitBtn.prop('disabled', false);
-            $submitBtn.text($submitBtn.data('old-text') || 'Mettre à jour');
-        }
+    function startLoading() {
+        $submitBtn.prop('disabled', true);
+        $submitBtn.data('old-text', $submitBtn.text());
+        $submitBtn.text('Chargement...');
+    }
 
-        $(document).on('click', '[data-bs-target="#kt_appareil_edit"]', function () {
+    function stopLoading() {
+        $submitBtn.prop('disabled', false);
+        $submitBtn.text($submitBtn.data('old-text') || 'Mettre à jour');
+    }
 
-            const $btn = $(this);
-            appareilId = $btn.data('id');
+    // =========================
+    // OPEN MODAL + LOAD DATA
+    // =========================
+    $(document).on('click', '[data-bs-target="#kt_appareil_edit"]', function () {
 
-            // champs simples
-            $('#edit_nom').val($btn.data('nom'));
-            $('#edit_marque').val($btn.data('marque'));
-            $('#edit_provenance').val($btn.data('provenance'));
-            $('#edit_entrepot').val($btn.data('entrepot'));
-            $('#edit_type').val($btn.data('type'));
-            $('#edit_numero_serie').val($btn.data('numero_serie'));
-            $('#edit_code_equipement').val($btn.data('code_equipement'));
-            $('#edit_designation').val($btn.data('designation'));
-            $('#edit_domaine_mesure').val($btn.data('domaine_mesure'));
-            $('#edit_plage_mesure').val($btn.data('plage_mesure'));
-            $('#edit_fournisseur').val($btn.data('fournisseur'));
-            $('#edit_bon_commande').val($btn.data('bon_commande'));
-            $('#edit_laboratoire').val($btn.data('laboratoire'));
-            $('#edit_certificat_numero').val($btn.data('certificat_numero'));
-            $('#edit_date_certificat').val($btn.data('date_certificat'));
-            $('#edit_periodicite').val($btn.data('periodicite'));
-            $('#edit_date_reception').val($btn.data('date_reception'));
-            $('#edit_date_mise_service').val($btn.data('date_mise_service'));
+        const $btn = $(this);
+        appareilId = $btn.data('id');
 
-            // reset previews
-            $('#edit_existing_photos').empty();
-            $('#edit_existing_photos_inputs').empty();
-            $('#edit_new_photos_preview').empty();
-            $('#edit_photo_input').val('');
+        $('#edit_nom').val($btn.data('nom'));
+        $('#edit_marque').val($btn.data('marque'));
+        $('#edit_provenance').val($btn.data('provenance'));
+        $('#edit_entrepot').val($btn.data('entrepot'));
+        $('#edit_type').val($btn.data('type'));
+        $('#edit_numero_serie').val($btn.data('numero_serie'));
+        $('#edit_code_equipement').val($btn.data('code_equipement'));
+        $('#edit_designation').val($btn.data('designation'));
+        $('#edit_domaine_mesure').val($btn.data('domaine_mesure'));
+        $('#edit_plage_mesure').val($btn.data('plage_mesure'));
+        $('#edit_fournisseur').val($btn.data('fournisseur'));
+        $('#edit_bon_commande').val($btn.data('bon_commande'));
+        $('#edit_laboratoire').val($btn.data('laboratoire'));
+        $('#edit_certificat_numero').val($btn.data('certificat_numero'));
+        $('#edit_date_certificat').val($btn.data('date_certificat'));
+        $('#edit_periodicite').val($btn.data('periodicite'));
+        $('#edit_date_reception').val($btn.data('date_reception'));
+        $('#edit_date_mise_service').val($btn.data('date_mise_service'));
 
-            // URL show
-            const showUrlTemplate = @json(route('appareils.show', ['appareil' => '__ID__']));
-            const showUrl = showUrlTemplate.replace('__ID__', appareilId);
-            const storageBase = @json(asset('storage'));
+        $('#edit_existing_photos').empty();
+        $('#edit_existing_photos_inputs').empty();
+        $('#edit_new_photos_preview').empty();
+        $('#edit_photo_input').val('');
 
+        $('#edit_existing_guides').empty();
+        $('#edit_existing_guides_inputs').empty();
+        $('#remove_guide_flag').remove();
+        $('#edit_guides_input').val('');
+        
 
-            $.ajax({
-                url: showUrl,
-                method: 'GET',
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            }).done(function (appareil) {
+        const showUrlTemplate = @json(route('appareils.show', ['appareil' => '__ID__']));
+        const showUrl = showUrlTemplate.replace('__ID__', appareilId);
+        const storageBase = @json(asset('storage'));
 
-                const photos = Array.isArray(appareil?.photos) ? appareil.photos : [];
+        $.ajax({
+            url: showUrl,
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        }).done(function (appareil) {
 
-                const $wrap = $('#edit_existing_photos');
-                const $inputs = $('#edit_existing_photos_inputs');
+            // =========================
+            // PHOTOS
+            // =========================
+            const photos = Array.isArray(appareil?.photos) ? appareil.photos : [];
 
-                if (!photos.length) {
-                    $wrap.html('<div class="text-muted">Aucune photo</div>');
-                    return;
-                }
+            const $wrapPhotos = $('#edit_existing_photos');
+            const $inputsPhotos = $('#edit_existing_photos_inputs');
 
-                photos.forEach((path, idx) => {
+            if (!photos.length) {
+                $wrapPhotos.html('<div class="text-muted">Aucune photo</div>');
+            }
 
-                    const inputId = `existing_photo_${appareilId}_${idx}`;
-                    const src = `${storageBase}/${path}`;
+            photos.forEach((path, idx) => {
 
-                    $wrap.append(`
+                const inputId = `existing_photo_${appareilId}_${idx}`;
+                const src = `${storageBase}/${path}`;
+
+                $wrapPhotos.append(`
                     <div class="position-relative me-2 mb-2" style="width:120px;">
                         <img src="${src}" class="img-thumbnail"
-                            style="width:120px;height:120px;object-fit:cover;">
+                             style="width:120px;height:120px;object-fit:cover;">
                         <button type="button"
-                            class="btn btn-danger btn-sm position-absolute top-0 end-0 js-remove-existing-photo"
-                            data-target="${inputId}">
+                                class="btn btn-danger btn-sm position-absolute top-0 end-0 js-remove-existing-photo"
+                                data-target="${inputId}">
                             ✕
                         </button>
                     </div>
                 `);
-                    $inputs.append(`
+
+                $inputsPhotos.append(`
                     <input type="hidden" id="${inputId}" name="existing_photos[]" value="${path}">
                 `);
-                });
-
             });
 
-        });
-        $(document).on('click', '.js-remove-existing-photo', function () {
-            const id = $(this).data('target');
-            $('#' + id).remove();
-            $(this).closest('.position-relative').remove();
-        });
+            // =========================
+            // GUIDES (1 SEUL)
+            // =========================
+            const guides = Array.isArray(appareil?.guides) ? appareil.guides : [];
+            const guide = guides.length ? guides[0] : null;
 
-        $('#edit_photo_input').on('change', function () {
+            const $wrapGuides = $('#edit_existing_guides');
+            const $inputsGuides = $('#edit_existing_guides_inputs');
 
-            const $preview = $('#edit_new_photos_preview');
-            $preview.empty();
+            if (!guide) {
+                $wrapGuides.html('<div class="text-muted">Aucun guide</div>');
+            } else {
 
-            const files = Array.from(this.files || []);
+                const inputId = `existing_guide_${appareilId}`;
+                const url = `${storageBase}/${guide.file_path}`;
 
-            files.forEach(file => {
-                const reader = new FileReader();
+                $wrapGuides.append(`
+                    <div class="d-flex align-items-center justify-content-between border rounded p-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="bi bi-file-earmark-text fs-4"></i>
+                            <a href="${url}" target="_blank">
+                                ${guide.file_name ?? 'Télécharger le guide'}
+                            </a>
+                        </div>
 
-                reader.onload = function (e) {
-                    $preview.append(`
-                    <img src="${e.target.result}"
-                        class="img-thumbnail me-2 mb-2"
-                        style="width:120px;height:120px;object-fit:cover;">
+                        <button type="button"
+                                class="btn btn-sm btn-danger js-remove-existing-guide"
+                                data-target="${inputId}">
+                            ✕
+                        </button>
+                    </div>
                 `);
-                };
 
-                reader.readAsDataURL(file);
-            });
-        });
+                $inputsGuides.append(`
+                    <input type="hidden" id="${inputId}" name="existing_guide" value="${guide.id}">
+                `);
+            }
 
-        $form.on('submit', function (e) {
-            e.preventDefault();
-            clearErrors();
-            startLoading();
-            const formData = new FormData(this);
-            const updateUrlTemplate = @json(route('appareils.update', ['appareil' => '__ID__']));
-            const updateUrl = updateUrlTemplate.replace('__ID__', appareilId);
-            $.ajax({
-                url: updateUrl,
-                method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                }
-            })
-                .done(function (response) {
-
-                    showToast(response.message || "Appareil modifié avec succès");
-
-                    const modalEl = document.getElementById('kt_appareil_edit');
-                    const modal = bootstrap.Modal.getInstance(modalEl);
-                    if (modal) modal.hide();
-
-                    setTimeout(() => location.reload(), 500);
-                })
-                .fail(function (xhr) {
-
-                    if (xhr.status === 422) {
-                        showFieldErrors(xhr.responseJSON.errors);
-                        showToast("Veuillez corriger les erreurs", "error");
-                    } else {
-                        showToast("Erreur lors de la modification", "error");
-                    }
-                })
-                .always(function () {
-                    stopLoading();
-                });
         });
 
     });
+
+    // =========================
+    // REMOVE PHOTO
+    // =========================
+    $(document).on('click', '.js-remove-existing-photo', function () {
+        const id = $(this).data('target');
+        $('#' + id).remove();
+        $(this).closest('.position-relative').remove();
+    });
+
+    // =========================
+    // REMOVE GUIDE
+    // =========================
+    $(document).on('click', '.js-remove-existing-guide', function () {
+
+    const id = $(this).data('target');
+
+    $('#' + id).remove();
+    $(this).closest('.d-flex').remove();
+
+    // flag unique propre
+    if (!$('#remove_guide_flag').length) {
+        $('#edit_existing_guides_inputs').append(`
+            <input type="hidden" name="remove_guide" id="remove_guide_flag" value="1">
+        `);
+    }
+});
+
+    // =========================
+    // PHOTO PREVIEW
+    // =========================
+    $('#edit_photo_input').on('change', function () {
+
+        const $preview = $('#edit_new_photos_preview');
+        $preview.empty();
+
+        const files = Array.from(this.files || []);
+
+        files.forEach(file => {
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                $preview.append(`
+                    <img src="${e.target.result}"
+                         class="img-thumbnail me-2 mb-2"
+                         style="width:120px;height:120px;object-fit:cover;">
+                `);
+            };
+
+            reader.readAsDataURL(file);
+        });
+    });
+
+    $('#edit_guides_input').on('change', function () {
+
+    // Si un nouveau guide est choisi → on annule suppression
+    $('#remove_guide_flag').remove();
+
+});
+
+    // =========================
+    // SUBMIT
+    // =========================
+    $form.on('submit', function (e) {
+        e.preventDefault();
+        clearErrors();
+        startLoading();
+
+        const formData = new FormData(this);
+
+        const updateUrlTemplate = @json(route('appareils.update', ['appareil' => '__ID__']));
+        const updateUrl = updateUrlTemplate.replace('__ID__', appareilId);
+
+        $.ajax({
+            url: updateUrl,
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .done(function (response) {
+
+            showToast(response.message || "Appareil modifié avec succès");
+
+            const modalEl = document.getElementById('kt_appareil_edit');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if (modal) modal.hide();
+
+            setTimeout(() => location.reload(), 500);
+        })
+        .fail(function (xhr) {
+
+            if (xhr.status === 422) {
+                showFieldErrors(xhr.responseJSON.errors);
+                showToast("Veuillez corriger les erreurs", "error");
+            } else {
+                showToast("Erreur lors de la modification", "error");
+            }
+        })
+        .always(function () {
+            stopLoading();
+        });
+    });
+
+});
+
 
     //Ajouter une action 
     $(function () {

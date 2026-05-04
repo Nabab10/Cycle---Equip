@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log as LaravelLog;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Storage;
 
 
 class AppareilController extends Controller
@@ -140,7 +141,7 @@ class AppareilController extends Controller
             'date_reception' => 'nullable|date',
             'date_mise_service' => 'nullable|date',
             'photos.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
-            'guides.*' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
+            'guides' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
         ], [
             'nom.required' => 'Le nom de l’appareil est obligatoire.',
             'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
@@ -184,17 +185,19 @@ class AppareilController extends Controller
             ]);
 
             if ($request->hasFile('guides')) {
-                    foreach ($request->file('guides') as $guide) {
-                        if ($guide->isValid()) {
-                            $path = $guide->store('guides', 'public');
 
-                            $appareil->guides()->create([
-                                'file_path' => $path,
-                                'file_name' => $guide->getClientOriginalName(),
-                            ]);
-                        }
-                    }
-                }
+    $file = $request->file('guides');
+
+    if ($file && $file->isValid()) {
+
+        $path = $file->store('guides', 'public');
+
+        $appareil->guides()->create([
+            'file_path' => $path,
+            'file_name' => $file->getClientOriginalName(),
+        ]);
+    }
+}
             $this->activityLogService->log("Ajouté appareil: {$appareil->nom}", $societe->nom);
             DB::commit();
             return back()->with('success', 'Appareil ajouté avec succès');
@@ -245,6 +248,7 @@ class AppareilController extends Controller
             'date_reception' => 'nullable|date',
             'date_mise_service' => 'nullable|date',
             'photos.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
+            'guides' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
         ], [
             'nom.required' => 'Le nom de l’appareil est obligatoire.',
             'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
@@ -294,6 +298,53 @@ class AppareilController extends Controller
                 "Modifié appareil: {$appareil->nom}",
                 $appareil->societe?->nom ?? ($user?->societe?->nom ?? '-')
             );
+
+        $guide = $appareil->guides()->first();
+
+/*
+| CAS 1 : SUPPRESSION MANUELLE
+*/
+if ($request->filled('remove_guide')) {
+
+    if ($guide) {
+        if ($guide->file_path && Storage::disk('public')->exists($guide->file_path)) {
+            Storage::disk('public')->delete($guide->file_path);
+        }
+        $guide->delete();
+    }
+
+    $guide = null;
+}
+
+/*
+| CAS 2 : REMPLACEMENT OU AJOUT
+*/
+if ($request->hasFile('guides')) {
+
+    // supprimer ancien si existe
+    if ($guide) {
+        if ($guide->file_path && Storage::disk('public')->exists($guide->file_path)) {
+            Storage::disk('public')->delete($guide->file_path);
+        }
+        $guide->delete();
+    }
+
+    $file = $request->file('guides');
+
+    if ($file->isValid()) {
+
+        $path = $file->store('guides', 'public');
+
+        $appareil->guides()->create([
+            'file_path' => $path,
+            'file_name' => $file->getClientOriginalName(),
+        ]);
+    }
+}
+
+/*
+| CAS 3 : RIEN FAIT → ON GARDE (aucun code nécessaire)
+*/
             DB::commit();
             return back()->with('success', 'Appareil modifié avec succès');
         } catch (Exception $e) {
@@ -355,6 +406,8 @@ class AppareilController extends Controller
     }
     public function show(Appareil $appareil)
     {
+        $appareil->load('guides'); 
+
         return response()->json($appareil);
     }
     public function export(Request $request)
