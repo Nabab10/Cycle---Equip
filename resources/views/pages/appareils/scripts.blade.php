@@ -935,10 +935,7 @@
 
         $(document).on('click', '#datapart-container .pagination a', function (e) {
             e.preventDefault();
-            const href = $(this).attr('href');
-            if (!href || href === '#') return;
-            const url = new URL(href, window.location.origin);
-            const page = url.searchParams.get('page');
+            const page = $(this).data('page');
             if (!page) return;
             fetchAppareils(page);
         });
