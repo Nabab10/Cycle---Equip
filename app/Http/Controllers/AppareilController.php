@@ -151,7 +151,7 @@ class AppareilController extends Controller
             'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
             'nom.max' => 'Le nom de l’appareil ne doit pas dépasser 255 caractères.',
 
-            'statut_info.required' => 'Indiquez si les informations sont complete ou incomplete',
+            'statut_info.required' => 'Indiquez si les informations sont complète ou imcomplète',
             'statut_info.boolean' => 'Le statut des informations est invalide.',
         
             'marque.max' => 'La contenu ne doit pas dépasser 255 caractères.',

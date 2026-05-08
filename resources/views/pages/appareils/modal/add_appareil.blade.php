@@ -220,7 +220,7 @@
 
                     <div class="col-md-6">
                     <label class="fw-bold mb-2">
-                        Statut des informations<span class="text-danger">*</span>
+                        État<span class="text-danger">*</span>
                     </label>
 
                     <select name="statut_info"

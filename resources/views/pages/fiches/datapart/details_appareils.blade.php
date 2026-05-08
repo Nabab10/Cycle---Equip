@@ -99,40 +99,39 @@
                 <div class="d-flex fs-6 fw-semibold align-items-center">
                     <div class="text-gray-500">Guide d'utilisation</div>
                     <div class="ms-auto text-gray-700">
-    @if($appareil->guides && $appareil->guides->count())
-    @foreach($appareil->guides as $guide)
-        <div class="d-flex align-items-center mb-2">
+                        @if($appareil->guides && $appareil->guides->count())
+                            @foreach($appareil->guides as $guide)
+                                <div class="d-flex align-items-center mb-2">
 
-            <!-- Bouton Télécharger -->
-            <a href="{{ asset('storage/' . $guide->file_path) }}" 
-               download
-               class="btn btn-danger btn-sm d-inline-flex align-items-center gap-2"
-               title="Télécharger">
+                                    <!-- Bouton Télécharger -->
+                                    <a href="{{ asset('storage/' . $guide->file_path) }}" download
+                                        class="btn btn-danger btn-sm d-inline-flex align-items-center gap-2"
+                                        title="Télécharger">
 
-                <i class="bi bi-download"></i>
-                <span>Télécharger</span>
+                                        <i class="bi bi-download"></i>
+                                        <span>Télécharger</span>
 
-            </a>
+                                    </a>
 
-        </div>
-        @endforeach
-    @else
-        <span class="text-muted">-</span>
-    @endif
-</div>
-                
+                                </div>
+                            @endforeach
+                        @else
+                            <span class="text-muted">-</span>
+                        @endif
+                    </div>
+
                 </div>
                 <div class="d-flex fs-6 fw-semibold align-items-center">
-    <div class="text-gray-500">Statut des Informations</div>
+                    <div class="text-gray-500">État</div>
 
-    <div class="ms-auto">
-        @if($appareil->statut_info)
-            <span class="badge badge-light-success">Complet</span>
-        @else
-            <span class="badge badge-light-warning">Incomplet</span>
-        @endif
-    </div>
-</div>
+                    <div class="ms-auto">
+                        @if($appareil->statut_info)
+                            <span class="badge badge-light-success">Complet</span>
+                        @else
+                            <span class="badge badge-light-warning">Incomplet</span>
+                        @endif
+                    </div>
+                </div>
             </div>
         </div>
     </div>

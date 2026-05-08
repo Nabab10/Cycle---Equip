@@ -100,7 +100,7 @@
                                     </select>
                                 </div>
                                 <div class="mb-10">
-                                    <label class="form-label fs-6 fw-bold">Statut Infos :</label>
+                                 <label class="form-label fs-6 fw-bold">État</label>
                                     <select class="form-select form-select-solid fw-bolder"
                                         name="statut_info"
                                         id="statutInfoFilter"
