@@ -286,6 +286,11 @@
         $('#edit_periodicite').val($btn.data('periodicite'));
         $('#edit_date_reception').val($btn.data('date_reception'));
         $('#edit_date_mise_service').val($btn.data('date_mise_service'));
+        const statut = $btn.attr('data-statut_info');
+
+$('#edit_statut_info')
+    .val(statut == 1 ? '1' : '0')
+    .trigger('change');
 
         $('#edit_existing_photos').empty();
         $('#edit_existing_photos_inputs').empty();
@@ -820,204 +825,167 @@
     
     //Recherche...
     $(function () {
-        const appareilsSearchUrl = @json(route('appareils.search'));
-        const $searchInput = $('#searchInput');
-        const $societeFilter = $('#societeFilter');
-        const $filterForm = $('#filterForm');
-        const $statusFilter = $('#statusFilter');
-        const $entrepotFilter = $('#entrepotFilter');
-        const $datapart = $('#datapart-container');
+    const appareilsSearchUrl = @json(route('appareils.search'));
 
-        let timer = null;
-        let currentPage = 1;
-        window.currentAppareilFilters = {
+    const $searchInput = $('#searchInput');
+    const $societeFilter = $('#societeFilter');
+    const $filterForm = $('#filterForm');
+    const $statusFilter = $('#statusFilter');
+    const $entrepotFilter = $('#entrepotFilter');
+    const $statutInfoFilter = $('#statutInfoFilter');
+    const $datapart = $('#datapart-container');
+
+    let timer = null;
+    let currentPage = 1;
+
+    window.currentAppareilFilters = {
+        search: ($searchInput.val() || '').trim(),
+        societe: $societeFilter.length ? ($societeFilter.val() || '') : '',
+        status: $statusFilter.length ? ($statusFilter.val() || '') : '',
+        entrepot: $entrepotFilter.length ? ($entrepotFilter.val() || '') : '',
+        statut_info: $statutInfoFilter.length ? ($statutInfoFilter.val() || '') : ''
+    };
+
+    function showToast(message, type = 'success') {
+        Toastify({
+            text: message,
+            duration: 3000,
+            gravity: "top",
+            position: "right",
+            backgroundColor: type === 'success' ? "#17a2b8" : "#dc3545",
+        }).showToast();
+    }
+
+    function getFiltersFromInputs(page = 1) {
+        return {
             search: ($searchInput.val() || '').trim(),
             societe: $societeFilter.length ? ($societeFilter.val() || '') : '',
             status: $statusFilter.length ? ($statusFilter.val() || '') : '',
             entrepot: $entrepotFilter.length ? ($entrepotFilter.val() || '') : '',
+            statut_info: $statutInfoFilter.length ? ($statutInfoFilter.val() || '') : '',
+            page
         };
+    }
 
-        function showToast(message, type = 'success') {
-            Toastify({
-                text: message,
-                duration: 3000,
-                gravity: "top",
-                position: "right",
-                backgroundColor: type === 'success' ? "#17a2b8" : "#dc3545",
-            }).showToast();
-        }
+    window.getCurrentAppareilFilters = function () {
+        return { ...window.currentAppareilFilters };
+    };
 
-        function getFiltersFromInputs(page = 1) {
-            return {
-                search: ($searchInput.val() || '').trim(),
-                societe: $societeFilter.length ? ($societeFilter.val() || '') : '',
-                status: $statusFilter.length ? ($statusFilter.val() || '') : '',
-                entrepot: $entrepotFilter.length ? ($entrepotFilter.val() || '') : '',
-                page
-            };
-        }
+    function syncFilterUrl(filters) {
+        const url = new URL(window.location.href);
 
-        window.getCurrentAppareilFilters = function () {
-            return { ...window.currentAppareilFilters };
-        };
+        ['search', 'societe', 'status', 'entrepot', 'statut_info'].forEach(function (key) {
+            const value = filters[key];
 
-        function syncFilterUrl(filters) {
-            const url = new URL(window.location.href);
-
-            ['search', 'societe', 'status', 'entrepot'].forEach(function (key) {
-                const value = filters[key];
-
-                if (value === undefined || value === null || value === '') {
-                    url.searchParams.delete(key);
-                    return;
-                }
-
+            if (value === undefined || value === null || value === '') {
+                url.searchParams.delete(key);
+            } else {
                 url.searchParams.set(key, value);
-            });
+            }
+        });
 
-            url.searchParams.delete('page');
-            window.history.replaceState({}, '', url);
-        }
+        url.searchParams.delete('page');
+        window.history.replaceState({}, '', url);
+    }
 
-        function fetchAppareils(page = 1) {
-            const nextFilters = getFiltersFromInputs(page);
+    function fetchAppareils(page = 1) {
+        const nextFilters = getFiltersFromInputs(page);
 
-            $.ajax({
-                url: appareilsSearchUrl,
-                method: 'GET',
-                data: nextFilters,
-                headers: {
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json'
-                },
-                beforeSend: function () {
-                    $datapart.html(`<div class="text-center py-10">Chargement...</div>`);
-                }
-            })
+        $.ajax({
+            url: appareilsSearchUrl,
+            method: 'GET',
+            data: nextFilters,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            beforeSend: function () {
+                $datapart.html(`<div class="text-center py-10">Chargement...</div>`);
+            }
+        })
+        .done(function (response) {
+            $datapart.html(response.html || '');
 
-                .done(function (response) {
-                    $datapart.html(response.html || '');
-                    currentPage = page;
-                    window.currentAppareilFilters = {
-                        search: nextFilters.search,
-                        societe: nextFilters.societe,
-                        status: nextFilters.status,
-                        entrepot: nextFilters.entrepot,
-                    };
-                    syncFilterUrl(window.currentAppareilFilters);
-                    if (window.KTMenu) {
-                        KTMenu.createInstances();
-                    }
-                })
-                .fail(function () {
-                    showToast('Erreur lors du chargement', 'error');
-                });
-        }
+            currentPage = page;
 
-  
-        function debounceFetch() {
-            clearTimeout(timer);
-            timer = setTimeout(() => fetchAppareils(1), 400);
-        }
+            // ⚠️ IMPORTANT: on garde statut_info ici (BUG corrigé)
+            window.currentAppareilFilters = {
+                search: nextFilters.search,
+                societe: nextFilters.societe,
+                status: nextFilters.status,
+                entrepot: nextFilters.entrepot,
+                statut_info: nextFilters.statut_info
+            };
 
-        
-        $searchInput.on('keyup', debounceFetch);
-        $societeFilter.on('change', () => fetchAppareils(1));
-        $statusFilter.on('change', () => fetchAppareils(1));
-        $entrepotFilter.on('change', () => fetchAppareils(1));
+            syncFilterUrl(window.currentAppareilFilters);
 
-        if ($filterForm.length) {
-            $filterForm.on('submit', function (e) {
-                e.preventDefault();
-                fetchAppareils(1);
-            });
-        }
+            if (window.KTMenu) {
+                KTMenu.createInstances();
+            }
+        })
+        .fail(function () {
+            showToast('Erreur lors du chargement', 'error');
+        });
+    }
 
-        $(document).on('click', '#datapart-container .pagination a', function (e) {
+    function debounceFetch() {
+        clearTimeout(timer);
+        timer = setTimeout(() => fetchAppareils(1), 400);
+    }
+
+    // Events filtres
+    $searchInput.on('keyup', debounceFetch);
+    $societeFilter.on('change', () => fetchAppareils(1));
+    $statusFilter.on('change', () => fetchAppareils(1));
+    $entrepotFilter.on('change', () => fetchAppareils(1));
+    $statutInfoFilter.on('change', () => fetchAppareils(1));
+
+    if ($filterForm.length) {
+        $filterForm.on('submit', function (e) {
             e.preventDefault();
-            const page = $(this).data('page');
-            if (!page) return;
-            fetchAppareils(page);
+            fetchAppareils(1);
         });
+    }
 
- 
-
-        $(document).on('click', '[data-bs-target="#kt_appareil_edit"]', function () {
-
-            const $el = $(this);
-
-            $('#edit_id').val($el.data('id'));
-            $('#edit_nom').val($el.data('nom'));
-            $('#edit_marque').val($el.data('marque'));
-            $('#edit_type').val($el.data('type'));
-            $('#edit_fournisseur').val($el.data('fournisseur'));
-            $('#edit_numero_serie').val($el.data('numero_serie'));
-            $('#edit_code_equipement').val($el.data('code_equipement'));
-            $('#edit_designation').val($el.data('designation'));
-            $('#edit_domaine_mesure').val($el.data('domaine_mesure'));
-            $('#edit_plage_mesure').val($el.data('plage_mesure'));
-            $('#edit_bon_commande').val($el.data('bon_commande'));
-            $('#edit_laboratoire').val($el.data('laboratoire'));
-            $('#edit_certificat_numero').val($el.data('certificat_numero'));
-            $('#edit_date_certificat').val($el.data('date_certificat'));
-            $('#edit_periodicite').val($el.data('periodicite'));
-            $('#edit_date_reception').val($el.data('date_reception'));
-            $('#edit_date_mise_service').val($el.data('date_mise_service'));
-        });
-
-        $(document).on('click', '[data-bs-target="#action_modal"]', function () {
-            $('#action_appareil_id').val($(this).data('appareil-id'));
-        });
-
+    // Pagination AJAX
+    $(document).on('click', '#datapart-container .pagination a', function (e) {
+        e.preventDefault();
+        const page = $(this).data('page');
+        if (!page) return;
+        fetchAppareils(page);
     });
 
-    //Chargement du bouton Export
-    $(function () {
-        const $form = $('#export_liste form');
-        const $submitBtn = $('#export_submit');
+    // EDIT MODAL
+    $(document).on('click', '[data-bs-target="#kt_appareil_edit"]', function () {
+        const $el = $(this);
 
-        function startLoading() {
-            $submitBtn.prop('disabled', true);
-            $submitBtn.find('.indicator-label').hide();
-            $submitBtn.find('.indicator-progress').show();
-        }
+        $('#edit_id').val($el.data('id'));
+        $('#edit_nom').val($el.data('nom'));
+        $('#edit_marque').val($el.data('marque'));
+        $('#edit_type').val($el.data('type'));
+        $('#edit_fournisseur').val($el.data('fournisseur'));
+        $('#edit_numero_serie').val($el.data('numero_serie'));
+        $('#edit_code_equipement').val($el.data('code_equipement'));
+        $('#edit_designation').val($el.data('designation'));
+        $('#edit_domaine_mesure').val($el.data('domaine_mesure'));
+        $('#edit_plage_mesure').val($el.data('plage_mesure'));
+        $('#edit_bon_commande').val($el.data('bon_commande'));
+        $('#edit_laboratoire').val($el.data('laboratoire'));
+        $('#edit_certificat_numero').val($el.data('certificat_numero'));
+        $('#edit_date_certificat').val($el.data('date_certificat'));
+        $('#edit_periodicite').val($el.data('periodicite'));
+        $('#edit_date_reception').val($el.data('date_reception'));
+        $('#edit_date_mise_service').val($el.data('date_mise_service'));
 
-        function stopLoading() {
-            $submitBtn.prop('disabled', false);
-            $submitBtn.find('.indicator-label').show();
-            $submitBtn.find('.indicator-progress').hide();
-        }
-
-        function syncExportFilters() {
-            const filters = window.getCurrentAppareilFilters
-                ? window.getCurrentAppareilFilters()
-                : {
-                    search: '',
-                    societe: '',
-                    status: '',
-                    entrepot: '',
-                };
-
-            $form.find('input[name="search"]').val(filters.search || '');
-            $form.find('input[name="societe"]').val(filters.societe || '');
-            $form.find('input[name="status"]').val(filters.status || '');
-            $form.find('input[name="entrepot"]').val(filters.entrepot || '');
-        }
-
-        $('#export_liste').on('show.bs.modal', function () {
-            syncExportFilters();
-        });
-
-        $form.on('submit', function () {
-            syncExportFilters();
-            startLoading();
-            setTimeout(function () {
-                stopLoading();
-            }, 800);
-        });
-        $('#export_liste').on('hidden.bs.modal', function () {
-            stopLoading();
-        });
-
+        $('#edit_statut_info')
+            .val(String($el.data('statut_info')))
+            .trigger('change');
     });
+
+    // ACTION MODAL
+    $(document).on('click', '[data-bs-target="#action_modal"]', function () {
+        $('#action_appareil_id').val($(this).data('appareil-id'));
+    });
+
+});
 </script>

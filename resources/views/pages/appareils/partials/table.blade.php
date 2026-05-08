@@ -32,6 +32,7 @@
                     <th class="min-w-150px">Date de mise en service</th>
                     <th class="min-w-125px">Société</th>
                     <th class="min-w-125px">Statut</th>
+                    <th class="min-w-125px">Statut Infos</th>
                     <th class="text-end min-w-100px">Actions</th>
                 </tr>
             </thead>
@@ -73,6 +74,13 @@
                             <span class="badge badge-light-success">Actif</span>
                         @else
                             <span class="badge badge-light-danger">Inactif</span>
+                        @endif
+                    </td>
+                    <td>
+                        @if($appareil->statut_info)
+                            <span class="badge badge-light-success">Complet</span>
+                        @else
+                            <span class="badge badge-light-warning">Incomplet</span>
                         @endif
                     </td>
                     <td class="text-end">
@@ -149,6 +157,7 @@
                                            data-periodicite="{{ $appareil->periodicite }}"
                                            data-date_reception="{{ $appareil->date_reception }}"
                                            data-date_mise_service="{{ $appareil->date_mise_service }}"
+                                           data-statut_info="{{ (int) $appareil->statut_info }}"
                                            class="menu-link px-3">
                                             <i class="bi bi-pencil-square me-2 text-warning"></i>
                                             Modifier

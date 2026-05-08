@@ -99,6 +99,26 @@
                                         @endforeach
                                     </select>
                                 </div>
+                                <div class="mb-10">
+                                    <label class="form-label fs-6 fw-bold">Statut Infos :</label>
+                                    <select class="form-select form-select-solid fw-bolder"
+                                        name="statut_info"
+                                        id="statutInfoFilter"
+                                        data-control="select2"
+                                        data-placeholder="Filtrer par statut infos"
+                                        data-hide-search="true">
+
+                                        <option value="">Tous</option>
+
+                                        <option value="1" {{ request('statut_info') === '1' ? 'selected' : '' }}>
+                                            Complet
+                                        </option>
+
+                                        <option value="0" {{ request('statut_info') === '0' ? 'selected' : '' }}>
+                                            Incomplet
+                                        </option>
+                                    </select>
+                                </div>
                             </div>
                         </form>
                     </div>

@@ -120,7 +120,19 @@
         <span class="text-muted">-</span>
     @endif
 </div>
+                
                 </div>
+                <div class="d-flex fs-6 fw-semibold align-items-center">
+    <div class="text-gray-500">Statut des Informations</div>
+
+    <div class="ms-auto">
+        @if($appareil->statut_info)
+            <span class="badge badge-light-success">Complet</span>
+        @else
+            <span class="badge badge-light-warning">Incomplet</span>
+        @endif
+    </div>
+</div>
             </div>
         </div>
     </div>

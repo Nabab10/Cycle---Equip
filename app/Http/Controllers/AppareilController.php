@@ -48,6 +48,9 @@ class AppareilController extends Controller
         if ($entrepot = $request->get('entrepot')) {
             $query->where('entrepot', $entrepot);
         }
+        if (($statutInfo = $request->get('statut_info')) !== null && $statutInfo !== '') {
+            $query->where('statut_info', (int) $statutInfo);
+        }
 
         return $query;
     }
@@ -142,10 +145,14 @@ class AppareilController extends Controller
             'date_mise_service' => 'nullable|date',
             'photos.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
             'guides' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
+            'statut_info' => 'required|boolean',
         ], [
             'nom.required' => 'Le nom de l’appareil est obligatoire.',
             'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
             'nom.max' => 'Le nom de l’appareil ne doit pas dépasser 255 caractères.',
+
+            'statut_info.required' => 'Indiquez si les informations sont complete ou incomplete',
+            'statut_info.boolean' => 'Le statut des informations est invalide.',
         
             'marque.max' => 'La contenu ne doit pas dépasser 255 caractères.',
             'type.max' => 'La contenu ne doit pas dépasser 255 caractères.',
@@ -249,10 +256,14 @@ class AppareilController extends Controller
             'date_mise_service' => 'nullable|date',
             'photos.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
             'guides' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
+            'statut_info' => 'required|boolean',
         ], [
             'nom.required' => 'Le nom de l’appareil est obligatoire.',
             'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
             'nom.max' => 'Le nom de l’appareil ne doit pas dépasser 255 caractères.',
+
+            'statut_info.required' => 'Indiquez si les informations sont complete ou incomplete',
+            'statut_info.boolean' => 'Le statut des informations est invalide.',
         
             'marque.max' => 'La contenu ne doit pas dépasser 255 caractères.',
             'type.max' => 'La contenu ne doit pas dépasser 255 caractères.',

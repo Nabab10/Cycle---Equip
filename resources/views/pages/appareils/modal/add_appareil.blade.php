@@ -218,6 +218,33 @@
                         @enderror
                     </div>
 
+                    <div class="col-md-6">
+                    <label class="fw-bold mb-2">
+                        Statut des informations<span class="text-danger">*</span>
+                    </label>
+
+                    <select name="statut_info"
+                        class="form-select form-select-solid @error('statut_info') is-invalid @enderror"
+                        data-control="select2"
+                        data-placeholder="Sélectionnez un statut"
+                        data-hide-search="false">
+
+                        <option value=""></option>
+
+                        <option value="1" {{ old('statut_info') == '1' ? 'selected' : '' }}>
+                            Complet
+                        </option>
+
+                        <option value="0" {{ old('statut_info') == '0' ? 'selected' : '' }}>
+                            Incomplet
+                        </option>
+                    </select>
+
+                    @error('statut_info')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
                 </div>
 
                 <div class="modal-footer flex-center">

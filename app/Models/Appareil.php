@@ -34,7 +34,8 @@ protected $keyType = 'string';
     'date_mise_service',
     'photos',
     'societe_id',
-    'status'
+    'status',
+    'statut_info'
 ];
 
 protected $casts = [

@@ -230,6 +230,28 @@
            class="form-control"
            accept=".pdf,.doc,.docx">
 </div>
+
+<div class="col-md-6">
+                        <label class="fw-bold mb-2">
+                            Statut des informations
+                            <span class="text-danger">*</span>
+                        </label>
+
+                        <select
+                            class="form-select form-select-solid"
+                            name="statut_info"
+                            id="edit_statut_info"
+                            data-control="select2"
+                            data-placeholder="Sélectionnez un statut"
+                            data-hide-search="false"
+                        >
+                            <option value=""></option>
+
+                            <option value="1">Complet</option>
+
+                            <option value="0">Incomplet</option>
+                        </select>
+                    </div>
                         
 
                     </div>
