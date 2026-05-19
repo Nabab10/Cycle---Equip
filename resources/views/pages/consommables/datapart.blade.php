@@ -4,6 +4,7 @@
             <tr class="text-start text-muted fw-bolder fs-7 text-uppercase gs-0">
                 <th>Nom</th>
                 <th>Unite</th>
+                <th>Entrepôt</th>
                 <th>Stock actuel</th>
                 <th>Date d'enregistrement</th>
                 <th class="text-end">Actions</th>
@@ -14,6 +15,7 @@
                 <tr>
                     <td>{{ $consommable->nom }}</td>
                     <td>{{ $consommable->unite ?: '-' }}</td>
+                    <td>{{ $consommable->entrepot }}</td>
                     <td>
                         {{ number_format((float) $consommable->stock_actuel, 2, ',', ' ') }}
                     </td>
@@ -40,13 +42,14 @@
                                 </a>
                             </div>
                         
-                            @can('consommables.manage')
+                            @can('consommables.update')
                                 <div class="menu-item px-3">
                                     <button type="button"
                                         class="menu-link px-3 border-0 bg-transparent w-100 text-start open-edit-consommable"
                                         data-id="{{ $consommable->id }}"
                                         data-nom="{{ $consommable->nom }}"
                                         data-unite="{{ $consommable->unite }}"
+                                        data-entrepot="{{ $consommable->entrepot }}"
                                         data-seuil_alerte="{{ $consommable->seuil_alerte }}"
                                         data-date_enregistrement="{{ optional($consommable->date_enregistrement)->format('Y-m-d') }}"
                                         data-bs-toggle="modal"

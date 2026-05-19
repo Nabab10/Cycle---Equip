@@ -16,6 +16,7 @@ class Consommable extends Model
         'societe_id',
         'nom',
         'unite',
+        'entrepot',
         'stock_initial',
         'stock_actuel',
         'date_enregistrement',

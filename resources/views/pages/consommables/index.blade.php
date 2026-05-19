@@ -18,7 +18,7 @@
         $canManageConsommable = auth()->user()?->can('consommables.manage');
     @endphp
     <div class="card">
-        <div class="card-header border-0 pt-6 d-flex flex-wrap align-items-center justify-content-between gap-4">
+        <div class="card-header border-0 pt-6 d-flex flex-wrap align-items-center justify-content-between">
             <div class="card-title w-100 w-lg-auto">
                 <form id="consFilterForm" class="d-flex align-items-center flex-wrap flex-lg-nowrap gap-2 my-1">
                     <input type="text" id="cons-search" name="search" class="form-control form-control-solid w-250px"
@@ -29,6 +29,21 @@
 
                     <input type="date" id="cons-date-to" name="date_to" class="form-control form-control-solid"
                         value="{{ request('date_to') }}">
+                    <div class="md-6">
+                            <select name="entrepot" class="form-select form-select-solid" data-control="select2"
+                                data-placeholder="Entrepôt" data-allow-clear="false"
+                                data-hide-search="false">
+                                <option value=""></option>
+                                <option value="all" {{ request('entrepot') === 'all' ? 'selected' : '' }}>
+                                    Tout
+                                </option>
+                                @foreach($entrepots as $entrepot)
+                                    <option value="{{ $entrepot->nom }}" data-societe-id="{{ $entrepot->societe_id }}" {{ request('entrepot') === $entrepot->nom ? 'selected' : '' }}>
+                                        {{ $entrepot->nom }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
                     {{-- <div class="form-check form-check-sm form-check-custom form-check-solid">
                         <input class="form-check-input" type="checkbox" name="critical" value="1" id="cons-critical" {{
                             request()->boolean('critical') ? 'checked' : '' }}>
@@ -49,7 +64,7 @@
                                 <rect x="4.36396" y="11.364" width="16" height="2" rx="1" fill="black"></rect>
                             </svg>
                         </span>
-                        Ajouter un consommable
+                        Ajouter consommable
                     </button>
                 @endif
             </div>

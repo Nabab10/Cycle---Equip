@@ -5,6 +5,7 @@
         const $search = $('#cons-search');
         const $from = $('#cons-date-from');
         const $to = $('#cons-date-to');
+        const $entrepot = $('select[name="entrepot"]');
         const $critical = $('#cons-critical');
         const $createForm = $('#consommableCreateForm');
         const $editForm = $('#consommableEditForm');
@@ -108,6 +109,7 @@
                 search: $search.val().trim(),
                 date_from: $from.val(),
                 date_to: $to.val(),
+                entrepot: $entrepot.val(),
                 critical: $critical.is(':checked') ? 1 : 0,
                 page: page
             };
@@ -140,6 +142,7 @@
         $search.on('keyup', debounceFetch);
         $from.on('change', () => fetchConsommables(1));
         $to.on('change', () => fetchConsommables(1));
+        $entrepot.on('change', () => fetchConsommables(1));
         $critical.on('change', () => fetchConsommables(1));
         $('#cons-apply-filter').on('click', () => fetchConsommables(1));
 
@@ -165,31 +168,49 @@
         });
 
         $('#consommableCreateForm').on('submit', function (e) {
-            e.preventDefault();
-            clearErrors($createForm);
-            setButtonLoading($createSubmitBtn, true, 'Enregistrement...');
-            $.ajax({
-                url: $(this).attr('action'),
-                method: 'POST',
-                data: $(this).serialize(),
-                headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
-            }).done(function (res) {
-                showToast(res.message || 'Consommable enregistre');
-                closeModal('modalAddConsommable');
-                $('#consommableCreateForm')[0].reset();
-                fetchConsommables(1);
-            }).fail(function (xhr) {
-                if (xhr.status === 422 && xhr.responseJSON?.errors) {
-                    showFieldErrors($createForm, xhr.responseJSON.errors);
-                    showValidationToasts(xhr.responseJSON.errors);
-                    return;
-                }
+        e.preventDefault();
+        clearErrors($createForm);
+        setButtonLoading($createSubmitBtn, true, 'Enregistrement...');
 
-                showToast(xhr.responseJSON?.message || 'Erreur lors de l\'enregistrement', 'error');
-            }).always(function () {
-                setButtonLoading($createSubmitBtn, false);
-            });
+        $.ajax({
+            url: $(this).attr('action'),
+            method: 'POST',
+            data: $(this).serialize(),
+            headers: { 
+                'X-Requested-With': 'XMLHttpRequest', 
+                'Accept': 'application/json' 
+            }
+        }).done(function (res) {
+
+            showToast(res.message || 'Consommable enregistre');
+
+            closeModal('modalAddConsommable');
+
+            $('#consommableCreateForm')[0].reset();
+
+            // Recharge la page
+            setTimeout(() => {
+                location.reload();
+            }, 500);
+
+        }).fail(function (xhr) {
+
+            if (xhr.status === 422 && xhr.responseJSON?.errors) {
+                showFieldErrors($createForm, xhr.responseJSON.errors);
+                showValidationToasts(xhr.responseJSON.errors);
+                return;
+            }
+
+            showToast(
+                xhr.responseJSON?.message || 
+                'Erreur lors de l\'enregistrement',
+                'error'
+            );
+
+        }).always(function () {
+            setButtonLoading($createSubmitBtn, false);
         });
+    });
 
         $(document).on('click', '.open-edit-consommable', function () {
             const $btn = $(this);
@@ -199,6 +220,7 @@
             $('#edit_unite').val($btn.data('unite'));
             $('#edit_date_enregistrement').val($btn.data('date_enregistrement'));
             $('#consommableEditForm').attr('action', `/consommables/${id}`);
+            $('#edit_entrepot').val($btn.data('entrepot')).trigger('change');
         });
 
         $('#consommableEditForm').on('submit', function (e) {
@@ -213,7 +235,10 @@
             }).done(function (res) {
                 showToast(res.message || 'Consommable modifie');
                 closeModal('modalEditConsommable');
-                fetchConsommables(1);
+                setTimeout(() => {
+                    location.reload();
+                }, 500);
+
             }).fail(function (xhr) {
                 if (xhr.status === 422 && xhr.responseJSON?.errors) {
                     showFieldErrors($editForm, xhr.responseJSON.errors);

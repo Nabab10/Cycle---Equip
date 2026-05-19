@@ -224,7 +224,7 @@
                 $createForm[0].reset();
                 resetSelectFields($createForm);
                 closeModal('entrepotCreateModal', function () {
-                    fetchEntrepots(1);
+                    location.reload();
                 });
             }).fail(function (xhr) {
                 if (xhr.status === 422 && xhr.responseJSON?.errors) {
@@ -263,7 +263,7 @@
             }).done(function (res) {
                 showToast(res.message || 'Entrepot modifie');
                 closeModal('entrepotEditModal', function () {
-                    fetchEntrepots(1);
+                    location.reload();
                 });
             }).fail(function (xhr) {
                 if (xhr.status === 422 && xhr.responseJSON?.errors) {

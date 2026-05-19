@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Exports\ConsommableMouvementsExport;
 use App\Models\Consommable;
 use App\Models\ConsommableMouvement;
+use App\Models\Societe;
+use App\Models\Entrepot;
 use App\Services\ActivityLogService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Exception;
@@ -24,25 +26,50 @@ class ConsommableController extends Controller
     {
         try {
             $user = Auth::user();
+            $accessibleSocieteIds = $user->getAccessibleSocieteIds();
+
             $query = Consommable::with('societe')->visibleByUser($user);
 
             if ($request->filled('search')) {
                 $search = strtolower(trim($request->search));
+
                 $query->where(function ($q) use ($search) {
                     $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-                        ->orWhereRaw('LOWER(unite) LIKE ?', ["%{$search}%"]);
+                        ->orWhereRaw('LOWER(unite) LIKE ?', ["%{$search}%"])
+                        ->orWhereRaw('LOWER(entrepot) LIKE ?', ["%{$search}%"]);
                 });
             }
 
+            if ($request->filled('entrepot') && $request->entrepot !== 'all') {
+                $query->where('entrepot', $request->entrepot);
+            }
 
             if ($request->filled('date_from')) {
                 $query->whereDate('date_enregistrement', '>=', $request->date_from);
             }
+
             if ($request->filled('date_to')) {
                 $query->whereDate('date_enregistrement', '<=', $request->date_to);
             }
 
-            $consommables = $query->orderByDesc('created_at')->paginate(10)->withQueryString();
+            $consommables = $query
+                ->orderByDesc('created_at')
+                ->paginate(10)
+                ->withQueryString();
+
+            $accessibleSocietes = $user->can('consommables.view_all')
+                ? Societe::orderBy('nom')->get()
+                : Societe::whereIn('id', $accessibleSocieteIds)
+                    ->orderBy('nom')
+                    ->get();
+
+            $entrepots = $user->can('consommables.view_all')
+                ? Entrepot::with('societe')->orderBy('nom')->get()
+                : (!empty($accessibleSocieteIds)
+                    ? Entrepot::whereIn('societe_id', $accessibleSocieteIds)
+                        ->orderBy('nom')
+                        ->get()
+                    : collect());
 
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
@@ -51,12 +78,23 @@ class ConsommableController extends Controller
                 ]);
             }
 
-            return view('pages.consommables.index', compact('consommables'));
+            return view('pages.consommables.index', compact(
+                'consommables',
+                'entrepots',
+                'accessibleSocietes'
+            ));
         } catch (Exception $e) {
-            Log::error('Erreur index consommables', ['message' => $e->getMessage()]);
+            Log::error('Erreur index consommables', [
+                'message' => $e->getMessage()
+            ]);
+
             if ($request->ajax() || $request->wantsJson()) {
-                return response()->json(['status' => false, 'message' => 'Erreur lors du chargement'], 500);
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Erreur lors du chargement'
+                ], 500);
             }
+
             return back()->with('error', 'Erreur lors du chargement des consommables.');
         }
     }
@@ -67,15 +105,47 @@ class ConsommableController extends Controller
         DB::beginTransaction();
         try {
             $user = Auth::user();
-            $societe = $user->getSociete();
-            $societeId = $societe?->id ?? $request->input('societe_id');
 
-            if (!$societeId) {
+            $accessibleSocieteIds = $user->can('consommables.view_all')
+                ? Societe::query()->pluck('id')->all()
+                : $user->getAccessibleSocieteIds();
+
+            $selectedSocieteId = $request->input('societe_id');
+
+            if (count($accessibleSocieteIds) === 1 && !$selectedSocieteId) {
+                $selectedSocieteId = $accessibleSocieteIds[0];
+            }
+
+            if (
+                !$selectedSocieteId ||
+                !in_array($selectedSocieteId, $accessibleSocieteIds, true)
+            ) {
                 throw ValidationException::withMessages([
-                    'societe_id' => 'Aucune societe associee a cet utilisateur.',
+                    'societe_id' => 'Veuillez selectionner une structure autorisee.',
                 ]);
             }
+
+            $societe = Societe::find($selectedSocieteId);
+
+            if (!$societe) {
+                throw ValidationException::withMessages([
+                    'societe_id' => 'Aucune structure associee.',
+                ]);
+            }
+
+            $request->merge([
+                'societe_id' => $selectedSocieteId
+            ]);
             $validated = $request->validate([
+                'societe_id' => ['required', Rule::in($accessibleSocieteIds)],
+
+                'entrepot' => [
+                    'required',
+                    'string',
+                    'max:255',
+                    Rule::exists('entrepots', 'nom')
+                        ->where(fn($query) => $query->where('societe_id', $societe->id)),
+                ],
                 'nom' => [
                     'required',
                     'string',
@@ -88,6 +158,9 @@ class ConsommableController extends Controller
                 'nom.required' => 'Le nom est obligatoire.',
                 'nom.string' => 'Le nom doit être une chaîne de caractères.',
                 'nom.max' => 'Le nom ne doit pas dépasser 255 caractères.',
+
+                'entrepot.required' => "L'entrepôt est obligatoire.",
+                'entrepot.max' => "L'entrepôt ne doit pas dépasser 255 caractères.",
 
                 'unite.string' => "L'unité doit être une chaîne de caractères.",
                 'unite.max' => "L'unité ne doit pas dépasser 50 caractères.",
@@ -102,7 +175,7 @@ class ConsommableController extends Controller
 
             $consommable = Consommable::create([
                 ...$validated,
-                'societe_id' => $societeId,
+                'societe_id' => $societe->id,
                 'stock_actuel' => $validated['stock_initial'],
             ]);
 
@@ -143,17 +216,46 @@ class ConsommableController extends Controller
         DB::beginTransaction();
         try {
             $validated = $request->validate([
-                'nom' => [
-                    'required',
-                    'string',
-                    'max:255',
-                    Rule::unique('consommables', 'nom')
-                        ->where(fn($q) => $q->where('societe_id', $consommable->societe_id))
-                        ->ignore($consommable->id),
-                ],
-                'unite' => ['nullable', 'string', 'max:50'],
-                'date_enregistrement' => ['required', 'date'],
-            ]);
+            'entrepot' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::exists('entrepots', 'nom')
+                    ->where(fn($query) => $query->where('societe_id', $consommable->societe_id)),
+            ],
+
+            'nom' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('consommables', 'nom')
+                    ->where(fn($q) => $q->where('societe_id', $consommable->societe_id))
+                    ->ignore($consommable->id),
+            ],
+
+            'unite' => ['nullable', 'string', 'max:50'],
+
+            'date_enregistrement' => ['required', 'date'],
+
+        ], [
+
+            'nom.required' => 'Le nom du consommable est obligatoire.',
+            'nom.string' => 'Le nom du consommable doit être une chaîne de caractères.',
+            'nom.max' => 'Le nom du consommable ne doit pas dépasser 255 caractères.',
+            'nom.unique' => 'Ce consommable existe déjà dans votre structure.',
+
+            'unite.string' => "L’unité doit être une chaîne de caractères.",
+            'unite.max' => "L’unité ne doit pas dépasser 50 caractères.",
+
+            'entrepot.required' => "L'entrepôt est obligatoire.",
+            'entrepot.string' => "L'entrepôt doit être une chaîne de caractères.",
+            'entrepot.max' => "L'entrepôt ne doit pas dépasser 255 caractères.",
+            'entrepot.exists' => "L'entrepôt sélectionné est invalide pour votre structure.",
+
+            'date_enregistrement.required' => "La date d'enregistrement est obligatoire.",
+            'date_enregistrement.date' => "La date d'enregistrement n'est pas valide.",
+
+        ]);
 
             $consommable->update($validated);
             $this->activityLogService->log("Modifie consommable: {$consommable->nom}", $consommable->societe?->nom ?? '-');

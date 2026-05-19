@@ -12,15 +12,41 @@ data-bs-backdrop="static">
                 <div class="modal-body py-10 px-lg-17">
                     <div class="mb-5">
                         <label class="required fw-bold mb-2">Nom</label>
-                        <input type="text" class="form-control form-control-solid" name="nom" id="edit_nom" required>
+                        <input type="text" class="form-control form-control-solid" name="nom" id="edit_nom">
                     </div>
                     <div class="mb-5">
                         <label class="fw-bold mb-2">Unite</label>
                         <input type="text" class="form-control form-control-solid" name="unite" id="edit_unite">
                     </div>
                     <div class="mb-5">
+                    <label class="fw-bold mb-2">
+                        Entrepôt<span class="text-danger">*</span>
+                    </label>
+
+                    <select
+                        name="entrepot"
+                        id="edit_entrepot"
+                        class="form-select form-select-solid"
+                        data-control="select2"
+                        data-placeholder="Sélectionnez un entrepôt"
+                        data-allow-clear="true"
+                        data-hide-search="false"
+                    >
+                        <option value=""></option>
+
+                        @foreach($entrepots as $entrepot)
+                            <option
+                                value="{{ $entrepot->nom }}"
+                                data-societe-id="{{ $entrepot->societe_id }}"
+                            >
+                                {{ $entrepot->nom }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                    <div class="mb-5">
                         <label class="required fw-bold mb-2">Date d'enregistrement</label>
-                        <input type="date" class="form-control form-control-solid" name="date_enregistrement" id="edit_date_enregistrement" required>
+                        <input type="date" class="form-control form-control-solid" name="date_enregistrement" id="edit_date_enregistrement">
                     </div>
                 </div>
                 <div class="modal-footer">

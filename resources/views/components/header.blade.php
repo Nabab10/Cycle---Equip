@@ -68,7 +68,7 @@
                             <a href="#" class="fw-bold text-muted text-hover-primary fs-7">
                                 {{ $user->email }}
                             </a>
-                            {{ $user->roles->pluck('name')->map(fn ($role) => ucfirst($role))->implode(', ') ?: '-' }}
+                            {{-- {{ $user->roles->pluck('name')->map(fn ($role) => ucfirst($role))->implode(', ') ?: '-' }} --}}
                         </div>
                         <!--end::Username-->
 

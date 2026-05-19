@@ -36,6 +36,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'consommables.view_all',
             'consommables.view_own_societe',
             'consommables.add',
+            'consommables.update',
             'consommables.export',
             'consommables.manage',
             'consommables.movements.manage',
@@ -98,6 +99,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $consommableRole->syncPermissions([
             'consommables.view_own_societe',
             'consommables.add',
+            'consommables.update',
             'consommables.export',
             'consommables.manage',
             'consommables.movements.manage',

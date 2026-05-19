@@ -24,33 +24,41 @@ class AppareilController extends Controller
     public function __construct(private ActivityLogService $activityLogService) {}
 
     private function applyFilters($query, Request $request)
-    {
-        if (($status = $request->get('status')) !== null && $status !== '' && in_array((string) $status, ['0', '1'], true)) {
-            $query->where('status', (int) $status);
-        }
-
-        $search = trim((string) $request->get('search', ''));
-        if ($search !== '') {
-            $search = strtolower($search);
-
-            $query->where(function ($q) use ($search) {
-                $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
-                    ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
-                    ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
-                    ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
-            });
-        }
-
-        if ($societeId = $request->get('societe')) {
-            $query->where('societe_id', $societeId);
-        }
-
-        if ($entrepot = $request->get('entrepot')) {
-            $query->where('entrepot', $entrepot);
-        }
-
-        return $query;
+{
+    if (($status = $request->get('status')) !== null && $status !== '' && in_array((string) $status, ['0', '1'], true)) {
+        $query->where('status', (int) $status);
     }
+
+    $search = trim((string) $request->get('search', ''));
+    if ($search !== '') {
+        $search = strtolower($search);
+
+        $query->where(function ($q) use ($search) {
+            $q->whereRaw('LOWER(nom) LIKE ?', ["%{$search}%"])
+                ->orWhereRaw('LOWER(marque) LIKE ?', ["%{$search}%"])
+                ->orWhereRaw('LOWER(type) LIKE ?', ["%{$search}%"])
+                ->orWhereRaw('LOWER(numero_serie) LIKE ?', ["%{$search}%"]);
+        });
+    }
+
+    if ($societeId = $request->get('societe')) {
+        $query->where('societe_id', $societeId);
+    }
+
+    if ($entrepot = $request->get('entrepot')) {
+        $query->where('entrepot', $entrepot);
+    }
+
+    // Filtre état infos
+    if (($statutInfo = $request->get('statut_info')) !== null
+        && $statutInfo !== ''
+        && in_array((string) $statutInfo, ['0', '1'], true)) {
+
+        $query->where('statut_info', (int) $statutInfo);
+    }
+
+    return $query;
+}
 
     public function index(Request $request)
     {
@@ -141,6 +149,7 @@ class AppareilController extends Controller
             'date_mise_service' => 'nullable|date',
             'photos.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
             'guides' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
+            'statut_info' => 'required|string|max:255',
         ], [
             'nom.required' => 'Le nom de l’appareil est obligatoire.',
             'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
@@ -164,6 +173,8 @@ class AppareilController extends Controller
             'photos.*.image' => "Le fichier sélectionné doit être une image.",
             'photos.*.mimes' => "Formats autorisés : JPG, JPEG, PNG",
             'photos.*.max' => "La taille de chaque image est limitée à 5 Mo.",
+
+            'statut_info.required' => 'Veillez presiser si les informations sont completes ou non',
         ], [], 'appareilErrors');
 
         DB::beginTransaction();
@@ -248,6 +259,8 @@ class AppareilController extends Controller
             'date_mise_service' => 'nullable|date',
             'photos.*' => 'nullable|image|mimes:jpg,jpeg,png|max:5120',
             'guides' => 'nullable|file|mimes:pdf,doc,docx|max:10240',
+            'statut_info' => 'required|string|max:255',
+            
         ], [
             'nom.required' => 'Le nom de l’appareil est obligatoire.',
             'nom.unique' => 'Ce nom d’appareil existe déjà dans votre structure.',
@@ -271,6 +284,8 @@ class AppareilController extends Controller
             'photos.*.image' => "Le fichier sélectionné doit être une image.",
             'photos.*.mimes' => "Formats autorisés : JPG, JPEG, PNG",
             'photos.*.max' => "La taille de chaque image est limitée à 5 Mo.",
+
+            'statut_info.required' => 'Veillez presiser si les informations sont completes ou non',
         ]);
 
         DB::beginTransaction();
